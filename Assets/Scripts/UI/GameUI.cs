@@ -7,6 +7,9 @@ namespace MeuPequenoReino
 {
     public sealed class GameUI : MonoBehaviour
     {
+        static readonly Vector2 LegacyFrameSize = new(1600f, 900f);
+
+        [SerializeField] bool useLegacyFixedFrame;
         public RectTransform canvasRect, frame;
         public Image backdrop;
         public MenuView menu;
@@ -14,6 +17,21 @@ namespace MeuPequenoReino
         public TrialView trial;
         public VillageHUD village;
         public ObservatoryView observatory;
+
+        void Awake()
+        {
+            if (!useLegacyFixedFrame || frame == null || canvasRect == null)
+                return;
+
+            if (TryGetComponent<CanvasScaler>(out var scaler))
+                scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+
+            frame.anchorMin = frame.anchorMax = new Vector2(.5f, .5f);
+            frame.anchoredPosition = Vector2.zero;
+            frame.sizeDelta = LegacyFrameSize;
+            ApplyLegacyFrameScale();
+        }
+
         public void Show(GameScreen screen, int tutorialStep = 0)
         {
             menu.gameObject.SetActive(screen == GameScreen.Menu);
@@ -32,9 +50,15 @@ namespace MeuPequenoReino
             }
         }
 
-        void Update()
+        void OnRectTransformDimensionsChange()
         {
-            float scale = Mathf.Min(canvasRect.rect.width / 1600f, canvasRect.rect.height / 900f);
+            if (useLegacyFixedFrame && frame != null && canvasRect != null)
+                ApplyLegacyFrameScale();
+        }
+
+        void ApplyLegacyFrameScale()
+        {
+            float scale = Mathf.Min(canvasRect.rect.width / LegacyFrameSize.x, canvasRect.rect.height / LegacyFrameSize.y);
             if (scale > 0)
                 frame.localScale = Vector3.one * scale;
         }
