@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using MeuPequenoReino;
 using MeuPequenoReino.Core;
 using MeuPequenoReino.Telemetry;
 using UnityEditor;
@@ -290,7 +291,9 @@ public static class TrialTelemetryChecks
     {
         var session = app.Session;
         var stimulus = app.definition.GetTrial(session);
-        string axis = stimulus.rotationAxis == Vector3.right ? "X" : stimulus.rotationAxis == Vector3.up ? "Y" : "Z";
+        var coordinates = stimulus.rotationAxis;
+        var rotationAxis = new Vector3(coordinates.x, coordinates.y, coordinates.z);
+        string axis = rotationAxis == Vector3.right ? "X" : rotationAxis == Vector3.up ? "Y" : "Z";
         Check(Guid.TryParseExact(record.trial_id, "N", out _) && record.trial_index == index &&
             record.building_id == app.definition.buildings[session.CurrentBuilding].id &&
             record.model_id == stimulus.model.modelId && record.rotation_angle_degrees == stimulus.rotation &&

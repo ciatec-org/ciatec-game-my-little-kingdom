@@ -1,8 +1,11 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public sealed class MenuView : MonoBehaviour
+namespace MeuPequenoReino
 {
-    public Button startButton;
-    public CharacterPortrait portrait;
+    public sealed class MenuView : MonoBehaviour
+    {
+        public Button startButton;
+        public CharacterPortrait portrait;
+    }
 }
