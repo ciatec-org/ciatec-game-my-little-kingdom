@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using MeuPequenoReino;
 using MeuPequenoReino.Core;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -49,7 +50,11 @@ public static class KingdomValidation
             {
                 var before = original[b].trials[i];
                 var after = building.trials[i];
-                Require(after.structuralMatch == before.structuralMatch && after.rotation == before.rotation && after.rotationAxis == before.rotationAxis && after.model.modelId == before.modelId, "Condition, rotation and model preserved: " + before.modelId);
+                var axis = after.rotationAxis;
+                var expected = before.rotationAxis;
+                Require(after.structuralMatch == before.structuralMatch && after.rotation == before.rotation &&
+                    axis.x == expected.x && axis.y == expected.y && axis.z == expected.z &&
+                    after.model.modelId == before.modelId, "Condition, rotation and model preserved: " + before.modelId);
                 Require(after.model.cells.SequenceEqual(before.cells), "Cell coordinates preserved: " + before.modelId);
                 Require(after.model.referenceMesh != null && after.model.mirroredMesh != null && EditorUtility.IsPersistent(after.model.referenceMesh) && EditorUtility.IsPersistent(after.model.mirroredMesh), "Persistent reference/mirrored meshes: " + before.modelId);
                 VerifyMesh(after.model.referenceMesh, before.cells);

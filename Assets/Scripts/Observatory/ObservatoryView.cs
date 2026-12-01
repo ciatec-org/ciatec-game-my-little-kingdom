@@ -1,13 +1,16 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public sealed class ObservatoryView : MonoBehaviour
+namespace MeuPequenoReino
 {
-    public Button backButton;
-    public Text objectName, objectType;
-    public void ShowInformation(string title, string type)
+    public sealed class ObservatoryView : MonoBehaviour
     {
-        objectName.text = title;
-        objectType.text = type;
+        public Button backButton;
+        public Text objectName, objectType;
+        public void ShowInformation(string title, string type)
+        {
+            objectName.text = title;
+            objectType.text = type;
+        }
     }
 }
