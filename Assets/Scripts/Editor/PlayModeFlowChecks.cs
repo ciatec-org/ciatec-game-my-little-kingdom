@@ -286,7 +286,6 @@ public static class PlayModeFlowChecks
         var oldMode = canvas.renderMode;
         var oldCamera = canvas.worldCamera;
         float oldDistance = canvas.planeDistance;
-        Vector3 oldScale = app.ui.frame.localScale;
         var go = new GameObject("UI capture camera", typeof(Camera));
         var camera = go.GetComponent<Camera>();
         camera.enabled = false;
@@ -309,8 +308,6 @@ public static class PlayModeFlowChecks
             canvas.worldCamera = camera;
             canvas.planeDistance = 1;
             Canvas.ForceUpdateCanvases();
-            app.ui.frame.localScale = Vector3.one * Mathf.Min(app.ui.canvasRect.rect.width / 1600f, app.ui.canvasRect.rect.height / 900f);
-            Canvas.ForceUpdateCanvases();
             RenderPipeline.SubmitRenderRequest(camera, new UniversalRenderPipeline.SingleCameraRequest { destination = target });
             RenderTexture.active = target;
             image.ReadPixels(new Rect(0, 0, 1600, 900), 0, 0);
@@ -322,7 +319,6 @@ public static class PlayModeFlowChecks
             canvas.renderMode = oldMode;
             canvas.worldCamera = oldCamera;
             canvas.planeDistance = oldDistance;
-            app.ui.frame.localScale = oldScale;
             Canvas.ForceUpdateCanvases();
             RenderTexture.active = previous;
             camera.targetTexture = null;
