@@ -16,6 +16,18 @@ namespace MeuPequenoReino
         public CharacterPortrait portrait;
         public ModelPresentation reference, candidate;
 
+        Button focusBeforeVillage;
+
+        void Awake()
+        {
+            if (servesButton is AccessibleButton serves)
+                serves.MoveOverride = MoveFromButton;
+            if (rejectsButton is AccessibleButton rejects)
+                rejects.MoveOverride = MoveFromButton;
+            if (visitButton is AccessibleButton visit)
+                visit.MoveOverride = MoveFromButton;
+        }
+
         void OnEnable() => ResizeStimuli();
 
         void OnRectTransformDimensionsChange() => ResizeStimuli();
@@ -36,6 +48,7 @@ namespace MeuPequenoReino
 
         public void SetInteraction(bool enabled)
         {
+            focusBeforeVillage = null;
             servesButton.interactable = rejectsButton.interactable = visitButton.interactable = enabled;
             if (enabled && EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(gameObject);
@@ -44,28 +57,48 @@ namespace MeuPequenoReino
             {
                 (servesButton as AccessibleButton)?.CancelPointerPress();
                 (rejectsButton as AccessibleButton)?.CancelPointerPress();
+                (visitButton as AccessibleButton)?.CancelPointerPress();
             }
         }
 
         public void OnMove(AxisEventData eventData)
         {
-            if (!servesButton.IsInteractable())
+            var target = eventData.moveDir switch
+            {
+                MoveDirection.Left => servesButton,
+                MoveDirection.Right => rejectsButton,
+                MoveDirection.Up => visitButton,
+                _ => null
+            };
+            if (!CanSelect(target))
                 return;
 
-            switch (eventData.moveDir)
-            {
-                case MoveDirection.Left:
-                    servesButton.Select();
-                    break;
-                case MoveDirection.Right:
-                    rejectsButton.Select();
-                    break;
-                default:
-                    return;
-            }
-
+            if (target == visitButton)
+                focusBeforeVillage = null;
+            target.Select();
             eventData.Use();
         }
+
+        bool MoveFromButton(AccessibleButton source, MoveDirection direction)
+        {
+            if (direction == MoveDirection.Up && source != visitButton && CanSelect(visitButton))
+            {
+                focusBeforeVillage = source;
+                visitButton.Select();
+                return true;
+            }
+
+            if (direction != MoveDirection.Down || source != visitButton)
+                return false;
+
+            if (CanSelect(focusBeforeVillage))
+                focusBeforeVillage.Select();
+            else
+                EventSystem.current.SetSelectedGameObject(gameObject);
+            return true;
+        }
+
+        static bool CanSelect(Button button) => button != null && button.IsActive() && button.IsInteractable();
 
         public void ShowProgress(int accepted, int total)
         {
