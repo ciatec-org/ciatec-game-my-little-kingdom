@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using MeuPequenoReino.Core;
 using MeuPequenoReino.Telemetry;
 using NUnit.Framework;
@@ -22,28 +23,45 @@ namespace MeuPequenoReino.Tests
         Mesh mesh;
         string dataPath;
         TrialTelemetrySession telemetry;
+        TrialController trials;
+        TrialView view;
+        GameUI ui;
+        GameSession session;
+
+        [SetUp]
+        public void SetUp()
+        {
+            root = new GameObject("First trial test", typeof(RectTransform), typeof(Canvas));
+            root.SetActive(false);
+            root.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var screenCamera = new GameObject("Screen camera", typeof(Camera));
+            screenCamera.transform.SetParent(root.transform, false);
+            screenCamera.GetComponent<Camera>().cullingMask = 0;
+            portraits = ScriptableObject.CreateInstance<PortraitLibrary>();
+            ui = CreateUI();
+            view = ui.trial;
+            trials = root.AddComponent<TrialController>();
+            CreateKingdom();
+            dataPath = Path.Combine(Path.GetTempPath(), $"MPR-FirstTrial-{Guid.NewGuid():N}");
+            InitializeSession("first");
+            root.SetActive(true);
+        }
+
+        void InitializeSession(string directory)
+        {
+            session = kingdom.CreateSession();
+            telemetry = new TrialTelemetrySession(Application.version, Path.Combine(dataPath, directory));
+            trials.Initialize(session, kingdom, ui, () => ui.Show(session.Screen), null, telemetry);
+            ui.Show(session.Screen);
+        }
 
         [UnityTest]
         public IEnumerator TutorialReachesFirstTrial()
         {
-            root = new GameObject("First trial test", typeof(RectTransform));
-            root.SetActive(false);
-            portraits = ScriptableObject.CreateInstance<PortraitLibrary>();
-            var ui = CreateUI();
             var tutorial = root.AddComponent<TutorialController>();
-            var trials = root.AddComponent<TrialController>();
-            var session = CreateKingdom().CreateSession();
             session.Screen = GameScreen.Tutorial;
-            dataPath = Path.Combine(Path.GetTempPath(), $"MPR-FirstTrial-{Guid.NewGuid():N}");
-            telemetry = new TrialTelemetrySession(Application.version, dataPath);
-            trials.Initialize(session, kingdom, ui, null, null, telemetry);
-            tutorial.Initialize(ui, model, () =>
-            {
-                Assert.That(session.StartBuilding(0), Is.True);
-                trials.Present(false);
-            });
+            tutorial.Initialize(ui, model, StartTrial);
 
-            root.SetActive(true);
             tutorial.Play();
             Assert.That(ui.tutorialFirst.gameObject.activeInHierarchy, Is.True);
             yield return null;
@@ -53,12 +71,9 @@ namespace MeuPequenoReino.Tests
             ui.tutorialSecond.nextButton.onClick.Invoke();
 
             Assert.That(session.Screen, Is.EqualTo(GameScreen.Trial));
-            Assert.That(trials.Busy, Is.True);
-            double deadline = Time.realtimeSinceStartupAsDouble + 10;
-            while (trials.Busy && Time.realtimeSinceStartupAsDouble < deadline)
-                yield return null;
+            AssertPending(TrialState.TRIAL_SETUP);
+            yield return Until(() => !trials.Busy, "The first trial never became interactive.");
 
-            Assert.That(trials.Busy, Is.False, "The first trial never became interactive.");
             Assert.That(kingdom.GetTrial(session), Is.SameAs(building.trials[0]));
             Assert.That(ui.trial.reference.gameObject.activeInHierarchy, Is.True);
             Assert.That(ui.trial.candidate.gameObject.activeInHierarchy, Is.True);
@@ -68,6 +83,163 @@ namespace MeuPequenoReino.Tests
             Assert.That(ui.trial.rejectsButton.IsInteractable(), Is.True);
             LogAssert.NoUnexpectedReceived();
         }
+
+        [UnityTest]
+        public IEnumerator RenderedTrialKeepsRawAttemptsAndMeasuresOnlyActiveTime()
+        {
+            view.candidate.modelCamera.enabled = false;
+            StartTrial();
+            AssertPending(TrialState.TRIAL_SETUP);
+            Assert.That(ReadRecord("first").trials, Is.Empty);
+
+            yield return Until(() => view.servesButton.IsInteractable(), "Controls were not prepared.");
+            double initialReveal = Time.realtimeSinceStartupAsDouble;
+            yield return null;
+            AssertPending(TrialState.TRIAL_SETUP);
+            var initial = ReadRecord("first").trials.Single();
+            Assert.That(initial.attempts, Is.Empty);
+
+            view.candidate.modelCamera.enabled = true;
+            yield return Until(() => trials.ResponseTimingOrigin.HasValue, "Both model cameras never rendered.");
+            Assert.That(trials.State, Is.EqualTo(TrialState.TRIAL_ACTIVE));
+            double firstOrigin = trials.ResponseTimingOrigin.Value;
+            Assert.That(firstOrigin, Is.GreaterThanOrEqualTo(initialReveal));
+            Assert.That(((RenderTexture)view.reference.surface.texture).IsCreated(), Is.True);
+            Assert.That(((RenderTexture)view.candidate.surface.texture).IsCreated(), Is.True);
+
+            double firstBefore = Time.realtimeSinceStartupAsDouble;
+            view.rejectsButton.onClick.Invoke();
+            double firstAfter = Time.realtimeSinceStartupAsDouble;
+            AssertPending(TrialState.FEEDBACK);
+            Assert.That(view.feedback.text, Is.EqualTo("Vamos observar mais uma vez."));
+            Assert.That(session.Pieces(0), Is.Zero);
+            var wrong = ReadRecord("first").trials.Single().attempts.Single();
+            Assert.That(wrong.is_correct, Is.False);
+            Assert.That(wrong.attempt_index, Is.EqualTo(1));
+            AssertRecordedTime(wrong, firstBefore - firstOrigin, firstAfter - firstOrigin);
+
+            yield return Until(() => trials.ResponseTimingOrigin.HasValue, "Retry did not become active.");
+            double retryOrigin = trials.ResponseTimingOrigin.Value;
+            Assert.That(retryOrigin - firstBefore, Is.GreaterThanOrEqualTo(1.2));
+            Assert.That(trials.State, Is.EqualTo(TrialState.TRIAL_ACTIVE));
+            Assert.That(ReadRecord("first").trials.Single().trial_id, Is.EqualTo(initial.trial_id));
+
+            yield return new WaitForSecondsRealtime(.12f);
+            double pauseBefore = Time.realtimeSinceStartupAsDouble;
+            view.visitButton.onClick.Invoke();
+            double pauseAfter = Time.realtimeSinceStartupAsDouble;
+            Assert.That(session.Paused, Is.True);
+            Assert.That(session.Screen, Is.EqualTo(GameScreen.Village));
+            Assert.That(trials.Busy, Is.False);
+            AssertPending(TrialState.TRIAL_ACTIVE);
+            yield return new WaitForSecondsRealtime(.2f);
+
+            view.candidate.modelCamera.enabled = false;
+            double resumeBefore = Time.realtimeSinceStartupAsDouble;
+            trials.Resume();
+            double resumeAfter = Time.realtimeSinceStartupAsDouble;
+            Assert.That(session.Paused, Is.False);
+            yield return Until(() => view.servesButton.IsInteractable(), "Resume controls were not prepared.");
+            yield return new WaitForSecondsRealtime(.15f);
+            AssertPending(TrialState.TRIAL_ACTIVE);
+            Assert.That(ReadRecord("first").trials.Single().attempts.Count, Is.EqualTo(1));
+
+            view.candidate.modelCamera.enabled = true;
+            yield return Until(() => trials.ResponseTimingOrigin.HasValue, "Resume did not render.");
+            double resumedOrigin = trials.ResponseTimingOrigin.Value;
+            Assert.That(resumedOrigin - resumeAfter, Is.GreaterThanOrEqualTo(.15));
+
+            double lastBefore = Time.realtimeSinceStartupAsDouble;
+            view.servesButton.onClick.Invoke();
+            double lastAfter = Time.realtimeSinceStartupAsDouble;
+            AssertPending(TrialState.FEEDBACK);
+            yield return Until(() => trials.State == TrialState.TRIAL_END, "Correct feedback did not finish.");
+            AssertPending(TrialState.TRIAL_END);
+            Assert.That(session.IsBuilt(0), Is.True);
+
+            var final = ReadRecord("first").trials.Single();
+            Assert.That(final.trial_id, Is.EqualTo(initial.trial_id));
+            Assert.That(final.status, Is.EqualTo("completed"));
+            Assert.That(final.attempts.Count, Is.EqualTo(2));
+            Assert.That(final.attempts[0].response_time_ms, Is.EqualTo(wrong.response_time_ms));
+            Assert.That(final.attempts[1].is_correct, Is.True);
+            Assert.That(final.attempts[1].attempt_index, Is.EqualTo(2));
+            Assert.That(final.paused_duration_ms, Is.InRange(
+                Milliseconds(resumeBefore - pauseAfter - .001),
+                Milliseconds(resumeAfter - pauseBefore + .001)));
+            AssertRecordedTime(final.attempts[1],
+                pauseBefore - retryOrigin + lastBefore - resumedOrigin,
+                pauseAfter - retryOrigin + lastAfter - resumedOrigin);
+        }
+
+        [UnityTest]
+        public IEnumerator LeavingOrRestartingDiscardsPendingRenderWork()
+        {
+            view.candidate.modelCamera.enabled = false;
+            StartTrial();
+            yield return Until(() => view.servesButton.IsInteractable(), "Controls were not prepared.");
+            AssertPending(TrialState.TRIAL_SETUP);
+            session.Screen = GameScreen.Village;
+            ui.Show(session.Screen);
+            view.candidate.modelCamera.enabled = true;
+            yield return null;
+            yield return null;
+            AssertPending(TrialState.TRIAL_SETUP);
+            Assert.That(view.servesButton.IsInteractable(), Is.False);
+            Assert.That(ReadRecord("first").trials.Single().attempts, Is.Empty);
+
+            telemetry.End(Time.realtimeSinceStartupAsDouble);
+            InitializeSession("before-restart");
+            view.candidate.modelCamera.enabled = false;
+            StartTrial();
+            yield return Until(() => view.servesButton.IsInteractable(), "Controls were not prepared before restart.");
+            AssertPending(TrialState.TRIAL_SETUP);
+            telemetry.End(Time.realtimeSinceStartupAsDouble);
+            InitializeSession("after-restart");
+            view.candidate.modelCamera.enabled = true;
+            yield return null;
+            yield return null;
+            AssertPending(null);
+            Assert.That(ReadRecord("after-restart").trials, Is.Empty);
+            Assert.That(ReadRecord("before-restart").trials.Single().attempts, Is.Empty);
+
+            StartTrial();
+            yield return Until(() => trials.ResponseTimingOrigin.HasValue, "New trial did not render after restart.");
+            Assert.That(trials.State, Is.EqualTo(TrialState.TRIAL_ACTIVE));
+            Assert.That(ReadRecord("after-restart").trials.Count, Is.EqualTo(1));
+        }
+
+        void StartTrial()
+        {
+            Assert.That(session.StartBuilding(0), Is.True);
+            trials.Present(false);
+        }
+
+        void AssertPending(TrialState? expected)
+        {
+            Assert.That(trials.State, Is.EqualTo(expected));
+            Assert.That(trials.ResponseTimingOrigin, Is.Null);
+            trials.Answer(false);
+            trials.Answer(true);
+            Assert.That(trials.State, Is.EqualTo(expected));
+            Assert.That(trials.ResponseTimingOrigin, Is.Null);
+        }
+
+        TelemetrySessionRecord ReadRecord(string directory) => JsonUtility.FromJson<TelemetrySessionRecord>(
+            File.ReadAllText(Directory.GetFiles(Path.Combine(dataPath, directory, "Telemetry"), "session_*.json").Single()));
+
+        static IEnumerator Until(Func<bool> condition, string failure)
+        {
+            double deadline = Time.realtimeSinceStartupAsDouble + 10;
+            while (!condition() && Time.realtimeSinceStartupAsDouble < deadline)
+                yield return null;
+            Assert.That(condition(), Is.True, failure);
+        }
+
+        static long Milliseconds(double seconds) => (long)Math.Round(seconds * 1000);
+
+        static void AssertRecordedTime(TelemetryAttemptRecord attempt, double lower, double upper) =>
+            Assert.That(attempt.response_time_ms, Is.InRange(Milliseconds(lower - .001), Milliseconds(upper + .001)));
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -111,15 +283,16 @@ namespace MeuPequenoReino.Tests
             ui.canvasRect = ui.frame = (RectTransform)root.transform;
             ui.backdrop = AddUI<Image>(root.transform);
             ui.menu = AddUI<MenuView>(root.transform);
+            ui.menu.startButton = CreateButton(ui.menu.transform, 0f);
             ui.tutorialFirst = CreateTutorialView();
             ui.tutorialSecond = CreateTutorialView();
             ui.village = AddUI<VillageHUD>(root.transform);
             ui.observatory = AddUI<ObservatoryView>(root.transform);
             ui.trial = AddUI<TrialView>(root.transform);
             var trial = ui.trial;
-            trial.servesButton = AddUI<Button>(trial.transform);
-            trial.rejectsButton = AddUI<Button>(trial.transform);
-            trial.visitButton = AddUI<Button>(trial.transform);
+            trial.servesButton = CreateButton(trial.transform, -80f);
+            trial.rejectsButton = CreateButton(trial.transform, 80f);
+            trial.visitButton = CreateButton(trial.transform, 0f);
             trial.buildingName = AddUI<Text>(trial.transform);
             trial.pieceCount = AddUI<Text>(trial.transform);
             trial.feedback = AddUI<Text>(trial.transform);
@@ -149,6 +322,15 @@ namespace MeuPequenoReino.Tests
             portrait.library = portraits;
             portrait.layers = Array.Empty<Image>();
             return portrait;
+        }
+
+        static Button CreateButton(Transform parent, float x)
+        {
+            var image = AddUI<Image>(parent);
+            image.rectTransform.anchoredPosition = new Vector2(x, -75);
+            var button = image.gameObject.AddComponent<Button>();
+            button.targetGraphic = image;
+            return button;
         }
 
         static ModelPresentation CreateModelPresentation(Transform parent)
