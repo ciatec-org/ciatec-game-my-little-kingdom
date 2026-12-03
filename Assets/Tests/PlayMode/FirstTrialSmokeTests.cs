@@ -6,6 +6,8 @@ using MeuPequenoReino.Core;
 using MeuPequenoReino.Telemetry;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.Rendering;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
@@ -27,6 +29,10 @@ namespace MeuPequenoReino.Tests
         TrialView view;
         GameUI ui;
         GameSession session;
+        Mouse mouse;
+        bool focused;
+        double extraSeconds, frameSeconds;
+        Vector2Int windowSize;
 
         [SetUp]
         public void SetUp()
@@ -41,6 +47,11 @@ namespace MeuPequenoReino.Tests
             ui = CreateUI();
             view = ui.trial;
             trials = root.AddComponent<TrialController>();
+            focused = true;
+            extraSeconds = frameSeconds = 0;
+            windowSize = new Vector2Int(1280, 720);
+            trials.ReadTiming = () => new TrialController.TimingSample(
+                Time.realtimeSinceStartupAsDouble + extraSeconds, frameSeconds, focused, windowSize);
             CreateKingdom();
             dataPath = Path.Combine(Path.GetTempPath(), $"MPR-FirstTrial-{Guid.NewGuid():N}");
             InitializeSession("first");
@@ -209,6 +220,146 @@ namespace MeuPequenoReino.Tests
             Assert.That(ReadRecord("after-restart").trials.Count, Is.EqualTo(1));
         }
 
+        [UnityTest]
+        public IEnumerator TechnicalEventsCloseImmediatelyAndRetryTheSameStimulus()
+        {
+            StartTrial();
+            yield return Until(() => !trials.Busy, "Initial occurrence did not activate.");
+            trials.Answer(false);
+            var wrong = ReadRecord("first").trials.Single().attempts.Single();
+
+            // These signals are delivered without a frame/Update between changing the sample and sending input.
+            focused = false;
+            trials.OnApplicationFocus(false);
+            windowSize.x += 1;
+            frameSeconds = .14;
+            yield return new WaitForSecondsRealtime(1.3f);
+            Assert.That(ReadRecord("first").trials.Single().status, Is.EqualTo("in_progress"));
+            Assert.That(trials.ResponseTimingOrigin, Is.Null);
+            Assert.That(view.servesButton.interactable, Is.False);
+            focused = true;
+            frameSeconds = 0;
+            yield return Until(() => !trials.Busy, "Feedback did not recover after focus returned.");
+
+            var original = ReadRecord("first").trials.Single();
+            mouse = InputSystem.AddDevice<Mouse>();
+            InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
+            yield return null;
+            Assert.That(mouse.leftButton.isPressed, Is.True);
+            focused = false;
+            frameSeconds = .14;
+            windowSize.x += 1;
+            trials.Answer(true);
+            trials.OnApplicationFocus(false);
+            AssertInterrupted(original, 1);
+            Assert.That(ReadRecord("first").trials.Single().attempts[0].response_time_ms, Is.EqualTo(wrong.response_time_ms));
+            yield return new WaitForSecondsRealtime(.2f);
+            AssertPending(TrialState.TRIAL_SETUP);
+            Assert.That(view.servesButton.interactable, Is.False);
+            Assert.That(ReadRecord("first").trials.Count, Is.EqualTo(1));
+
+            focused = true;
+            yield return null;
+            AssertPending(TrialState.TRIAL_SETUP);
+            frameSeconds = 0;
+            yield return new WaitForSecondsRealtime(1.25f);
+            AssertPending(TrialState.TRIAL_SETUP);
+            Assert.That(view.servesButton.interactable, Is.False);
+            Assert.That(ReadRecord("first").trials.Count, Is.EqualTo(1));
+
+            InputSystem.QueueStateEvent(mouse, new MouseState());
+            yield return Until(() => !trials.Busy, "Stable window did not recover.");
+            var afterFocus = AssertReplayed(original, 2);
+
+            windowSize.y += 1;
+            trials.Answer(true);
+            AssertInterrupted(afterFocus, 0);
+            yield return Until(() => !trials.Busy, "Window resize did not recover.");
+            var afterResize = AssertReplayed(afterFocus, 3);
+
+            frameSeconds = .14;
+            trials.Answer(true);
+            AssertInterrupted(afterResize, 0);
+            frameSeconds = 0;
+            yield return Until(() => !trials.Busy, "Slow frame did not recover.");
+            var afterSlowFrame = AssertReplayed(afterResize, 4);
+
+            double beforeAnswer = Time.realtimeSinceStartupAsDouble;
+            double origin = trials.ResponseTimingOrigin.Value;
+            trials.Answer(true);
+            var completed = ReadRecord("first").trials.Last();
+            Assert.That(completed.trial_id, Is.EqualTo(afterSlowFrame.trial_id));
+            Assert.That(completed.status, Is.EqualTo("completed"));
+            AssertRecordedTime(completed.attempts.Single(), beforeAnswer - origin,
+                Time.realtimeSinceStartupAsDouble - origin);
+        }
+
+        [UnityTest]
+        public IEnumerator ActiveTimeoutUsesDefaultLimitAndExcludesVoluntaryPause()
+        {
+            StartTrial();
+            yield return Until(() => !trials.Busy, "Initial occurrence did not activate.");
+            var original = ReadRecord("first").trials.Single();
+            extraSeconds += 74;
+            trials.Pause();
+            Assert.That(session.Paused, Is.True);
+            extraSeconds += 100;
+            focused = false;
+            trials.OnApplicationFocus(false);
+            yield return null;
+            Assert.That(ReadRecord("first").trials.Single().status, Is.EqualTo("in_progress"));
+            focused = true;
+            trials.Resume();
+            yield return Until(() => !trials.Busy, "Pause did not recover.");
+            Assert.That(ReadRecord("first").trials.Single().trial_id, Is.EqualTo(original.trial_id));
+
+            extraSeconds += 2;
+            trials.Answer(true);
+            AssertInterrupted(original, 0);
+
+            // Closing the session while recovery is pending must discard the presentation.
+            trials.CancelTrial();
+            telemetry.End(Time.realtimeSinceStartupAsDouble + extraSeconds);
+            yield return null;
+            AssertPending(null);
+            Assert.That(ReadRecord("first").trials.Count, Is.EqualTo(1));
+            InitializeSession("after-timeout");
+            StartTrial();
+            yield return Until(() => !trials.Busy, "A new session did not activate.");
+            var newSession = ReadRecord("after-timeout").trials.Single();
+            Assert.That(newSession.trial_id, Is.Not.EqualTo(original.trial_id));
+            Assert.That(newSession.trial_index, Is.EqualTo(1));
+            Assert.That(newSession.attempts, Is.Empty);
+        }
+
+        void AssertInterrupted(TelemetryTrialRecord previous, int attempts)
+        {
+            AssertPending(TrialState.TRIAL_SETUP);
+            Assert.That(view.servesButton.interactable, Is.False);
+            var closed = ReadRecord("first").trials.Last();
+            Assert.That(closed.trial_id, Is.EqualTo(previous.trial_id));
+            Assert.That(closed.status, Is.EqualTo("interrupted"));
+            Assert.That(closed.attempts.Count, Is.EqualTo(attempts));
+            Assert.That(session.CandidateIndex, Is.Zero);
+            Assert.That(session.Pieces(0), Is.Zero);
+        }
+
+        TelemetryTrialRecord AssertReplayed(TelemetryTrialRecord previous, int count)
+        {
+            var record = ReadRecord("first");
+            Assert.That(record.schema_version, Is.EqualTo("1.0"));
+            Assert.That(record.trials.Count, Is.EqualTo(count));
+            var replay = record.trials.Last();
+            Assert.That(replay.trial_id, Is.Not.EqualTo(previous.trial_id));
+            Assert.That(replay.model_id, Is.EqualTo(previous.model_id));
+            Assert.That(replay.condition, Is.EqualTo(previous.condition));
+            Assert.That(replay.rotation_angle_degrees, Is.EqualTo(previous.rotation_angle_degrees));
+            Assert.That(replay.rotation_axis, Is.EqualTo(previous.rotation_axis));
+            Assert.That(replay.expected_answer, Is.EqualTo(previous.expected_answer));
+            Assert.That(replay.attempts, Is.Empty);
+            return replay;
+        }
+
         void StartTrial()
         {
             Assert.That(session.StartBuilding(0), Is.True);
@@ -244,6 +395,8 @@ namespace MeuPequenoReino.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            if (mouse != null && mouse.added)
+                InputSystem.RemoveDevice(mouse);
             telemetry?.End(Time.realtimeSinceStartupAsDouble);
             Object.Destroy(root);
             Object.Destroy(kingdom);

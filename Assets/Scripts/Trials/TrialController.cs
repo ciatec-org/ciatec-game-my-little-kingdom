@@ -1,10 +1,17 @@
 using System;
 using System.Collections;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using MeuPequenoReino.Core;
 using MeuPequenoReino.Telemetry;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering;
+
+[assembly: InternalsVisibleTo("Game.Editor")]
+[assembly: InternalsVisibleTo("Tests.PlayMode")]
 
 namespace MeuPequenoReino
 {
@@ -18,11 +25,17 @@ namespace MeuPequenoReino
         Action<int> finished;
         static readonly WaitForEndOfFrame EndOfFrame = new();
         const string ObserveAgain = "Observe com calma. Não há limite de tempo.";
+        const float MaximumFrameSeconds = .1f;
 
-        bool bound;
+        [SerializeField] internal TrialTimeoutConfig timeoutConfig;
+
+        bool bound, waitForInputRelease;
         TrialStateMachine machine;
         int referenceRenderedFrame, candidateRenderedFrame;
+        int unstableFrame = -1;
+        Vector2Int observedWindowSize;
         double activeElapsed;
+        internal Func<TimingSample> ReadTiming { get; set; } = ReadUnityTiming;
         public TrialState? State => machine?.State;
         public double? ResponseTimingOrigin { get; private set; }
         public bool Busy => machine != null && !session.Paused &&
@@ -33,6 +46,29 @@ namespace MeuPequenoReino
 
         bool CanRespond => ShowingTrial && !session.Paused &&
             State == TrialState.TRIAL_ACTIVE && ResponseTimingOrigin.HasValue;
+
+        internal readonly struct TimingSample
+        {
+            public readonly double Now;
+            public readonly double FrameSeconds;
+            public readonly bool Focused;
+            public readonly Vector2Int WindowSize;
+
+            public TimingSample(double now, double frameSeconds, bool focused, Vector2Int windowSize)
+            {
+                Now = now;
+                FrameSeconds = frameSeconds;
+                Focused = focused;
+                WindowSize = windowSize;
+            }
+        }
+
+        static TimingSample ReadUnityTiming()
+        {
+            double now = Time.realtimeSinceStartupAsDouble;
+            double frameSeconds = Math.Max(Time.unscaledDeltaTime, now - Time.unscaledTimeAsDouble);
+            return new TimingSample(now, frameSeconds, Application.isFocused, new Vector2Int(Screen.width, Screen.height));
+        }
 
         public void Initialize(GameSession gameSession, KingdomDefinition kingdomDefinition, GameUI gameUI, Action onPause, Action<int> onFinished,
             TrialTelemetrySession trialTelemetry)
@@ -46,6 +82,8 @@ namespace MeuPequenoReino
             finished = onFinished;
             machine = null;
             activeElapsed = 0;
+            observedWindowSize = default;
+            waitForInputRelease = false;
             if (bound)
                 return;
             bound = true;
@@ -59,10 +97,20 @@ namespace MeuPequenoReino
             CancelPresentation();
             if (!resuming)
             {
-                machine = new TrialStateMachine(TrialType.VALID);
-                activeElapsed = 0;
+                StartNewTrial();
             }
 
+            ShowPresentation(resuming);
+        }
+
+        void StartNewTrial()
+        {
+            machine = new TrialStateMachine(TrialType.VALID);
+            activeElapsed = 0;
+        }
+
+        void ShowPresentation(bool resuming)
+        {
             session.Screen = GameScreen.Trial;
             ui.Show(GameScreen.Trial);
             var definition = kingdom.buildings[session.CurrentBuilding];
@@ -83,7 +131,8 @@ namespace MeuPequenoReino
 
         IEnumerator Reveal(bool resuming)
         {
-            while (ShowingTrial && !ui.trial.portrait.HasArrived)
+            while (ShowingTrial && (!ui.trial.portrait.HasArrived ||
+                !ObserveStableFrame(ReadTiming()) || !InputReleased()))
                 yield return null;
             if (!ShowingTrial)
                 yield break;
@@ -92,7 +141,7 @@ namespace MeuPequenoReino
             {
                 var trial = kingdom.GetTrial(session);
                 telemetry.BeginTrial(kingdom.buildings[session.CurrentBuilding].id, trial.model.modelId,
-                    trial.structuralMatch, trial.rotation, AxisName(ToUnityAxis(trial.rotationAxis)), Time.realtimeSinceStartupAsDouble);
+                    trial.structuralMatch, trial.rotation, AxisName(ToUnityAxis(trial.rotationAxis)), ReadTiming().Now);
             }
             ui.trial.reference.gameObject.SetActive(true);
             ui.trial.candidate.gameObject.SetActive(true);
@@ -104,22 +153,40 @@ namespace MeuPequenoReino
             var view = ui.trial;
             referenceRenderedFrame = candidateRenderedFrame = -1;
             RenderPipelineManager.endCameraRendering += OnStimulusCameraRendered;
-            // Draw the controls enabled. The controller still rejects input until this frame ends.
-            view.SetInteraction(true);
             while (ShowingTrial)
             {
+                if (!ObserveStableFrame(ReadTiming()))
+                {
+                    if (view.servesButton.interactable)
+                        view.SetInteraction(false);
+                    yield return null;
+                    continue;
+                }
+
+                // Draw the controls enabled. Input stays closed until the frame ends.
+                if (!view.servesButton.interactable)
+                    view.SetInteraction(true);
                 yield return EndOfFrame;
                 if (!ShowingTrial)
                     break;
 
+                var timing = ReadTiming();
+                if (!ObserveStableFrame(timing))
+                {
+                    view.SetInteraction(false);
+                    yield return null;
+                    continue;
+                }
                 int frame = Time.frameCount;
                 if (referenceRenderedFrame != frame || candidateRenderedFrame != frame ||
                     !OnActiveCanvas(view.reference.surface) || !OnActiveCanvas(view.candidate.surface) ||
                     !OnActiveCanvas(view.servesButton.targetGraphic) || !view.servesButton.IsInteractable() ||
                     !OnActiveCanvas(view.rejectsButton.targetGraphic) || !view.rejectsButton.IsInteractable())
+                {
+                    yield return null;
                     continue;
+                }
 
-                double now = Time.realtimeSinceStartupAsDouble;
                 // A resumed trial keeps its active phase. A retry closes feedback on the same machine.
                 bool active = State switch
                 {
@@ -129,7 +196,7 @@ namespace MeuPequenoReino
                     _ => false
                 };
                 if (active && State == TrialState.TRIAL_ACTIVE)
-                    ResponseTimingOrigin = now;
+                    ResponseTimingOrigin = timing.Now;
                 break;
             }
             RenderPipelineManager.endCameraRendering -= OnStimulusCameraRendered;
@@ -157,11 +224,93 @@ namespace MeuPequenoReino
             ResponseTimingOrigin = null;
         }
 
-        void OnDisable()
+        internal void CancelTrial()
         {
             CancelPresentation();
+            machine = null;
             if (ui != null && ui.trial != null)
                 ui.trial.SetInteraction(false);
+        }
+
+        void OnDisable() => CancelTrial();
+
+        bool ObserveStableFrame(TimingSample timing)
+        {
+            if (!timing.Focused || timing.FrameSeconds > MaximumFrameSeconds ||
+                timing.WindowSize != observedWindowSize || timing.WindowSize.x <= 0 || timing.WindowSize.y <= 0)
+                unstableFrame = Time.frameCount;
+            observedWindowSize = timing.WindowSize;
+            return unstableFrame != Time.frameCount;
+        }
+
+        bool InputReleased()
+        {
+            if (!waitForInputRelease)
+                return true;
+
+            var input = EventSystem.current?.currentInputModule as InputSystemUIInputModule;
+            if (Mouse.current?.leftButton.isPressed == true || input?.submit?.action?.IsPressed() == true)
+                return false;
+
+            waitForInputRelease = false;
+            return true;
+        }
+
+        void Update() => TryGetActiveTime(out _, out _);
+
+        internal void OnApplicationFocus(bool focused)
+        {
+            if (focused)
+                return;
+
+            unstableFrame = Time.frameCount;
+            if (CanRespond)
+                InterruptTrial(ReadTiming().Now);
+            else if (ShowingTrial)
+                ui.trial.SetInteraction(false);
+        }
+
+        bool TryGetActiveTime(out double now, out double elapsed)
+        {
+            now = elapsed = 0;
+            if (!CanRespond)
+                return false;
+
+            var timing = ReadTiming();
+            now = timing.Now;
+            elapsed = activeElapsed + (now - ResponseTimingOrigin.Value);
+            float timeout = timeoutConfig != null ? timeoutConfig.interruptionSeconds : TrialTimeoutConfig.DefaultInterruptionSeconds;
+            if (ObserveStableFrame(timing) && elapsed < timeout)
+                return true;
+
+            InterruptTrial(now);
+            return false;
+        }
+
+        void InterruptTrial(double now)
+        {
+            if (!machine.TryInterrupt())
+                return;
+
+            CancelPresentation();
+            var view = ui.trial;
+            view.SetInteraction(false);
+            view.reference.gameObject.SetActive(false);
+            view.candidate.gameObject.SetActive(false);
+            telemetry.InterruptTrial(now);
+            waitForInputRelease = true;
+            StartNewTrial();
+            StartCoroutine(RePresentWhenStable());
+        }
+
+        IEnumerator RePresentWhenStable()
+        {
+            // Recovery never reuses an input/render callback from the interrupted frame.
+            yield return null;
+            while (ShowingTrial && !ObserveStableFrame(ReadTiming()))
+                yield return null;
+            if (ShowingTrial)
+                ShowPresentation(false);
         }
 
         void Serve()
@@ -176,13 +325,11 @@ namespace MeuPequenoReino
 
         public void Answer(bool serves)
         {
-            if (!CanRespond)
+            if (!TryGetActiveTime(out _, out double rt))
                 return;
 
-            double now = Time.realtimeSinceStartupAsDouble;
             if (!machine.TryReceiveResponse())
                 return;
-            double rt = activeElapsed + (now - ResponseTimingOrigin.Value);
             ResponseTimingOrigin = null;
             ui.trial.SetInteraction(false);
             var definition = kingdom.buildings[session.CurrentBuilding];
@@ -227,13 +374,12 @@ namespace MeuPequenoReino
 
         public void Pause()
         {
-            if (!CanRespond)
+            if (!TryGetActiveTime(out double now, out double elapsed))
                 return;
-            double now = Time.realtimeSinceStartupAsDouble;
             if (!session.Pause())
                 return;
 
-            activeElapsed += now - ResponseTimingOrigin.Value;
+            activeElapsed = elapsed;
             ResponseTimingOrigin = null;
             ui.trial.SetInteraction(false);
             Debug.Log($"building={kingdom.buildings[session.CurrentBuilding].id} candidate_index={session.CandidateIndex} trial_status=PAUSED");
@@ -245,7 +391,7 @@ namespace MeuPequenoReino
         {
             if (!isActiveAndEnabled || session == null || !session.Resume())
                 return;
-            telemetry.ResumeTrial(Time.realtimeSinceStartupAsDouble);
+            telemetry.ResumeTrial(ReadTiming().Now);
             Debug.Log($"building={kingdom.buildings[session.CurrentBuilding].id} candidate_index={session.CandidateIndex} trial_status=RESUMED");
             Present(true);
         }

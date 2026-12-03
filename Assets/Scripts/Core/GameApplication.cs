@@ -196,7 +196,12 @@ namespace MeuPequenoReino
             trials.Initialize(Session, definition, ui, ShowVillage, FinishBuilding, telemetry);
         }
 
-        void EndTelemetry() => telemetry?.End(Time.realtimeSinceStartupAsDouble);
+        void EndTelemetry()
+        {
+            if (trials != null)
+                trials.CancelTrial();
+            telemetry?.End(Time.realtimeSinceStartupAsDouble);
+        }
 
         void OnApplicationQuit() => EndTelemetry();
 
