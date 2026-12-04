@@ -4,7 +4,7 @@
 
 *Scientific Game Design Document (SGDD)*
 
-**Versão:** v1.5 — especificação pragmática para prototipagem, alinhada à implementação do aluno, com a adaptação no backend (26/11/2026)
+**Versão:** v1.6-experimental — consolidação de Game Design para revisão (03/12/2026). Base aprovada: v1.5 (26/11/2026).
 **Framework:** GLIDE — Game Lifecycle for Inclusive Development and Evaluation
 **Paradigma científico:** Mental Rotation / Shepard–Metzler
 
@@ -13,14 +13,14 @@
 ## 1. IDENTIFICAÇÃO DO PROJETO
 
 **Nome do jogo:** *Meu Pequeno Reino*
-**Versão do documento:** v1.5 — especificação pragmática para prototipagem
+**Versão do documento:** v1.6-experimental — revisão de Game Design em `experiment/ui-redesign`
 **Projeto vinculado:** CIATec — Plataforma Aberta de Jogos Adaptativos para Educação Inclusiva
 **Organização:** CIATec
 **Posição no Triple Diamond:** *a confirmar junto à coordenação do GLIDE*. O jogo encontra-se atualmente em fase de co-design e definição conceitual, anterior à consolidação do protótipo e de seus parâmetros experimentais.
 **Ciclos de PPI incorporados:** Relatório PPI TEA v1.0 — Fase 1 de co-design, abril a maio de 2026, incorporado de forma contextual e parcial
 **Pesquisador responsável:** Gabriel Milagres
 **Data de criação:** 15/09/2026
-**Última atualização:** 26/11/2026
+**Última atualização:** 03/12/2026
 
 ### Histórico de versões
 
@@ -32,6 +32,13 @@
 | v1.3 | 26/11/2026 | Alinhado ao protótipo validado: plataforma Unity (Windows, WebGL, Android); subida da adaptação em rodízio e `difficulty_state`; blocos de 4 para MATCH/NON_MATCH; botão “adulto” no menu; pausa fora do menu e das configurações; tentativa `PAUSED` respondida; `INTERRUPTED` pelo mediador; limite da sessão e assentimento nas pendências. |
 | v1.4 | 26/11/2026 | Alinhado ao código do repositório do aluno, por decisão do orientador: onde o código já decide, o SGDD o segue, marcado “conforme a implementação do aluno”. A primeira obra é o Observatório; só o `MATCH` aceito soma peça e a obra fecha no 10º estímulo; no erro a mesma peça volta; os estímulos mantêm a rotação original em x, y e z; cada obra tem uma sequência fixa de 10; a pausa do desafio leva à Vila; o REINICIAR continua; o habitante sai do modelo da peça; o mapa tem os limites da câmera da Vila. Quatro pendências novas na §13. |
 | v1.5 | 26/11/2026 | A adaptação da demanda é executada pelo backend, via API (padrão CIATEC, decisão do orientador): a regra da §4.3 fica como especificação do backend, e o jogo envia a telemetria de cada tentativa, recebe os parâmetros da próxima, aplica-os e grava o `difficulty_state` recebido; até a API, um provedor local devolve `a45-cLOW-s1`. Notas na §4.3, §11.2, §11.4, §13 e no Bloco 9; a regra não muda. Na mesma decisão, a exportação e a exclusão dos dados saíram do jogo: a telemetria fica em arquivo local, pronta para o backend (§11.4). Também “pra simplificar”, o dispositivo-alvo passa a ser só o PC (Windows, mouse e teclado): §2.2, §7.4, §10.3, §13 e Anexo A Bloco 0; saem os builds WebGL e Android, o toque e os três toques no canto. |
+| v1.6-experimental | 03/12/2026 | Consolida a direção experimental do menu, da Vila, da população, das experiências de construção e da interface de desafio. Incorpora as decisões do desenvolvedor sobre treino do Castelo, perímetro, grade, limpeza, ciclo visual e estabilidade durante a resposta. Registra implementação preliminar, conflitos, pendências e impacto no ABD. |
+
+### Vigência desta revisão
+
+A **v1.5** constitui a base aprovada. A §13B preserva o histórico das decisões do orientador e deve ser lida com as alterações aprovadas registradas no histórico de versões. As passagens marcadas como **experimentais** registram propostas ou escolhas de direção do desenvolvedor para a branch `experiment/ui-redesign`. Elas ficam sujeitas à revisão de Game Design e, quando alteram requisitos aprovados ou condições de coleta, à aprovação do orientador e à revisão científica pertinente.
+
+**Implementado no experimento** indica comportamento observado no protótipo local `experiment/ui-redesign`. Este documento pode ser revisado independentemente dos PRs de implementação. **Testado tecnicamente** e **avaliado visualmente pelo desenvolvedor** indicam o alcance da evidência disponível. **Planejado** indica trabalho futuro. **Pendente** identifica decisão, aprovação ou validação em aberto. A §13 reúne os conflitos e as decisões pendentes.
 
 ### Nota sobre o PPI utilizado
 
@@ -50,6 +57,8 @@ O jogo será desenvolvido para o público infantil e terá como cenário uma peq
 Cada habitante traz uma peça que acredita pertencer a determinado projeto. Consultando o **Grande Livro de Projetos**, o jogador observa a estrutura necessária e decide se a peça apresentada corresponde ao mesmo objeto visto em outra orientação ou se possui uma estrutura diferente.
 
 As decisões fazem parte do cotidiano do reino e contribuem para seu crescimento, permitindo o surgimento de novas construções, habitantes, atividades e regiões exploráveis. A intenção é que a criança perceba sua experiência principalmente como a construção e o cuidado de um mundo próprio, enquanto a tarefa cognitiva permanece incorporada à própria jogabilidade.
+
+**Direção experimental.** Propor a fundação e o desenvolvimento de um pequeno reino de fantasia medieval como fio condutor. Progressão das construções, personalização da Vila, crescimento populacional, curiosidade, exploração e descoberta de interações próprias de cada obra são hipóteses de motivação. Seu efeito sobre engajamento, aprendizagem, desempenho cognitivo ou desfechos terapêuticos exige evidência empírica. O núcleo científico continua sendo Mental Rotation. As experiências complementares serão opcionais e privilegiarão demonstrações visuais e interações intuitivas para crianças em diferentes estágios de leitura.
 
 ---
 
@@ -151,6 +160,8 @@ Como nem todas as decisões do projeto têm origem no PPI, são registrados sepa
 | **DP-04** | Desempenho científico e progresso lúdico não serão equivalentes: maior dificuldade na tarefa não deve impedir a criança de desenvolver o reino.     |
 | **DP-05** | Construções devem modificar a experiência e desbloquear atividades, não funcionar apenas como indicadores abstratos de progresso.                   |
 | **DP-06** | A adaptação deverá responder ao desempenho e às necessidades funcionais, não ao diagnóstico de forma isolada.                                       |
+
+**Aplicação à direção experimental.** A entrada no reino e nas atividades complementares deve respeitar instrução concreta e multimodal (GP-01), configurabilidade sensorial e controle da carga visual (GP-02 e GP-05), progressão sem perda por erro ou demora (GP-03 e DP-04) e autonomia para pausar ou parar (GP-06). Nenhum desafio adicional de decoração, exploração, planejamento ou interação com personagens deve ser condição para obter uma medida científica válida. Personagens, cenários e recompensas não podem indicar a resposta correta (DP-01 a DP-03).
 
 ---
 
@@ -290,6 +301,10 @@ Recompensar acertos consecutivos e permitir um bônus secundário por respostas 
 
 > **Ponto de validação:** feedback e recompensas podem modificar a estratégia utilizada na tarefa. O efeito da streak, do Bônus de Agilidade e da consequência narrativa deverá ser avaliado em piloto e em etapas posteriores de validação.
 
+**Limpeza experimental.** A criança poderá remover gratuitamente a vegetação natural preexistente no interior da Vila. A decisão do desenvolvedor evita que cobrar moedas para liberar espaço se torne fonte de frustração. A compra de enfeites continua usando as moedas da decoração, e a retirada de um enfeite comprado conserva o reembolso integral de LG-Gab-19. As obras obrigatórias continuam a progredir pela seleção de peças de Mental Rotation.
+
+O ciclo visual em quatro períodos tem duração total proposta de **dez minutos de tempo de jogo** (§7.3). O fechamento econômico provisório continua em 10 tentativas válidas ou no fim da sessão, conforme LG-Gab-11. A transição de luz por si só não gera moedas. A relação entre os dois ciclos e a contagem do tempo visual ainda precisa ser definida.
+
 ---
 
 ### 4.3. Sistema de Progressão
@@ -301,6 +316,8 @@ A progressão será dividida em três dimensões independentes.
 O jogador desenvolve o reino, desbloqueia construções, encontra personagens e acessa novas experiências. Essa progressão deverá depender principalmente da participação no jogo, e não de desempenho cognitivo elevado.
 
 As construções principais serão desenvolvidas pela mecânica de seleção de peças. As moedas obtidas a partir dos pontos serão utilizadas para personalização e decoração, evitando que baixo desempenho impeça a progressão estrutural do reino.
+
+**Proposta experimental de população.** Um indicador numérico simbólico poderá representar a população do reino. A quantidade de NPCs renderizados é uma medida de apresentação distinta, embora o crescimento deva ser perceptível pela presença de mais habitantes no cenário. Concluir obras funcionais, desenvolver áreas residenciais, decorar e progredir no reino são possibilidades de contribuição. Fórmula numérica, taxas de crescimento, limites, limiares e relação com a evolução do perímetro seguem pendentes. Erro, demora, pausa ou inatividade não reduzem a população como punição. O indicador não determina dificuldade, não altera estímulos e não integra o critério de validade da tentativa. A expansão depende de revisão de LG-Gab-22, cuja base prevê um novo habitante por obra, até cinco. A hipótese motivacional será avaliada (§13A).
 
 #### Adaptação da demanda cognitiva
 
@@ -362,6 +379,10 @@ O onboarding deverá combinar demonstração visual, símbolos, áudio complemen
 
 Ensinar somente a informação necessária no momento em que ela passa a ser utilizada poderá reduzir carga inicial e permitir que a criança comece a jogar rapidamente, mantendo os conteúdos secundários distribuídos ao longo da progressão.
 
+**Onboarding experimental, decisão do desenvolvedor.** A construção do Castelo é uma extensão do tutorial e consiste em **exatamente três trials `TRAINING`**. A contagem se refere à etapa do Castelo. Permanecem como base os cinco passos, a opção de pular, a revisão do tutorial e a separação entre `TRAINING` e `VALID` de LG-Gab-13. Os trials do Castelo não constituem tentativas experimentais válidas nem geram registros de telemetria experimental. A criança poderá pausar ou parar durante o treino. A interface e o destino desses comandos continuam em aberto (§5.1). Após concluir o Castelo, a criança acessa a Vila inicial. Ensinar a Vila, a escolha de obras, a colocação de objetos e as experiências secundárias quando se tornarem disponíveis.
+
+A conclusão dos três trials não comprova que a criança compreendeu a regra. A passagem para a tarefa válida requer avaliação de usabilidade e validação científica (§13A).
+
 ---
 
 ## 5. DINÂMICAS — MDA: DYNAMICS
@@ -414,6 +435,10 @@ A criança deverá poder pausar ou encerrar a sessão voluntariamente sem perda 
 **Pausa e saída (LG-Gab-05):** o mesmo botão, com o mesmo ícone, no mesmo canto, em todas as telas, inclusive no desafio, **menos no menu e nas configurações**, onde não há o que pausar. A pausa tem RETOMAR, CONFIGURAÇÕES e SALVAR E SAIR, que grava o reino e volta ao menu. **No desafio, a pausa é o botão VILA**, que leva à Vila com a obra parada; lá, RETOMAR volta à mesma peça (conforme a implementação do aluno).
 
 **Ausência de resposta (LG-Gab-21):** aos 45 s sem resposta aparece uma pergunta neutra, com ícone nos dois botões e sem número (continuar ou parar); aos 75 s a tentativa fica `ABANDONED`. Continuar traz o próximo habitante com peça nova; parar fecha a sessão e mostra a Vila, sem tom de falha. O tempo em pausa não conta.
+
+**Fila experimental.** Um trial é uma ocorrência da tarefa de Mental Rotation e pode ter mais de uma tentativa de resposta. A fila planejada é uma representação visual ligada à obra. O primeiro aldeão aparece com cor plena e os demais, escurecidos. A fila diminui com a conclusão de trials, encerra com a obra e recomeça para a obra seguinte. Erro, pausa voluntária ou interrupção técnica não consomem um aldeão nem avançam o progresso. Tamanho máximo visível, posições, animação e representação da fila seguem pendentes. A fila não antecipa os estímulos nem sinaliza sua ordem além da progressão já disponível.
+
+**Pausa e parada antes da primeira Vila.** No fluxo experimental aprovado pelo desenvolvedor, a Vila jogável fica inacessível até a conclusão do Castelo, durante os três trials de treino. A criança poderá pausar, retomar ou parar o treino sem perda punitiva de progresso. A interface definitiva e os destinos de pausa e saída permanecem em aberto. A revisão com o orientador deve conciliar esse fluxo com LG-Gab-05 e LG-Gab-21, que preveem, respectivamente, pausa via **VILA** e volta à Vila ao parar por ausência de resposta. O treino permanece fora da contagem de trials válidos da sessão e da coleta experimental.
 
 ---
 
@@ -468,6 +493,55 @@ As funções iniciais previstas são:
 A adaptação cognitiva ocorrerá paralelamente a essa progressão, sem ser representada como uma sequência explícita de capacidade ou inteligência.
 
 **Vila e interiores na v1 (LG-Gab-16 e 22; conteúdo provisório, o de cada interior é do pesquisador):** a Vila é maior que a tela e se desloca por setas e arraste, dentro dos limites do mapa (43,75 × 27,08 unidades da cena, conforme a implementação do aluno); a outra margem do rio fica sob neblina até a Ponte. Observatório: 3 de 9 corpos celestes por dia de jogo, com nome e descrição curta; Museu: 5 dinossauros e 2 fósseis; Parque: 2 brinquedos que a criança liga e desliga. Cada construção concluída traz um habitante novo à Vila, até 5; os habitantes têm aparência neutra e constante. O habitante que traz cada peça é sorteado pelo modelo da peça, e a mesma peça traz sempre o mesmo habitante (conforme a implementação do aluno). Com todas as construções prontas, a Vila oferece REINICIAR, que começa um reino novo do mesmo código (conforme a implementação do aluno).
+
+#### Proposta experimental — fundação e dependências
+
+O **Castelo** é o marco fundador na direção experimental escolhida pelo desenvolvedor. Sua construção integra a extensão do tutorial em exatamente três trials de treino (§4.4). A criança só acessa a Vila após concluir essa etapa. A Vila inicial terá o Castelo pronto no centro, uma casa ao lado, cerca de madeira, caminhos principais predefinidos e lotes reservados para as obras obrigatórias. Haverá pouca vegetação interna, sobretudo junto ao perímetro, poucos adereços e vegetação natural abundante no exterior.
+
+Na base aprovada de LG-Gab-12, o **Observatório** é a primeira obra jogável e o Castelo já compõe o cenário. A proposta insere um marco de treinamento antes do fluxo válido e conserva o Observatório como primeira obra funcional, dentro do catálogo de dez. A regra de peças aceitas e a sequência fixa das obras válidas de LG-Gab-02 permanecem aplicáveis ao fluxo científico. Geometria, gabaritos e ordem dessa sequência seguem preservados. A introdução do marco e a passagem para a coleta exigem revisão do orientador e validação científica.
+
+A mudança proposta de dependências é **Ponte → Moinho → Fazenda → Mercado**. O Moinho passaria a processar grãos que podem alimentar os animais da Fazenda. A Fazenda passaria a depender do Moinho em vez de depender diretamente da Ponte. O Moinho manteria o pré-requisito Ponte. O Mercado manteria **Fazenda e Moinho** como pré-requisitos explícitos, mesmo com o Moinho também sendo pré-requisito indireto pela Fazenda. As demais dependências permanecem as do grafo aprovado, inclusive Ferraria → Parque de Diversões. A mudança requer aprovação e continuará representada por dados configuráveis.
+
+#### Proposta experimental — organização da Vila
+
+A área edificável passa, na proposta, da organização circular atual para um **quadrado em coordenadas lógicas**, projetado na perspectiva pseudo-isométrica. Suas arestas acompanham a grade do mundo e aparecem oblíquas na tela. A geometria visa reduzir áreas residuais, facilitar a ocupação e organizar lotes contínuos para personalização. O rio segue como elemento geográfico principal, a Ponte conecta a área externa e a Vila jogável conserva o deslocamento da área visualizada. Dimensões do mapa, da grade e do perímetro seguem abertas.
+
+A Vila inicial usa uma **cerca convencional de madeira**. O perímetro evolui visualmente com o desenvolvimento do reino e o crescimento da população. A Vila final usa **muralhas medievais de pedra**, com trechos retos, esquinas, portões e torres quando couberem. Podem ser consideradas uma etapa intermediária de pedra simples e uma etapa final fortificada. Número de etapas, limiares populacionais e forma de vincular as melhorias ao crescimento estão em aberto. Dar preferência ao mesmo perímetro lógico em todas as melhorias visuais para preservar lotes, decoração e circulação.
+
+| Construção | Posição proposta |
+| --- | --- |
+| Castelo | Centro e principal referência arquitetônica e visual. |
+| Mercado | Região central, de preferência perto do Castelo e dos fluxos de circulação. |
+| Observatório | Dentro do perímetro, em área mais periférica em relação ao centro. |
+| Moinho e Fazenda | Fora da muralha, preferencialmente em áreas coerentes entre si. |
+| Demais obras obrigatórias | Lotes reservados e predefinidos. Posições exatas a definir no desenho espacial. |
+| Casas | Áreas residenciais edificáveis, compatíveis com a personalização futura. |
+
+O traçado deve considerar a área ocupada por cada estrutura, hierarquia espacial, simetria quando adequada, navegação, espaço disponível, contexto arquitetônico e relações entre os usos. A Vila desenvolvida deverá comportar as obras previstas e o maior número de casas coerente com o mapa, preservando visadas, espaçamento, acesso e circulação.
+
+**Sistema híbrido de caminhos, direção experimental escolhida pelo desenvolvedor.** As vias principais já existem na primeira Vila, são predefinidas, ligam a entrada, o Castelo, as regiões principais e os lotes obrigatórios e não podem ser removidas nem obstruídas. Elas dão uma base previsível aos NPCs. Caminhos decorativos poderão ocupar células livres e ligar casas, jardins e áreas decorativas, sem condicionar o avanço das obras. Preservar áreas livres contíguas e evitar exigir planejamento urbano da criança. A navegação futura deve levar em conta os objetos colocados pelo jogador e recusar rotas inacessíveis. O algoritmo de navegação permanece aberto.
+
+**Grade de colocação planejada.** A grade fica oculta durante a exploração e aparece ao posicionar um item. A ocupação varia por construção ou objeto. Exemplos ilustrativos são um adereço pequeno de **1 × 1** célula, um edifício quadrado de **2 × 2** (quatro células) e um retangular como o Mercado de **3 × 2** (seis células). As dimensões físicas da célula e a ocupação definitiva de cada asset dependem do planejamento espacial e artístico. A prévia indica alinhamento e validade com sinais visuais compreensíveis sem depender apenas de cor ou leitura. Validar ocupação, impedir sobreposições e proteger Castelo, muralhas, portões, vias principais, rio, lotes obrigatórios e outras regiões protegidas. Casas, caminhos decorativos, árvores, arbustos, mobiliário e estruturas decorativas podem ocupar células livres adequadas.
+
+**Circulação planejada.** Habitantes caminham, fazem paradas ocasionais, atravessam a Ponte, aproximam-se dos edifícios, desaparecem ao entrar e reaparecem quando apropriado. Rotas evitam obstáculos e movimentos excessivamente sincronizados. A Vila desenvolvida do menu deverá ter mais habitantes visíveis que a Vila inicial jogável. Animais circulam somente em regiões naturais e agrícolas externas. A exclusão se aplica às origens e a todo o trajeto, inclusive nas curvas. O menu experimental já aplica a regra. Na Vila jogável, revisar origens no interior, aplicar o perímetro ou uma máscara de exclusão e validar trajetos e reinício. A análise da cena e os pontos de integração estão no [plano experimental da Vila](visual-menu/plano-refatoracao-vila.md). As quantidades finais dependem de composição e desempenho.
+
+#### Proposta experimental — experiências das construções
+
+Cada construção principal poderá oferecer uma experiência própria que incentive exploração e curiosidade, com interação intuitiva e leitura opcional. Essas atividades são complementares, não geram registros de trials `VALID` e não acrescentam uma avaliação cognitiva obrigatória à progressão científica. Os conceitos abaixo são planejados. O conteúdo provisório de LG-Gab-16 e a responsabilidade do pesquisador pelos interiores permanecem como base.
+
+| Construção | Conceito inicial |
+| --- | --- |
+| Observatório | Observar planetas, estrelas e outros astros, descobrir quais estão disponíveis ao longo do tempo e selecioná-los para explorar suas características. Explicações curtas e narração são opcionais. |
+| Laboratório | Proposta de interesse prioritário. Misturar livremente líquidos coloridos em recipientes, descobrir cores e ver bolhas, fumaça ou brilho. Esvaziar e experimentar de novo sem combinação correta obrigatória nem punição. É uma experiência visual e ficcional. O papel no grafo continua pendente. |
+| Fazenda | Escolher sementes, plantar, regar, observar o crescimento, colher e explorar culturas diferentes. |
+| Ferraria | Selecionar materiais, usar fornalha, bigorna e ferramentas, observar transformações e descobrir objetos e ferramentas. |
+| Museu | Explorar dinossauros, fósseis e outras exposições, selecionar peças e inspecioná-las com representações visuais e animações. Texto ou narração são opcionais. |
+| Moinho | Acionar mecanismos, observar engrenagens e o processamento de grãos e experimentar interações mecânicas simples. |
+| Mercado | Interagir com comerciantes e barracas, descobrir, visualizar e adquirir itens decorativos. Transações e regras próprias ainda serão especificadas. |
+| Parque de Diversões | Ativar brinquedos, explorar atrações animadas e observar habitantes usando-as. Interações recreativas são opcionais. |
+| Ponte | Liberar a exploração externa e revelar paisagens, animais e detalhes ambientais. |
+| Casas | Prioridade secundária. Avaliar interiores reutilizáveis e variação de móveis e personalização. Histórias longas e diálogos que exijam leitura ficam fora da prioridade inicial. |
+| Castelo | Marco fundador da etapa de treino. Sem interior interativo previsto nesta etapa. |
 
 ---
 
@@ -525,6 +599,8 @@ Para este jogo, as dimensões mais relevantes são:
 
 A experiência pretendida é que a criança perceba que está ajudando o reino dela a crescer, e não estar realizando uma bateria de testes.
 
+Na direção experimental, descoberta inclui tanto regiões ligadas pela Ponte quanto interações próprias de cada obra. Expressão inclui casas e personalização. Crescimento visível e população simbólica são formas candidatas de comunicar evolução. O efeito sobre interesse e compreensão deve ser observado com crianças em PPI e testes de usabilidade, conforme §13A.
+
 ---
 
 ## 7. ELEMENTAL TETRAD
@@ -542,6 +618,8 @@ Mecânicas complementares incluem:
 * escolha entre possíveis construções;
 * desbloqueio de novas atividades;
 * adaptação gradual de dificuldade.
+
+Na revisão experimental, fundação, ocupação da grade, circulação, personalização e população são sistemas lúdicos propostos em torno do loop descrito. Interiores e exploração são opcionais. As regras de sequência, resposta, repetição após erro e adaptação continuam sendo as da base científica (§§4.1 a 4.3 e 11).
 
 **Restrições da população e do paradigma:**
 
@@ -565,6 +643,8 @@ Isso permite que personagens mantenham identidade e personalidade sem criar uma 
 **Restrições da população:**
 
 A narrativa não deverá depender de leitura extensa, compreensão de ironia ou interpretação correta de expressões sociais para que a tarefa principal seja executada.
+
+A construção do Castelo durante o treino dá um marco concreto à fundação. A relação Moinho–Fazenda contextualiza a preparação de grãos para os animais. Esses vínculos ajudam a comunicar as funções do mundo por ações e elementos visuais. A criança pode compreender e realizar a tarefa central sem precisar interpretar essas relações narrativas.
 
 ---
 
@@ -593,6 +673,47 @@ O áudio deverá enriquecer ambientação e feedback, mas poderá ser reduzido o
 - efeitos ambientais configuráveis quando possível;
 - detalhes decorativos não podem funcionar como pistas para a orientação dos estímulos.
 
+#### Direção experimental — arte, vegetação e luz da Vila
+
+O Castelo é a referência de qualidade. As demais obras deverão ter silhueta reconhecível, arquitetura coerente com a função, escala e perspectiva compatíveis, materiais e paleta consistentes e detalhes próprios. O Moinho é prioridade. Deve ser reconhecível como moinho de vento funcional, com pás independentes para animação quando apropriado. As casas poderão variar em telhado, material, janela, cor, detalhe arquitetônico, tamanho e área ocupada.
+
+Dentro da Vila, manter inicialmente pouca vegetação junto às muralhas e em áreas periféricas adequadas. Árvores podem ficar ligeiramente deslocadas do centro das células, arbustos podem formar sebes e flores e plantas pequenas entram seletivamente. No exterior, usar bosques e campos mais orgânicos, com vegetação abundante agrupada de modo coerente e espaço para os animais. Cada grupo deve combinar poucas variações compatíveis. Usar modelos diferentes entre áreas quando fizer sentido e considerar terreno, água, vias, muralhas, estruturas e áreas livres na composição.
+
+**Catálogo inicial selecionado para a direção experimental, ainda planejado.**
+
+| Categoria | Itens iniciais |
+| --- | --- |
+| Mobiliário urbano | Bancos, postes de luz, fontes, placas, poços, caixotes de madeira e barris. |
+| Natureza e paisagismo | Árvores comuns e frutíferas, arbustos, sebes modulares, canteiros e jardineiras. |
+| Decorações especiais | Estátuas, bandeiras e estandartes, gazebos, lagos ornamentais, mesas ao ar livre e arcos decorativos. |
+| Elementos modulares | Caminhos decorativos. |
+| Iluminação | Postes de luz, com lanternas e tochas como itens complementares propostos. |
+
+O catálogo poderá crescer. Quantidade de variantes, dimensões, preços e disponibilidade continuam abertos. Cada item aplicável deverá ser reutilizável e independente, com prefab próprio e ocupação definida na grade (§5.2).
+
+**Quatro períodos visuais de Vila escolhidos pelo desenvolvedor para o experimento.** O ciclo completo tem duração total proposta de **dez minutos de tempo de jogo**. A duração de cada período continua em aberto.
+
+| Período | Direção visual |
+| --- | --- |
+| Amanhecer | Tons suaves rosados e azulados, iluminação artificial ainda acesa e transição gradual a partir da noite. |
+| Tarde | Luz diurna e cores naturais, com iluminação artificial predominantemente desligada. É a ambientação atual do menu experimental. |
+| Entardecer | Tons quentes, alaranjados e dourados, com iluminação artificial desligada. |
+| Noite | Ambiente azulado, janelas acesas, postes ativos e iluminação coerente com cada estrutura. |
+
+Postes emitem luz à noite e no início do amanhecer. Prever a leitura noturna das obras principais: janelas quentes nas casas, janelas e lanternas na entrada do Castelo, luz discreta na entrada do Observatório, janelas ou detalhes no Laboratório, brilho da fornalha na Ferraria, iluminação de janelas e entrada no Museu, lanternas junto às barracas do Mercado, luz nas janelas e entrada do Moinho, no celeiro e exterior da Fazenda, nas atrações do Parque, nos acessos à Ponte e nos portões e torres adequados da muralha. Fontes funcionais como a fornalha podem permanecer acesas durante a tarde quando fizer sentido.
+
+Planejar transições graduais que preservem a leitura da cena, dispensem escuridão excessiva e evitem efeitos agressivos. A luz ambiente deve preservar a legibilidade da interface. Priorizar arte-base reutilizável com sprites iluminados independentes ou máscaras emissivas, luzes locais onde couber e ajuste global de cor e brilho. Isso permite testar legibilidade, acessibilidade e desempenho sem exigir uma duplicata integral de cada sprite. Fazer prévias de iluminação isoladas antes do sistema temporal completo. Durações dos períodos, limiares de transição, comportamento do relógio e relação com a sessão e o fechamento econômico de LG-Gab-11 permanecem abertos (§§4.2.4 e 13).
+
+#### Direção experimental — cenário de desafio e tutorial
+
+Preservar a composição frontal de interior e planejar piso e paredes visíveis, pixel art coerente com a Vila e um balcão ou bancada de madeira apoiado visualmente no chão. O aldeão continua caminhando em direção ao balcão. A chegada deverá corrigir o recorte prematuro do corpo e manter proporções e oclusão coerentes. A fila planejada segue os limites da §5.1.
+
+A janela poderá mostrar um céu em transição, com amanhecer rosado ou azulado, céu azul diurno, entardecer laranja e noite estrelada. O Sol pode percorrer um arco e a Lua pode aparecer à noite. A arte será própria ou licenciada. O menu animado de *Terraria* é uma referência conceitual.
+
+**Animação e luz durante a resposta, decisão experimental do desenvolvedor.** A chegada do aldeão ocorre antes da janela de resposta, com os controles de resposta desabilitados durante a chegada e a preparação. O Sol e a Lua podem se mover na janela durante a chegada. Quando o aldeão alcança o balcão e a comparação é apresentada, congelar as animações decorativas e as transições de luz. Durante `TRIAL_ACTIVE`, manter elementos decorativos e aldeões imóveis, iluminação constante e estímulos estáveis. A progressão visual pode ser retomada na chegada do aldeão seguinte.
+
+Preservar o início do RT sincronizado com a renderização dos dois estímulos e a disponibilidade dos controles no primeiro quadro elegível, conforme a integração desenvolvida no [PR #582](https://github.com/ciatec-org/ciatec-game-my-little-kingdom/pull/582). A sincronização é uma referência de software. Esta revisão não a atribui à implementação atual do worktree experimental nem equivale à medição física do início da apresentação. Validar se a transição da chegada para a imagem estável evita interferência em atenção, adaptação visual, estratégia e RT (§§10.3 e 13A).
+
 ---
 
 ### 7.4. Technology — Plataforma, Implementação e Assets
@@ -610,6 +731,8 @@ O áudio deverá enriquecer ambientação e feedback, mas poderá ser reduzido o
 A especificação lógica deverá permanecer independente da engine sempre que possível. Definição das tentativas, parâmetros dos estímulos, streak, pontuação, dependências de construções, telemetria, configurações e progressão deverão ser representados como dados e regras configuráveis.
 
 A tecnologia escolhida deverá permitir registrar de forma consistente as condições apresentadas em cada tentativa e caracterizar adequadamente a precisão temporal caso o tempo de resposta seja utilizado em análise científica.
+
+A produção experimental usará arquivos de arte inspecionáveis para construções, interface e decoração. Desenhos genéricos gerados em runtime servem somente como provisórios. Código pode montar Tilemaps, posicionar arte, animar sprites e configurar prefabs. Preservar arquivos originais e registrar autoria, origem e licença ou condições de uso da arte externa ou gerada. O conjunto científico segue um fluxo de produção e validação separado (§11.1 e Anexo A, Bloco 12).
 
 ---
 
@@ -629,6 +752,8 @@ O modelo LM-GM propõe mapear objetivos de aprendizagem ou avaliação às mecâ
 | Evitar demanda social não relacionada | Separação entre interação com NPC e comparação       | Personagem contextualiza a tarefa, mas não fornece a resposta                               | DP-03         |
 | Incentivar ritmo sem pressão explícita | Bônus de Agilidade secundário | Respostas corretas ágeis podem receber bônus pequeno sem alterar a streak ou impor cronômetro | GP-03 / DP-04 |
 | Transformar desempenho em personalização | Conversão de pontos em moedas | Pontos do dia são convertidos em recurso usado apenas para decoração | DP-04 / DP-05 |
+
+**Correspondência experimental.** Casas, decoração, população simbólica, exploração e experiências próprias das obras são possibilidades lúdicas ligadas a expressão, curiosidade e autonomia (§§4.3, 5.2 e 6). O mapa de operacionalização de Mental Rotation continua sendo a comparação entre projeto e peça. Progresso urbano, atividades opcionais e quantidade de habitantes não produzem um resultado científico nem substituem precisão, tempo e validade da resposta.
 
 ---
 
@@ -762,6 +887,8 @@ Assim, a decisão não é remover pessoas do jogo, mas impedir que processamento
 
 Ainda não há evidência específica do PPI suficiente para definir requisitos culturais deste universo narrativo. Representação visual, linguagem, personagens e referências culturais deverão ser avaliados em ciclos posteriores.
 
+**Aplicação experimental.** Prever indicação de foco e navegação por mouse e teclado, sinais de colocação compreensíveis para além da cor, interações opcionais de baixa dependência de leitura e meios claros de pausar ou parar. Preservar as configurações aprovadas de volume, redução de animação e de ambiente, contraste, ampliação e leitura por voz. A interface experimental de desafio conserva as dimensões e critérios científicos aprovados, inclusive LG-Gab-14. A revisão da arte não redefine a área de resposta, o tamanho aparente das peças nem o modo de medir RT.
+
 ---
 
 ### 10.3. Telas, Estados e Fluxo de Navegação
@@ -787,7 +914,7 @@ CORE GAMEPLAY
 
 Após a conclusão da primeira construção, será desbloqueado o acesso regular à **Vila**.
 
-O menu começa pela escolha do **código da criança**: cada código tem o seu reino (LG-Gab-04). Com o código escolhido, o menu mostra CONTINUAR (só com reino salvo), JOGAR ou NOVO REINO (este pede confirmação, porque apaga o reino atual; o tutorial já visto continua visto), REVER TUTORIAL (só com reino salvo) e CONFIGURAÇÕES; sem código, só CONFIGURAÇÕES. O adulto abre o **painel do mediador** por Ctrl+Shift+M ou pelo botão discreto **“adulto”** do menu (os três toques no canto saíram na v1.5, com o PC como único dispositivo); nele vê a sessão, encerra-a por desconforto, protocolo ou outro motivo, com o motivo gravado, liga o Bônus de Agilidade e ajusta o limite de tentativas da sessão (LG-Gab-15). O painel do pesquisador, que era uma aba desse mesmo painel, saiu na v1.5 com a exportação (§11.4). O menu tem SAIR, que fecha o jogo; no WebGL e no Android o jogo se fecha pelo navegador ou pelo sistema, e o SALVAR E SAIR da pausa grava o reino e volta ao menu (decidido pelo orientador em 26/11/2026). As **configurações** são do aparelho e valem para todo reino: música 0,6, efeitos 0,8, voz 1, menos animação, menos ambiente, alto contraste, ampliação das peças até 1,5× e leitura das telas por voz (LG-Gab-17).
+O menu começa pela escolha do **código da criança**: cada código tem o seu reino (LG-Gab-04). Com o código escolhido, o menu mostra CONTINUAR (só com reino salvo), JOGAR ou NOVO REINO (este pede confirmação, porque apaga o reino atual; o tutorial já visto continua visto), REVER TUTORIAL (só com reino salvo) e CONFIGURAÇÕES; sem código, só CONFIGURAÇÕES. O adulto abre o **painel do mediador** por Ctrl+Shift+M ou pelo botão discreto **“adulto”** do menu (os três toques no canto saíram na v1.5, com o PC como único dispositivo); nele vê a sessão, encerra-a por desconforto, protocolo ou outro motivo, com o motivo gravado, liga o Bônus de Agilidade e ajusta o limite de tentativas da sessão (LG-Gab-15). O painel do pesquisador, que era uma aba desse mesmo painel, saiu na v1.5 com a exportação (§11.4). No Windows, o menu tem SAIR, que fecha o jogo. SALVAR E SAIR da pausa grava o reino e volta ao menu (decidido pelo orientador em 26/11/2026). O fechamento pelo navegador ou pelo sistema se referia aos builds WebGL e Android, retirados do escopo na v1.5. As **configurações** são do aparelho e valem para todo reino: música 0,6, efeitos 0,8, voz 1, menos animação, menos ambiente, alto contraste, ampliação das peças até 1,5× e leitura das telas por voz (LG-Gab-17).
 
 Os estados principais previstos são:
 
@@ -846,6 +973,30 @@ Os tutoriais posteriores deverão funcionar preferencialmente como camadas conte
 
 Wireframes e organização espacial definitiva das telas ainda serão produzidos em etapa posterior.
 
+#### Menu principal experimental
+
+O fundo é uma representação viva da Vila desenvolvida. Na implementação preliminar, a câmera é fixa, sem arraste, oscilação ou deslocamento automático. O rio fica à esquerda e a Vila ocupa predominantemente a direita, sob luz de tarde. Aldeões, animais externos, água, fumaça e vegetação dão movimento ao cenário. O fundo não permite interação. A cópia cenográfica fica separada da sessão jogável, sem gerar telemetria, progresso de construção, dados de salvamento ou estado fictício do jogador.
+
+O letreiro medieval *My Little Kingdom* fica na parte superior esquerda. Abaixo dele, a coluna usa tipografia simples e legível. A versão experimental usa botões em estilo pergaminho com realce ao passar o ponteiro, pressionar e mover o foco de teclado. No canto inferior esquerdo, o símbolo fornecido do CIATec mantém a identidade e as proporções, acompanhado do texto “CIATec” em pixel art. A vinheta pretendida é discreta e perceptível.
+
+| Opção, na ordem vertical | Estado implementado no experimento |
+| --- | --- |
+| Novo jogo | Inicia o fluxo existente. |
+| Continuar | Controle provisório com retorno visual. |
+| Configurações | Controle provisório com retorno visual. |
+| Créditos | Controle provisório com retorno visual. |
+| Sair | Encerra a aplicação no Windows. |
+
+Os controles provisórios representam uma limitação desta etapa. Mantêm-se os requisitos aprovados de identificação por código, reinos salvos, configurações, acesso ao tutorial, controles do mediador e acessibilidade descritos acima. O novo fluxo experimental para uma primeira entrada é **tutorial e sua extensão do Castelo com três trials de treino → Castelo concluído → acesso à Vila inicial → primeiro trial válido com início da telemetria experimental**. A alteração requer revisão formal antes de entrar na base aprovada. A pausa e a parada durante o treino seguem a §5.1.
+
+O menu preliminar foi aceito visualmente pelo desenvolvedor para esta etapa. A validação técnica anterior na branch registrou 14 → 23 aldeões e 20 → 30 animais. São valores do protótipo. As capturas no Windows Player documentam 1366×768, 1600×900, 1920×1080 e 1280×960. A vinheta está presente na build capturada, enquanto o desenvolvedor a relatou ausente ou imperceptível na versão que revisou por último. A correspondência entre as builds e a percepção do efeito ficam pendentes. As pás do Moinho continuam estáticas. A arte final, as construções ausentes e a exclusão dos animais na Vila jogável ainda são trabalho futuro.
+
+O menu voltará a ser avaliado após a refatoração do cenário. A Vila completa do menu deverá mostrar as principais obras funcionais, muralhas de pedra, casas variadas até o limite coerente do traçado, caminhos planejados, paisagismo, mobiliário e adereços urbanos, aldeões visíveis e animais no exterior. A quantidade de casas é subordinada à circulação, ao espaçamento, à legibilidade e às relações entre os edifícios.
+
+#### Interface futura de desafio e tutorial
+
+O redesign é planejado. A chegada precede a liberação dos controles. Ao apresentar a comparação, estabilizar cenário, aldeões, luz e estímulos durante `TRIAL_ACTIVE`, preservando o início do RT sincronizado com a renderização (§7.3). Pretende-se substituir os botões e molduras provisórios por uma interface em pixel art coerente, estudando referências de jogos estabelecidos. Preservar foco visível, contraste, legibilidade, baixa dependência de leitura e as condições aprovadas de acessibilidade e de apresentação dos estímulos. A fila não avança em erro, pausa ou interrupção. A política experimental de estabilização e o retorno das animações na chegada seguinte ainda exigem validação.
+
 ---
 
 ## 11. PARÂMETROS DE FASE E PROGRESSÃO
@@ -874,6 +1025,8 @@ Wireframes e organização espacial definitiva das telas ainda serão produzidos
 | **Tentativas por dia de jogo** | 10 tentativas válidas (provisório; LG-Gab-11) | Afeta economia e ritmo do ciclo dia/noite |
 
 Todos os valores de gameplay deverão permanecer configuráveis durante prototipagem e balanceamento.
+
+**Limite experimental.** O redesign visual dos objetos de Mental Rotation será uma etapa posterior e separada. Até revisão própria, preservar geometria, IDs dos modelos, eixos, ângulos, rotação e espelhamento, condições `MATCH/NON_MATCH`, gabaritos, ordem e quantidade de estímulos das sequências atuais, critérios de resposta, tempos e contrato de telemetria. Avaliar separadamente atalhos perceptuais e alterações de dificuldade antes de usar arte nova em coleta. Qualidade estética por si só não demonstra maior validade cognitiva.
 
 ### 11.2. Critérios de Progressão, Regressão e Interrupção
 
@@ -904,6 +1057,8 @@ Cada tentativa terá um dos seguintes estados:
 Tentativas `PAUSED`, `INTERRUPTED` e `ABANDONED` não deverão ter seu tempo interpretado como tempo cognitivo de Mental Rotation.
 
 A tentativa `PAUSED` que recebe resposta depois da pausa conta para o jogo, não para a ciência: o acerto soma streak, pontos (sem Bônus de Agilidade) e peça na obra, e o erro zera a streak; ela **não** entra na adaptação, nem na contagem do dia, nem no limite da sessão. Regra do protótipo validado, decidida pelo orientador em 26/11/2026.
+
+A janela, a iluminação, a fila e a chegada planejadas não podem fornecer pistas sobre gabarito ou comprometer início de medição, tempo ativo, aceitação da resposta, pausa, retomada e interrupção. A correlação já documentada entre a aparência do habitante e o modelo, que pode predizer a condição, continua uma pendência (§13 e [Pendências P04, P05 e seção E](Pendencias.md)). População, recompensas, exploração e decoração não alteram o critério científico de validade nem passam a comandar a adaptação.
 
 ### 11.3. Faixas de Fase por Perfil
 
@@ -945,9 +1100,13 @@ O `difficulty_state` grava o estado da adaptação recebido do backend (§4.3; o
 
 Configurações relevantes de acessibilidade, plataforma, dispositivo e versão do jogo deverão estar associadas à sessão quando puderem influenciar a interpretação dos dados.
 
-Os dados ficam **só em arquivo local**, um por sessão, e saem pela exportação do painel do pesquisador; a criança é identificada pelo código escolhido no menu, que é o próprio código de participante da telemetria (LG-Gab-18, decidido pelo orientador em 26/11/2026). Excluir os dados de um código apaga as sessões gravadas e não apaga o reino dele. O envio a servidor é de outro momento.
+**Histórico de LG-Gab-18, anterior à v1.5 (26/11/2026).** A decisão original previa um arquivo local por sessão, exportação pelo painel do pesquisador e uso do código escolhido no menu como código de participante da telemetria. A exclusão dos dados de um código apagaria as sessões gravadas, preservando o reino. O envio a servidor era de outro momento.
 
 **Nota da v1.5 (decidido pelo orientador em 26/11/2026):** a exportação pelo painel do pesquisador e a exclusão dos dados de um código saíram do jogo: os dados vão pela telemetria para o backend, e ética, consentimento e dados são tratados fora do jogo (CEP e backend). O jogo grava a telemetria em arquivo local, pronta para o envio ao backend.
+
+**Contrato em uso nesta revisão.** O formato implementado continua sendo o [JSON local 1.0](TrialTelemetry.md), com IDs locais, condições, metadados, estados, pausas, tempo ativo e **todas as respostas aceitas no registro bruto**, incluindo erros e repetições. A referência à primeira resposta válida descreve seleção para análise, sem descartar tentativas do registro. A lista de campos acima é a especificação científica, com itens ainda a conciliar com a coleta em uso. A base de adaptação por backend da v1.5 não autoriza envio pelo experimento nesta etapa, que mantém a persistência local. Menu, treinamento e atividades complementares ficam fora de `trials`.
+
+**Início de coleta no fluxo experimental planejado.** A telemetria experimental começa com o primeiro trial `VALID` após o treinamento e a conclusão do Castelo. Os três trials do Castelo são `TRAINING` e não geram registros de telemetria experimental. O protótipo local chegou a testar a abertura do arquivo após **Novo jogo**. Essa variação permanece fora da publicação do menu e a proposta de iniciar a coleta no primeiro `VALID` depende de revisão do orientador e validação científica. O modo de análise, os critérios de validade e o esquema JSON permanecem os mesmos.
 
 ---
 
@@ -991,6 +1150,8 @@ Os dados ficam **só em arquivo local**, um por sessão, e saem pela exportaçã
 | Tecnológico | Manter regras centrais independentes da engine sempre que possível | Alta | Decisão atual |
 | Tecnológico | Caracterizar precisão temporal da plataforma antes de uso científico do RT | Crítica | Integridade científica |
 
+**Aplicação à revisão experimental.** Os requisitos acima seguem vigentes. As propostas das §§4.2.4, 4.3, 5.2, 7.3 e 10.3 constituem trabalho futuro, exceto pelo menu preliminar documentado. A separação entre cenário e sessão, a pausa acessível durante todo o desafio, a ausência de pistas e a preservação da medida, da adaptação e dos dados são critérios de revisão antes de integrar mudanças visuais ou de progressão.
+
 ---
 
 ## 13. LACUNAS E DECISÕES PENDENTES
@@ -1023,6 +1184,38 @@ Os dados ficam **só em arquivo local**, um por sessão, e saem pela exportaçã
 | **0° e o outro sentido de 45° e 90°** | O conjunto original não tem 0° nem 45° e 90° no sentido contrário (§4.1) | Decidir se entram, e como, sem quebrar a sequência fixa de cada obra | Orientador / equipe científica (pendência) |
 | **Habitante e gabarito** | O habitante sai do modelo da peça, e cada modelo do conjunto original aparece numa condição só: o mesmo habitante volta sempre com a mesma resposta, o que pode virar pista (§10.2, §12) | Decidir se o sorteio muda ou se o risco fica registrado para o piloto | Orientador (pendência) |
 | **Função do Laboratório** | Com Observatório e Museu sem pré-requisito, o Laboratório não libera nada (§5.2) | Dar ao Laboratório um papel no grafo ou deixá-lo sem dependentes | Orientador (pendência) |
+
+### Conflitos e decisões experimentais pendentes
+
+| Tema | Base vigente ou conflito | Decisão necessária |
+| --- | --- | --- |
+| Treino do Castelo antes da primeira obra válida | LG-Gab-12 começa pelo Observatório. O desenvolvedor definiu o Castelo como extensão do tutorial em três trials `TRAINING`, fora do catálogo de dez obras válidas e da coleta experimental. | Submeter a introdução do treino à revisão formal e avaliar a compreensão da regra antes da passagem ao primeiro `VALID`. |
+| Acesso à Vila e interrupção durante o treino | Acesso só após concluir o Castelo. LG-Gab-05 usa **VILA** para pausar no desafio e LG-Gab-21 encaminha à Vila ao parar. São referências vigentes para o fluxo válido. | Definir interface e destinos de pausa, retomada e saída durante o treino, incluindo compatibilidade com salvamento e mediação. Verificar autonomia sem tornar o treino parte do limite ou da telemetria de trials válidos. |
+| Dependências e mapa | O grafo vigente liga a Ponte diretamente à Fazenda e ao Moinho. LG-Gab-16 preserva a exploração e os limites do mapa atual. A direção experimental usa cerca inicial de madeira, muralha final de pedra e ocupações variáveis na grade. | Aprovar a nova cadeia proposta e o desenho da Vila. Definir dimensões físicas das células, lotes, ocupação final dos assets, navegação e como preservar o perímetro lógico ao evoluir a aparência. |
+| Moedas e quatro períodos visuais | LG-Gab-11 mantém o fechamento por trials válidos ou fim da sessão. O ciclo visual tem dez minutos propostos. A remoção de vegetação natural é gratuita no experimento e LG-Gab-19 conserva o reembolso da decoração comprada. | Conciliar os ciclos. Definir durações individuais, limiares de transição, relógio e relação com a sessão. Definir disponibilidade e preços do catálogo e as transações do Mercado. |
+| População e circulação | LG-Gab-22 prevê um novo habitante por obra até cinco e mantém aparência neutra. A contagem do menu é apenas visual. | Rever a expansão populacional, definir fórmula, taxas de crescimento, limites, número de estágios e limiares de evolução do perímetro e o vínculo entre os sistemas. Medir densidade e desempenho e validar a exclusão dos animais na Vila jogável. |
+| Experiências de construção | LG-Gab-16 conserva conteúdo provisório para Observatório, Museu e Parque. A função do Laboratório no grafo já era pendente. O Castelo fica sem interior interativo nesta etapa. | Revisar com o pesquisador quais conceitos das demais obras viram experiências, o conteúdo de cada uma e a divisão da US-07.3. |
+| Menu, interface e fila | O menu é preliminar. Para a tarefa ativa, a direção experimental é manter aldeões, ambiente e luz estáveis, com as dimensões aprovadas de LG-Gab-14 e o RT sincronizado à renderização. | Confirmar a vinheta na build de revisão, completar a arte da Vila e do Moinho, decidir a composição da fila e validar a estabilidade do quadro, o RT e o risco de pistas. |
+| Redesign do conjunto de estímulos | Geometria, ordem, condições, gabaritos e apresentação atuais constituem a base científica. | Prototipar em etapa independente e avaliar atalhos perceptuais, dificuldade, RT e acurácia antes de decidir por adoção. |
+
+### Impacto preliminar no ABD
+
+A análise usa os identificadores existentes do [ABD](ABD-1-Gabriel.md). As linhas indicam pontos para revisão após a aprovação do SGDD experimental, sem alterar o backlog.
+
+| Stories e Tasks existentes | Cobertura e impacto possível |
+| --- | --- |
+| **US-02.1 e US-02.2** · T-02.1.2, T-02.1.3 e T-02.2.1 a T-02.2.4 | Já tratam estados, início do RT, repetição, tentativas e interrupções. Em revisão futura, cobrir distinção entre treino e trial válido, início da telemetria após o treino e estabilização do cenário durante o RT, com validação de conclusão, erro, pausa e interrupção. |
+| **US-03.1 a US-03.4** · T-03.1.1 a T-03.1.3, T-03.2.4, T-03.2.5, T-03.3.1 a T-03.3.3 e T-03.4.1, T-03.4.2 | Chegada, diálogo, menu com código e save, primeira obra e Vila já têm cobertura. Fila e correção da chegada são candidatas a tarefas. Rever o acesso à Vila após o treino do Castelo em uma primeira entrada, preservando menu por código, carregamento e persistência. |
+| **US-04.1 a US-04.4** · T-04.1.1, T-04.1.2, T-04.2.1, T-04.2.2, T-04.3.1, T-04.3.2 e T-04.4.1 a T-04.4.3 | Rever pausa e destinos antes de a Vila estar disponível, inclusive fim de sessão e mediador. Manter layout PC, dimensões de resposta, acessibilidade, retomada e verificações ponta a ponta. Os controles provisórios do menu não satisfazem os critérios de persistência ou configuração. |
+| **US-05.2** · T-05.2.1 a T-05.2.4 | Foco no estímulo, apresentação visual e ausência prolongada já são tratados. Avaliar a estabilização de luz, janela e aldeões durante `TRIAL_ACTIVE`, as transições da fila e a ausência de pistas. |
+| **US-06.1 e US-06.2** · T-06.1.3 a T-06.1.5 e T-06.2.1 a T-06.2.3 | Já cobrem fechamento do dia, moedas, arte, colocação e reembolso. Desdobrar, se aprovado, grade e ocupação variável, catálogo, remoção gratuita de vegetação natural e testes de bloqueio e persistência. Um ciclo visual completo é candidato a Story própria e depende da conciliação com o fechamento econômico. |
+| **US-07.1** · T-07.1.2 a T-07.1.9 | Grafo configurável e cadastro das dez obras já têm cobertura. T-07.1.7 hoje exige Fazenda após Ponte e Mercado após Fazenda e Moinho. A proposta muda Fazenda para Moinho e mantém ambos para o Mercado. O Castelo do treino é um marco separado do catálogo de obras válidas. |
+| **US-07.2** · T-07.2.1 a T-07.2.5 | Já cobre Ponte, até cinco novos habitantes, uso das obras, apresentação inicial e organização de Tilemaps. São candidatas a novas tarefas a exclusão animal no jogo, a circulação que considera ocupação, a arte modular e evolução do perímetro e a organização de vias, lotes e paisagismo. A população simbólica pode virar Story própria, distinta do povoamento visual. |
+| **US-07.3** · T-07.3.1 a T-07.3.6 | Cobre principalmente Observatório, Museu e Parque. Avaliar expansão ou novas Stories de experiências opcionais por construção. Condicionar o desdobramento à decisão de conteúdo e à separação dos trials `VALID`. |
+| **US-08.1 e US-08.2** · T-08.1.2 a T-08.1.7 e T-08.2.2 a T-08.2.5 | Preservar a base de cinco passos, retomada por código e configurações aprovadas. A extensão de três trials do Castelo requer verificar pausa, parada, ausência de registros experimentais e compreensão da regra. Considerar também microtutoriais de colocação e novas experiências. |
+| **US-09.1 a US-09.3** · T-09.1.3 a T-09.1.5, T-09.2.1 a T-09.2.3 e T-09.3.2, T-09.3.3 | Preservar adaptação via provedor, comparabilidade com a tarefa de referência, visão de pesquisa derivada e tentativas brutas. Se o fluxo experimental for aprovado, o marco da 10ª obra mantém as dez obras funcionais e passa também pela extensão de treino. A revisão futura dos estímulos exige especificação e validação próprias. |
+
+---
 
 ## 13B. DECISÕES DO ORIENTADOR SOBRE AS LACUNAS (26/11/2026)
 
@@ -1079,6 +1272,10 @@ Para preservar rastreabilidade, hipóteses derivadas do PPI utilizam **GP**, enq
 | **H-16** | Microtutoriais apresentados no momento do desbloqueio reduzirão carga inicial sem prejudicar a aprendizagem das funcionalidades secundárias | GP-01 | Sim |
 | **H-17** | A combinação de ângulo, complexidade estrutural e similaridade do distrator permitirá adaptar a demanda de forma mais gradual do que uma progressão linear única | DP-06 | Sim |
 
+**Hipóteses específicas da direção experimental.** Investigar em PPI e usabilidade se a fundação, a personalização, o crescimento visível e as descobertas são compreendidos e motivadores, especialmente sem leitura obrigatória. Observar compreensão da regra antes do primeiro trial válido, autonomia para pausar ou parar no treino, leitura da grade, foco e frustração com obstáculos e restrições. Completar três trials no Castelo é um marco de progressão e não constitui evidência suficiente de compreensão. Os resultados de usabilidade não demonstram, por si, efeito sobre aprendizagem, cognição ou terapia.
+
+**Validação científica controlada.** Avaliar a compreensão da regra após o treino do Castelo e verificar se a chegada, a transição para o quadro estável e a retomada visual entre trials afetam atenção, adaptação visual, estratégia, acurácia ou RT. Testar se luz, aldeões ou fila fornecem pistas e preservar a origem do RT sincronizada com a renderização. Avaliar separadamente recompensas, percepção de progresso e a futura arte dos estímulos. Caracterizar a temporização na plataforma-alvo e preservar o modo de referência, as condições, os registros brutos e os critérios de validade. A validação técnica do menu e a avaliação visual do desenvolvedor têm alcance de prototipagem.
+
 ---
 
 # REFERÊNCIAS TEÓRICAS DE APOIO
@@ -1120,6 +1317,17 @@ LIESEFELD, H. R.; FU, X.; ZIMMER, H. D. **Fast and careless or careful and slow?
 # ANEXO A — PLANO INICIAL DE IMPLEMENTAÇÃO
 
 Este anexo organiza o desenvolvimento em blocos dependentes. A estrutura não constitui ainda um backlog ágil formal, mas foi construída para permitir conversão posterior em Epics, Features, Tasks e critérios de aceite.
+
+## Sequência da branch experimental
+
+1. Redesign preliminar do menu — implementado e avaliado visualmente pelo desenvolvedor, com os refinamentos pendentes da §10.3.
+2. Refatoração artística e estrutural da Vila.
+3. Revisão do menu com o cenário redesenhado.
+4. Redesign da interface de desafio e tutorial.
+5. Redesign do HUD e da interface de interação da Vila.
+6. Revisão separada da arte dos estímulos científicos.
+
+População simbólica, decoração livre, experiências específicas e relógio completo permanecem propostas de desenvolvimento futuro. A próxima etapa de arte e estrutura da Vila não pressupõe a implementação desses sistemas. O experimento segue isolado de `develop` e das branches dos PRs #580, #581 e #582. Uma eventual integração será avaliada depois da revisão.
 
 ## Bloco 0 — Avaliação tecnológica
 
@@ -1224,6 +1432,8 @@ PAUSE
 - consequência narrativa;
 - retorno ao fluxo de construção ou próximo NPC.
 
+**Extensão experimental planejada.** Revisar a chegada ao balcão e prototipar a fila por obra. Validar a preparação com controles bloqueados, estabilidade durante `TRIAL_ACTIVE` e RT sincronizado com a renderização. Conferir que conclusão, erro, pausa e interrupção produzem o efeito previsto na fila (§§5.1 e 7.3).
+
 **Critério de conclusão:** várias tentativas podem ser realizadas em sequência por meio do contexto narrativo, sem alterar os parâmetros científicos definidos.
 
 ---
@@ -1257,6 +1467,8 @@ PAUSE
 
 Assets provisórios poderão ser utilizados.
 
+**Extensão experimental condicionada.** Validar o Castelo como etapa de treino com três trials, pausa e parada acessíveis, acesso à Vila após conclusão e início de telemetria no primeiro `VALID`. Aprovar e então verificar o grafo configurável com a cadeia Ponte–Moinho–Fazenda–Mercado, preservando os dois pré-requisitos explícitos do Mercado (§5.2).
+
 **Critério de conclusão:** concluir uma construção altera corretamente a disponibilidade das construções dependentes e o estado persiste entre sessões.
 
 ---
@@ -1272,6 +1484,8 @@ Assets provisórios poderão ser utilizados.
 - seleção de construções;
 - entrada em construções elegíveis.
 
+**Etapa estrutural experimental.** Prototipar mapa pseudo-isométrico, cerca inicial de madeira, evolução visual até muralhas de pedra, lotes reservados e vias principais. Preservar preferencialmente o perímetro lógico. Conferir navegação da Ponte, acessos a lotes, circulação externa dos animais e áreas de casas e personalização (§5.2 e [plano experimental da Vila](visual-menu/plano-refatoracao-vila.md)).
+
 **Critério de conclusão:** o jogador consegue visualizar de forma persistente os resultados produzidos pelo loop principal.
 
 ---
@@ -1286,6 +1500,8 @@ Assets provisórios poderão ser utilizados.
 - catálogo inicial de decoração;
 - posicionamento de elementos permitidos;
 - salvamento da personalização.
+
+**Extensão experimental planejada.** Prever grade visível durante colocação, ocupações variáveis, catálogo de adereços, proteção das vias principais e limpeza gratuita da vegetação natural. Manter a compra e o reembolso de enfeites e conciliar o fechamento econômico com o ciclo visual proposto de dez minutos (§§4.2.4, 5.2 e 7.3).
 
 **Critério de conclusão:** moedas obtidas na gameplay podem personalizar a Vila sem alterar a dificuldade ou progresso científico.
 
@@ -1329,6 +1545,8 @@ Os limiares deverão ser configuráveis externamente à lógica central.
 - suporte visual às instruções;
 - demais parâmetros definidos após testes.
 
+**Extensão experimental condicionada.** Verificar foco por teclado, sinais de colocação independentes de cor e leitura e controles de redução sensorial. Validar compreensão da regra e pausa, retomada e saída durante os três trials de treino antes de abrir a Vila, preservando tutorial e mediação (§§4.4, 5.1 e 10).
+
 **Critério de conclusão:** a mecânica principal pode ser executada sem depender exclusivamente de leitura, áudio ou cor.
 
 ---
@@ -1342,6 +1560,8 @@ Este bloco deverá começar somente após estabilização do núcleo.
 - **Observatório:** eventos astronômicos, seleção de corpos celestes, nome e breve descrição;
 - **Museu:** exposição inicial relacionada a dinossauros;
 - **Parque de Diversões:** estrutura preparada para experiências lúdicas futuras.
+
+**Extensão experimental planejada.** Avaliar conceitos por construção e escopo da US-07.3 após estabilizar o núcleo. Usar demonstração visual e preservar livre exploração, inclusive no Laboratório proposto, sem gerar tentativas válidas (§5.2).
 
 **Critério de conclusão:** as construções oferecem experiências adicionais sem interferir na coleta principal de Mental Rotation.
 
@@ -1360,6 +1580,8 @@ Substituir progressivamente placeholders por:
 - áudio.
 
 Todo asset externo deverá ter origem e licença registradas.
+
+**Etapa artística experimental.** Usar o Castelo como referência para a Vila, priorizar a nova arte do Moinho, modularizar muralhas e adereços, variar casas e documentar procedência dos arquivos. Fazer prévias das quatro iluminações antes do relógio completo. Depois do cenário da Vila, revisar o fundo do menu e avançar para o interior, o balcão e a instrumentação visual de foco do desafio (§§7.3 e 10.3).
 
 Os estímulos científicos seguirão fluxo separado de produção e validação.
 
