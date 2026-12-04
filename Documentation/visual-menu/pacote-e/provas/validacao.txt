@@ -1,0 +1,54 @@
+Unity 6000.3.25f1 | Direct3D12
+Isometric Grid (1.00, 0.50, 1.00) | U (0.50, -0.25, 0.00) | V (0.50, 0.25, 0.00) | 32 PPU / Point
+Carvalho 91x83 px, pivot (44,73), ground 1x1, opaque bounds (3,3)..(87,79), canopy end y=61
+Cipreste 37x93 px, pivot (19,87), ground 1x1, opaque bounds (3,3)..(33,89), canopy end y=79
+Betula 57x90 px, pivot (27,84), ground 1x1, opaque bounds (3,3)..(53,86), canopy end y=61
+Salgueiro 94x78 px, pivot (46,70), ground 1x1, opaque bounds (3,3)..(90,74), canopy end y=73
+Abeto 65x91 px, pivot (32,84), ground 1x1, opaque bounds (3,4)..(61,87), canopy end y=79
+Macieira 75x69 px, pivot (35,61), ground 1x1, opaque bounds (3,3)..(71,65), canopy end y=54
+Pereira 66x73 px, pivot (33,66), ground 1x1, opaque bounds (3,3)..(62,69), canopy end y=58
+Ameixeira 80x58 px, pivot (40,50), ground 1x1, opaque bounds (3,3)..(76,54), canopy end y=42
+MudaCarvalho 33x45 px, pivot (16,40), ground 1x1, opaque bounds (3,3)..(29,41), canopy end y=35
+MudaAbeto 32x37 px, pivot (16,32), ground 1x1, opaque bounds (3,3)..(28,33), canopy end y=30
+Espinheiro 41x33 px, pivot (20,25), ground 1x1, opaque bounds (3,3)..(37,29), canopy end y=-1
+Junipero 45x24 px, pivot (22,16), ground 1x1, opaque bounds (3,3)..(41,20), canopy end y=-1
+Aveleira 37x35 px, pivot (18,29), ground 1x1, opaque bounds (3,3)..(33,31), canopy end y=-1
+Silva 44x27 px, pivot (22,19), ground 1x1, opaque bounds (3,3)..(40,23), canopy end y=-1
+SebeU 50x41 px, pivot (25,28), ground 2x1, opaque bounds (3,3)..(46,37), canopy end y=-1
+SebeV 50x41 px, pivot (25,28), ground 1x2, opaque bounds (3,3)..(46,37), canopy end y=-1
+SebePontaU 35x33 px, pivot (17,22), ground 1x1, opaque bounds (3,3)..(31,29), canopy end y=-1
+SebePontaV 35x33 px, pivot (17,22), ground 1x1, opaque bounds (3,3)..(31,29), canopy end y=-1
+SebeCantoLeste 43x50 px, pivot (12,32), ground 2x2, opaque bounds (3,3)..(39,46), canopy end y=-1
+SebeCantoNorte 55x38 px, pivot (27,31), ground 2x2, opaque bounds (3,3)..(51,34), canopy end y=-1
+CanteiroPapoulas 55x39 px, pivot (27,26), ground 2x2, opaque bounds (3,3)..(51,35), canopy end y=-1
+CanteiroLavanda 53x36 px, pivot (26,23), ground 1x2, opaque bounds (3,3)..(49,32), canopy end y=-1
+CanteiroMargaridas 53x29 px, pivot (26,18), ground 2x2, opaque bounds (3,3)..(49,25), canopy end y=-1
+CanteiroTomilho 37x27 px, pivot (18,18), ground 1x1, opaque bounds (3,3)..(33,23), canopy end y=-1
+Acafrao 23x24 px, pivot (12,19), ground 1x1, opaque bounds (3,3)..(18,20), canopy end y=-1
+Camomila 21x25 px, pivot (10,19), ground 1x1, opaque bounds (3,3)..(16,20), canopy end y=-1
+BotaoOuro 23x23 px, pivot (10,18), ground 1x1, opaque bounds (3,3)..(19,19), canopy end y=-1
+Milefolio 23x26 px, pivot (10,21), ground 1x1, opaque bounds (4,3)..(18,22), canopy end y=-1
+Papoula 23x27 px, pivot (10,22), ground 1x1, opaque bounds (3,3)..(19,23), canopy end y=-1
+Festuca 28x16 px, pivot (13,11), ground 1x1, opaque bounds (3,4)..(22,12), canopy end y=-1
+GramaEspigas 28x29 px, pivot (14,24), ground 1x1, opaque bounds (4,3)..(23,25), canopy end y=-1
+TouceiraCampo 32x21 px, pivot (14,16), ground 1x1, opaque bounds (3,4)..(27,17), canopy end y=-1
+Junquilha 25x22 px, pivot (14,17), ground 1x1, opaque bounds (4,3)..(20,18), canopy end y=-1
+CalcarioRolado 32x20 px, pivot (16,11), ground 1x1, opaque bounds (3,3)..(28,16), canopy end y=-1
+ArdosiaEstratificada 34x31 px, pivot (17,23), ground 1x1, opaque bounds (3,3)..(30,27), canopy end y=-1
+Pedregulhos 49x29 px, pivot (24,19), ground 2x1, opaque bounds (3,3)..(45,25), canopy end y=-1
+GranitoMusgo 37x30 px, pivot (18,21), ground 1x1, opaque bounds (3,3)..(33,26), canopy end y=-1
+CogumelosVermelhos 22x25 px, pivot (11,19), ground 1x1, opaque bounds (3,3)..(18,21), canopy end y=-1
+Cantarelos 24x22 px, pivot (12,16), ground 1x1, opaque bounds (3,3)..(20,18), canopy end y=-1
+CogumelosOstra 28x23 px, pivot (14,16), ground 1x1, opaque bounds (3,3)..(24,19), canopy end y=-1
+Taboa 28x31 px, pivot (12,25), ground 1x1, opaque bounds (3,3)..(24,27), canopy end y=-1
+Canico 27x31 px, pivot (10,25), ground 1x1, opaque bounds (4,3)..(21,26), canopy end y=-1
+Nenufares 33x22 px, pivot (16,13), ground 1x1, opaque bounds (3,3)..(29,18), canopy end y=-1
+IrisMargem 29x30 px, pivot (14,24), ground 1x1, opaque bounds (3,3)..(25,26), canopy end y=-1
+TocoCarvalho 33x25 px, pivot (16,16), ground 1x1, opaque bounds (3,3)..(29,21), canopy end y=-1
+TroncoCaido 52x34 px, pivot (26,23), ground 2x1, opaque bounds (3,3)..(48,30), canopy end y=-1
+MadeiraOca 40x36 px, pivot (20,26), ground 2x1, opaque bounds (3,3)..(36,32), canopy end y=-1
+Opaque test at projected repeats with middle foliage node: SebeU 72/72, SebeV 72/72
+Shoreline 289 populated cells, 47 grass/water interfaces, 6 shaded outside corners. Maximum ramp center deviation 0.150 world units. Approach tiles rest on land.
+Rendered grass/water edge samples 135, water/water edge samples 315, visible backdrop 0.
+Rendered grass/water edge samples 135, water/water edge samples 315, visible backdrop 0.
+KingdomValidation.Run: PASS 790 checks. Unity Editor exit code: 0.
