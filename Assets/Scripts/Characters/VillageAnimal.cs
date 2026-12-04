@@ -12,14 +12,16 @@ namespace MeuPequenoReino
         public int seed;
         public float speed = .3f;
         VillageNavigation navigation;
+        ISet<Vector3Int> excludedCells;
         System.Random random;
         List<Vector3> route;
         Vector3Int node, homeCell;
         int next, direction;
         float wait, animation, pace;
-        public void Initialize(VillageNavigation paths)
+        public void Initialize(VillageNavigation paths, ISet<Vector3Int> excluded = null)
         {
             navigation = paths;
+            excludedCells = excluded;
             ResetAnimal();
         }
 
@@ -65,7 +67,7 @@ namespace MeuPequenoReino
                     animation += dt * 6;
                 else if (wait <= 0)
                 {
-                    route = navigation.AnimalRoute(node, homeCell, random, out var destination);
+                    route = navigation.AnimalRoute(node, homeCell, random, out var destination, excludedCells);
                     node = destination;
                     next = 1;
                     animation = pace = 0;

@@ -17,10 +17,19 @@ namespace MeuPequenoReino
         GameSession session;
         KingdomDefinition kingdom;
         Action<VillageBuilding> selected;
-        bool bound;
+        bool bound, completedScenery;
         public bool IsCastle => definition == null;
         public int Index => IsCastle ? -1 : kingdom.IndexOf(definition);
-        public bool Built => IsCastle || session.IsBuilt(Index);
+        public bool Built => completedScenery || IsCastle || session.IsBuilt(Index);
+
+        public void PresentAsScenery()
+        {
+            completedScenery = true;
+            completedArt.SetActive(true);
+            plotArt.SetActive(false);
+            if (button != null && button.GetComponentInParent<Canvas>(true) is Canvas hitArea)
+                hitArea.gameObject.SetActive(false);
+        }
 
         public void Initialize(GameSession gameSession, KingdomDefinition kingdomDefinition, Action<VillageBuilding> onSelected)
         {

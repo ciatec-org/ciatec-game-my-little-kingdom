@@ -27,7 +27,6 @@ namespace MeuPequenoReino
             initialized = true;
             StartSession();
             ui.Show(GameScreen.Menu);
-            ui.menu.portrait.Present(26, false);
             ui.menu.startButton.onClick.AddListener(StartTutorial);
             ui.observatory.backButton.onClick.AddListener(ReturnToVillage);
             ui.village.actionButton.onClick.AddListener(VillageAction);
@@ -41,6 +40,7 @@ namespace MeuPequenoReino
             Village.Initialize(Session, definition);
             Village.Selected = SelectBuilding;
             Village.gameObject.SetActive(false);
+            ui.menu.ShowScenery(Village);
             ui.menu.startButton.interactable = true;
             ui.menu.startButton.Select();
         }
@@ -48,6 +48,8 @@ namespace MeuPequenoReino
         void StartTutorial()
         {
             if (Session.Screen != GameScreen.Menu)
+                return;
+            if (!ui.menu.startButton.interactable)
                 return;
             Session.Screen = GameScreen.Tutorial;
             tutorial.Play();
@@ -187,7 +189,7 @@ namespace MeuPequenoReino
             foreach (var b in Village.buildings)
                 b.SetSelected(false);
             ui.Show(GameScreen.Menu);
-            ui.menu.portrait.Present(26, false);
+            ui.menu.ShowScenery(Village);
         }
 
         void StartSession()
