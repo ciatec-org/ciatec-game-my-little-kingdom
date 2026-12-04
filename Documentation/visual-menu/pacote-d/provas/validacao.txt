@@ -1,0 +1,52 @@
+Unity 6000.3.25f1 | Direct3D12
+48 prefab views (38 models and 10 alternate directions), 7 separate movable components, 5 aligned glass masks, 6 light origins.
+Grid: Isometric (1,0.5,1), native Tilemap anchor 0. 32 px/world unit and 96 px/world unit.
+BancoCarvalhoU: 2 × 1 cells | 29 × 32 px | pivot (14,21) | mask pixels 0 | part
+BancoLajeU: 2 × 1 cells | 30 × 26 px | pivot (15,17) | mask pixels 0 | part
+BancoForjadoU: 2 × 1 cells | 32 × 33 px | pivot (16,22) | mask pixels 0 | part
+BancoCarvalhoV: 1 × 2 cells | 29 × 32 px | pivot (14,21) | mask pixels 0 | part
+BancoLajeV: 1 × 2 cells | 30 × 26 px | pivot (15,17) | mask pixels 0 | part
+BancoForjadoV: 1 × 2 cells | 31 × 33 px | pivot (15,22) | mask pixels 0 | part
+PosteFerro: 1 × 1 cells | 15 × 43 px | pivot (8,37) | mask pixels 24 | part
+PosteCarvalho: 1 × 1 cells | 24 × 43 px | pivot (8,36) | mask pixels 16 | part
+PostePedra: 1 × 1 cells | 18 × 46 px | pivot (9,39) | mask pixels 43 | part
+FonteCircular: 3 × 3 cells | 50 × 55 px | pivot (25,39) | mask pixels 0 | part AguaCircular
+FonteOctogonal: 3 × 3 cells | 68 × 59 px | pivot (34,41) | mask pixels 0 | part AguaOctogonal
+PocoCoberto: 2 × 2 cells | 43 × 58 px | pivot (21,46) | mask pixels 0 | part
+PocoManivela: 2 × 2 cells | 41 × 50 px | pivot (20,37) | mask pixels 0 | part
+PlacaSetaU: 1 × 1 cells | 20 × 29 px | pivot (6,24) | mask pixels 0 | part
+PlacaTrevoU: 1 × 1 cells | 25 × 34 px | pivot (10,28) | mask pixels 0 | part
+PlacaAvisosU: 1 × 1 cells | 25 × 35 px | pivot (12,26) | mask pixels 0 | part
+PlacaSetaV: 1 × 1 cells | 20 × 29 px | pivot (6,24) | mask pixels 0 | part
+PlacaTrevoV: 1 × 1 cells | 24 × 34 px | pivot (6,28) | mask pixels 0 | part
+PlacaAvisosV: 1 × 1 cells | 26 × 35 px | pivot (13,26) | mask pixels 0 | part
+CaixaFerragens: 1 × 1 cells | 30 × 32 px | pivot (15,23) | mask pixels 0 | part
+CaixaRipado: 1 × 1 cells | 32 × 27 px | pivot (16,19) | mask pixels 0 | part
+BarrilCarvalho: 1 × 1 cells | 24 × 30 px | pivot (12,23) | mask pixels 0 | part
+BarrilTorneira: 1 × 1 cells | 27 × 28 px | pivot (13,21) | mask pixels 0 | part
+EstatuaLeao: 2 × 2 cells | 30 × 46 px | pivot (15,36) | mask pixels 0 | part
+EstatuaCronista: 2 × 2 cells | 26 × 52 px | pivot (13,43) | mask pixels 0 | part
+EstatuaArmilar: 2 × 2 cells | 29 × 49 px | pivot (14,40) | mask pixels 0 | part
+Bandeirola: 1 × 1 cells | 15 × 39 px | pivot (8,34) | mask pixels 0 | part TecidoBandeirola
+BandeiraCauda: 1 × 1 cells | 14 × 44 px | pivot (7,39) | mask pixels 0 | part TecidoCauda
+EstandarteLosango: 1 × 1 cells | 26 × 37 px | pivot (13,31) | mask pixels 0 | part TecidoLosango
+EstandarteTaper: 1 × 1 cells | 27 × 42 px | pivot (8,36) | mask pixels 0 | part TecidoTaper
+GazeboCalcario: 3 × 3 cells | 67 × 75 px | pivot (33,58) | mask pixels 0 | part
+GazeboMadeira: 3 × 3 cells | 60 × 75 px | pivot (30,57) | mask pixels 0 | part
+LagoGeometrico: 3 × 3 cells | 78 × 51 px | pivot (39,31) | mask pixels 0 | part
+LagoOrganico: 3 × 3 cells | 78 × 51 px | pivot (39,32) | mask pixels 0 | part
+MesaRuralU: 2 × 2 cells | 40 × 36 px | pivot (20,23) | mask pixels 0 | part
+MesaCalcarioU: 2 × 2 cells | 37 × 33 px | pivot (18,21) | mask pixels 0 | part
+MesaRuralV: 2 × 2 cells | 39 × 36 px | pivot (19,23) | mask pixels 0 | part
+MesaCalcarioV: 2 × 2 cells | 36 × 33 px | pivot (18,21) | mask pixels 0 | part
+ArcoPedraU: 2 × 1 cells | 46 × 58 px | pivot (23,47) | mask pixels 0 | part
+ArcoPergolaU: 2 × 1 cells | 51 × 59 px | pivot (25,48) | mask pixels 0 | part
+ArcoPedraV: 1 × 2 cells | 45 × 58 px | pivot (22,47) | mask pixels 0 | part
+ArcoPergolaV: 1 × 2 cells | 51 × 59 px | pivot (25,48) | mask pixels 0 | part
+FloreiraCarvalho: 1 × 1 cells | 36 × 29 px | pivot (18,21) | mask pixels 0 | part
+FloreiraCeramica: 1 × 1 cells | 30 × 29 px | pivot (15,21) | mask pixels 0 | part
+FloreiraPedra: 1 × 1 cells | 32 × 32 px | pivot (16,23) | mask pixels 0 | part
+LanternaPe: 1 × 1 cells | 15 × 25 px | pivot (8,18) | mask pixels 13 | part
+LanternaGancho: 1 × 1 cells | 24 × 34 px | pivot (9,29) | mask pixels 7 | part
+Tocha: 1 × 1 cells | 15 × 32 px | pivot (8,27) | mask pixels 0 | part ChamaTocha
+KingdomValidation.Run: PASS 790 checks. Unity Editor exit code: 0.

@@ -1,0 +1,35 @@
+Unity 6000.3.25f1 — auditoria de perspectiva do Pacote A
+
+ARESTAS AMOSTRADAS ANTES
+House_Base 6,55 → 33,61 | Δ 27,6 | m=0.222 | resíduo 7.5px
+House_Base 34,61 → 49,56 | Δ 15,-5 | m=-0.333 | resíduo 2.5px
+Museum_Base 8,95 → 73,101 | Δ 65,6 | m=0.092 | resíduo 26.5px
+Laboratory_Base 42,58 → 77,54 | Δ 35,-4 | m=-0.114 | resíduo 13.5px
+Forge_Base 24,89 → 57,95 | Δ 33,6 | m=0.182 | resíduo 10.5px
+Observatory_Base 8,111 → 38,115 | Δ 30,4 | m=0.133 | resíduo 11.0px
+Farm_Barn 6,63 → 44,70 | Δ 38,7 | m=0.184 | resíduo 12.0px
+
+ARESTAS AMOSTRADAS DEPOIS E MÁSCARAS
+House_Base 12,51 → 32,61 | Δ 20,10 | m=0.500 | resíduo 0.0px
+House_Base 34,60 → 56,50 | Δ 22,-10 | m=-0.455 | resíduo 1.0px
+Museum_Base 14,87 → 56,107 | Δ 42,20 | m=0.476 | resíduo 1.0px
+Museum_Base 64,103 → 94,87 | Δ 30,-16 | m=-0.533 | resíduo 1.0px
+Laboratory_Base 48,66 → 70,55 | Δ 22,-11 | m=-0.500 | resíduo 0.0px
+Laboratory_Base 12,79 → 42,95 | Δ 30,16 | m=0.533 | resíduo 1.0px
+Laboratory_Base 46,93 → 72,79 | Δ 26,-14 | m=-0.538 | resíduo 1.0px
+Forge_Base 12,77 → 52,96 | Δ 40,19 | m=0.475 | resíduo 1.0px
+Forge_Base 54,95 → 94,75 | Δ 40,-20 | m=-0.500 | resíduo 0.0px
+Observatory_Base 10,107 → 28,115 | Δ 18,8 | m=0.444 | resíduo 1.0px
+Observatory_Base 28,115 → 38,109 | Δ 10,-6 | m=-0.600 | resíduo 1.0px
+Farm_Barn 14,55 → 48,71 | Δ 34,16 | m=0.471 | resíduo 1.0px
+Farm_Barn 50,70 → 82,53 | Δ 32,-17 | m=-0.531 | resíduo 1.0px
+House_Base luz: 25 pixels opacos da base, tela 68×64
+Museum_Base luz: 71 pixels opacos da base, tela 114×110
+Laboratory_Base luz: 171 pixels opacos da base, tela 87×98
+Forge_Base luz: 73 pixels opacos da base, tela 106×99
+Observatory_Base luz: 64 pixels opacos da base, tela 91×120
+Farm_Barn luz: 5 pixels opacos da base, tela 99×74
+13 pares validados: dimensão, pivô, quatro cantos projetados e ordem de desenho.
+
+Reabertura da galeria e auditoria do Pacote B: PASS.
+KingdomValidation.Run: PASS (790 verificações).

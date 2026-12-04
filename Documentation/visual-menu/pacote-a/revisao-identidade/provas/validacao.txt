@@ -1,0 +1,24 @@
+Museum_Base versão 0 8,95 → 73,101 | Δ 65,6 | m=0.092 | resíduo 26.5px
+Laboratory_Base versão 0 6,89 → 34,95 | Δ 28,6 | m=0.214 | resíduo 8.0px
+Laboratory_Base versão 0 46,94 → 74,87 | Δ 28,-7 | m=-0.250 | resíduo 7.0px
+Observatory_Base versão 0 8,112 → 34,116 | Δ 26,4 | m=0.154 | resíduo 9.0px
+Museum_Base versão 1 14,87 → 56,107 | Δ 42,20 | m=0.476 | resíduo 1.0px
+Museum_Base versão 1 64,103 → 94,87 | Δ 30,-16 | m=-0.533 | resíduo 1.0px
+Laboratory_Base versão 1 12,79 → 42,95 | Δ 30,16 | m=0.533 | resíduo 1.0px
+Laboratory_Base versão 1 46,93 → 72,79 | Δ 26,-14 | m=-0.538 | resíduo 1.0px
+Observatory_Base versão 1 10,107 → 28,115 | Δ 18,8 | m=0.444 | resíduo 1.0px
+Observatory_Base versão 1 28,115 → 38,109 | Δ 10,-6 | m=-0.600 | resíduo 1.0px
+Museum_Base versão 2 14,87 → 56,107 | Δ 42,20 | m=0.476 | resíduo 1.0px
+Museum_Base versão 2 64,103 → 94,87 | Δ 30,-16 | m=-0.533 | resíduo 1.0px
+Laboratory_Base versão 2 6,81 → 34,95 | Δ 28,14 | m=0.500 | resíduo 0.0px
+Laboratory_Base versão 2 34,95 → 74,75 | Δ 40,-20 | m=-0.500 | resíduo 0.0px
+Observatory_Base versão 2 10,107 → 28,115 | Δ 18,8 | m=0.444 | resíduo 1.0px
+Observatory_Base versão 2 28,115 → 38,109 | Δ 10,-6 | m=-0.600 | resíduo 1.0px
+Museum_Base luz: 71 pixels opacos da base, tela 114×110
+Laboratory_Base luz: 129 pixels opacos da base, tela 87×98
+Observatory_Base luz: 64 pixels opacos da base, tela 91×120
+13 pares validados: dimensão, pivô, quatro cantos projetados e ordem de desenho.
+Seis quadros capturados na Unity 6000.3.25f1.
+
+PackageBReview.ValidateAndRender: PASS, galeria reaberta e 40 bordas conectadas por material.
+KingdomValidation.Run: PASS, 790 verificações.
