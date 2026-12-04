@@ -74,8 +74,10 @@ namespace MeuPequenoReino
             return Smooth(result);
         }
 
-        public bool AnimalCell(Vector3Int cell, Vector3Int home)
+        public bool AnimalCell(Vector3Int cell, Vector3Int home, ISet<Vector3Int> excluded = null)
         {
+            if (excluded != null && excluded.Contains(cell))
+                return false;
             foreach (var building in buildings)
                 if ((Cell(building.transform.position) - cell).sqrMagnitude < 13)
                     return false;
@@ -83,8 +85,13 @@ namespace MeuPequenoReino
             return worldBounds.Contains(p) && (cell - home).sqrMagnitude <= 20 && !water.HasTile(cell) && !paths.HasTile(cell) && !obstacles.HasTile(cell);
         }
 
-        public List<Vector3> AnimalRoute(Vector3Int from, Vector3Int home, System.Random random, out Vector3Int destination)
+        public List<Vector3> AnimalRoute(Vector3Int from, Vector3Int home, System.Random random,
+                                         out Vector3Int destination, ISet<Vector3Int> excluded = null)
         {
+            destination = from;
+            if (excluded != null && excluded.Contains(from))
+                return null;
+
             var previous = new Dictionary<Vector3Int, Vector3Int>
             {
                 {
@@ -103,14 +110,13 @@ namespace MeuPequenoReino
                 foreach (var d in Neighbors)
                 {
                     var next = current + d;
-                    if (!AnimalCell(next, home) || previous.ContainsKey(next))
+                    if (!AnimalCell(next, home, excluded) || previous.ContainsKey(next))
                         continue;
                     previous[next] = current;
                     queue.Enqueue(next);
                 }
             }
 
-            destination = from;
             if (options.Count == 0)
                 return null;
             destination = options[random.Next(options.Count)];
