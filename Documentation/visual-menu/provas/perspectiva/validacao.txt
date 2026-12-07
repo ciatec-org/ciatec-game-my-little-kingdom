@@ -1,0 +1,11 @@
+Village.unity / Isometric Grid / Terrain / Village Camera, orthographicSize=4.6875
+Tela com y para baixo, a 1600×900: U=(48,+24), V=(48,-24); a 32 px/unidade: U=(16,+8), V=(16,-8).
+Cerca V: 10 postes existentes nas juntas internas, exatamente nos nós V; largura, abertura e extremos preservados.
+Lotes: três PNGs, mesmos pivôs e telas; deslocamento inteiro dos grupos de pedra e recorte da pedra central para o vértice.
+Reta V: extensão de 30 px no eixo X para passo de 32 px entre retas; os 10 postes cobrem as juntas da amostra.
+Cerca e muralha: 23 nós coincidentes, com abertura comum e piso no mesmo sistema lógico.
+16 máscaras (13 do A, 3 do B): quatro cantos projetados coincidentes, pivôs e ordem conferidos.
+9 renderizações capturadas na Unity 6000.3.25f1.
+
+PackageBReview.ValidateAndRender: PASS. Galeria reaberta; 40 bordas por material coincidiram em alfa e RGB.
+KingdomValidation.Run: PASS (790 verificações).

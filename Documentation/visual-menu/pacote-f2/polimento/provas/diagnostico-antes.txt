@@ -1,0 +1,6 @@
+taboa · 17/30 poses com sublinhas inconsistentes a 96 px/u; pior amostra 42 transições dentro do texel original.
+canico · 20/30 poses com sublinhas inconsistentes a 96 px/u; pior amostra 27 transições dentro do texel original.
+nenufares · 16/30 poses com sublinhas inconsistentes a 96 px/u; pior amostra 69 transições dentro do texel original.
+estandarte · 30/30 poses com sublinhas inconsistentes a 96 px/u; pior amostra 51 transições dentro do texel original.
+bandeira · 28/30 poses com sublinhas inconsistentes a 96 px/u; pior amostra 141 transições dentro do texel original.
+castelo · 30/30 poses com sublinhas inconsistentes a 96 px/u; pior amostra 159 transições dentro do texel original.

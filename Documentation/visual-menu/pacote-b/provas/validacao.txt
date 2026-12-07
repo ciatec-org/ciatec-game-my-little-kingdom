@@ -1,0 +1,8 @@
+Perímetros: 12 × 12 células, faixa comum; 23 pontos partilhados, abertura U4–U8.
+Portao_U_Light: 15 pixels de vidro, mesma caixa e pivô da base.
+Portao_V_Light: 14 pixels de vidro, mesma caixa e pivô da base.
+Torre_Light: 4 pixels de vidro, mesma caixa e pivô da base.
+CaminhoTerra: 20 Tile assets, 40 bordas conectadas compatíveis em alfa e RGB, pivô 16/8.
+CaminhoPedra: 20 Tile assets, 40 bordas conectadas compatíveis em alfa e RGB, pivô 16/8.
+Cena reaberta, quatro câmeras desabilitadas por padrão, nove PNGs capturados na Unity 6000.3.25f1.
+Conversão na Grid Isometric: U=(0, -1, 0), V=(1, 0, 0).

@@ -1,0 +1,29 @@
+Unity 6000.3.25f1 / Direct3D12 / AMD Radeon(TM) Vega 8 Graphics
+Base e máscara: 224 × 252 px, 32 PPU, Point, Full Rect, pivô comum (110,62) em coordenadas Unity.
+12 janelas, 309 pixels de emissão contidos nos vidros. Caixilhos, porta, escudo e bandeiras preservados.
+Embasamento (12,201) → (36,213): inclinação +0.500.
+Embasamento (80,232) → (108,246): inclinação +0.500.
+Embasamento (120,242) → (216,193): inclinação -0.510.
+Embasamento (176,212) → (192,204): inclinação -0.500.
+Silhueta opaca a 32 px/u · largura × altura.
+Castelo atualizado: 216 × 244 px.
+Castle: 125 × 122 px.
+Laboratory: 83 × 94 px.
+Museum: 90 × 106 px.
+Observatory: 87 × 116 px.
+Market: 92 × 57 px.
+House: 56 × 60 px.
+Mill: 76 × 110 px.
+Forge: 97 × 114 px.
+Farm: 153 × 92 px.
+AmusementPark: 167 × 98 px.
+Bridge: 132 × 86 px.
+Enxaimel: 66 × 99 px.
+Jardim: 65 × 59 px.
+Pedra: 65 × 72 px.
+Rustica: 65 × 72 px.
+Solar: 84 × 92 px.
+Aldeão à escala original: 1.3 × 4.3 px equivalentes a 32 px/u.
+Reserva 7 × 7 dentro da muralha 12 × 12; degrau a 0.120 u do centro de pedra mais próximo.
+Conferência por imagem: 309 pixels mudam ao alternar somente a máscara na mesma cena noturna nativa.
+KingdomValidation.Run · PASS, 790 verificações.

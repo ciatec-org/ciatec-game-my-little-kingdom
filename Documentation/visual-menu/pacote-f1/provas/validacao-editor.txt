@@ -1,0 +1,30 @@
+Unity 6000.3.25f1 / Direct3D12 / AMD Radeon(TM) Vega 8 Graphics
+600 s por volta. 16 camadas emissivas e 11 projeções de chão.
+Castle_Original_Light · tela projetada coincide com Castle.
+Laboratory_Base_Light · tela projetada coincide com Laboratory_Base.
+Market_Base_Light · tela projetada coincide com Market_Base.
+Rustica_Light · tela projetada coincide com Rustica_Base.
+Jardim_Light · tela projetada coincide com Jardim_Base.
+Enxaimel_Light · tela projetada coincide com Enxaimel_Base.
+LanternaParque_Luz · tela projetada coincide com LanternaParque.
+LanternaParque_Luz · tela projetada coincide com LanternaParque.
+Portao_V_Light · tela projetada coincide com Portao_V.
+Torre_Light · tela projetada coincide com Torre.
+PosteFerro_Luz · tela projetada coincide com PosteFerro.
+PostePedra_Luz · tela projetada coincide com PostePedra.
+PosteCarvalho_Luz · tela projetada coincide com PosteCarvalho.
+LanternaPe_Luz · tela projetada coincide com LanternaPe.
+LanternaGancho_Luz · tela projetada coincide com LanternaGancho.
+ChamaTocha · centro sobre o pavio.
+Parque · 15 pixels emissivos contidos na silhueta da lanterna.
+amanhecer · projeções acesas.
+tarde · projeções apagadas.
+entardecer · projeções apagadas.
+noite · projeções acesas.
+Chão · 53984 pixels alterados em 1600 × 900, todos dentro das projeções. Cada fonte contribuiu com 2616 ou mais pixels.
+amanhecer-tarde · ambiente, fundo e emissão conferidos no ponto médio.
+tarde-entardecer · ambiente, fundo e emissão conferidos no ponto médio.
+entardecer-noite · ambiente, fundo e emissão conferidos no ponto médio.
+noite-amanhecer · ambiente, fundo e emissão conferidos no ponto médio.
+Reabertura e referência do prefab, 16 emissivos e 11 projeções verificados.
+KingdomValidation.Run · PASS, 790 verificações.
