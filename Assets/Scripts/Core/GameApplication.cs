@@ -42,6 +42,7 @@ namespace MeuPequenoReino
             Village.Selected = SelectBuilding;
             Village.gameObject.SetActive(false);
             ui.menu.startButton.interactable = true;
+            ui.menu.startButton.Select();
         }
 
         void StartTutorial()
