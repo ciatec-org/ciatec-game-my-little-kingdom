@@ -864,7 +864,7 @@ Mental Rotation permanece, contudo, uma tarefa essencialmente visuoespacial. A v
 **Motor:**
 
 * interação baseada em controles simples;
-* áreas de seleção suficientemente grandes: SERVE e NÃO SERVE com ícone e rótulo e pelo menos 2,3 cm no notebook de 11,6"; cada peça ocupa cerca de 37% da altura da tela (LG-Gab-14);
+* áreas de seleção suficientemente grandes: SERVE e NÃO SERVE com ícone e rótulo e pelo menos 2,3 cm no notebook de 11,6"; cada peça ocupa cerca de 37% da altura da tela (LG-Gab-14) — a área de desenho da peça, com a escala do modelo fixa entre as vistas, de modo que a peça visível fica com cerca de 21% da altura na mediana (decidido pelo orientador em 08/12/2026);
 * ausência de necessidade de movimentos rápidos;
 * ausência de arraste preciso, desenho ou manipulação motora fina como requisito para a decisão principal.
 
