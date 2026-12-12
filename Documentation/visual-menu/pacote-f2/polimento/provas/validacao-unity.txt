@@ -1,0 +1,12 @@
+Unity 6000.3.25f1 / Direct3D12 / AMD Radeon(TM) Vega 8 Graphics
+taboa · 0/30 poses com sublinhas inconsistentes a 96 px/u; pior amostra 0 transições dentro do texel original.
+canico · 0/30 poses com sublinhas inconsistentes a 96 px/u; pior amostra 0 transições dentro do texel original.
+nenufares · 0/30 poses com sublinhas inconsistentes a 96 px/u; pior amostra 0 transições dentro do texel original.
+estandarte · 0/30 poses com sublinhas inconsistentes a 96 px/u; pior amostra 0 transições dentro do texel original.
+bandeira · 0/30 poses com sublinhas inconsistentes a 96 px/u; pior amostra 0 transições dentro do texel original.
+castelo · 0/30 poses com sublinhas inconsistentes a 96 px/u; pior amostra 0 transições dentro do texel original.
+Parque: 205 amostras; apoios usam no máximo 80.4% do envelope do tablado; extensão lateral 27.7/29,5 px, oclusão nos dois planos e cavalos visíveis 2127/2292/2205 px. Luzes fixas nas quatro fases.
+Fonte octogonal: encaixe do centro dos arcos no bico de topo, desvio 0.000 px nativos, escala unitária. Fonte circular preservada.
+Fornalha: 2304 transições de silhueta no corpo da chama, base fixa em 14 poses.
+Capturas em 32 e 96 px/u, na tarde e na noite. Poses estáticas idênticas e movimento confirmado ao avançar.
+KingdomValidation.Run · PASS, 790 verificações.

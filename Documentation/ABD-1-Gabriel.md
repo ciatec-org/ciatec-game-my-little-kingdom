@@ -4,9 +4,9 @@ doc: Plano de trabalho
 doc_extenso: Agile Backlog Document
 titulo: Meu Pequeno Reino
 subtitulo: Plano de trabalho do Gabriel, com o agente de IA dele, do Core à Expansão
-versao: v13
-mudanca: decisões do Gabriel no PR #432, a pedido do orientador
-data: 26/11/2026
+versao: v14
+mudanca: T-04.2.2 corrigida a pedido do orientador (altura dos botões, área de desenho das peças, teclado só na decisão)
+data: 08/12/2026
 projeto_vinculado: Meu Pequeno Reino (ciatec-org/ciatec-game-my-little-kingdom)
 organizacao: CIATec
 triple_diamond:
@@ -15,7 +15,7 @@ pesquisador: Gabriel Milagres
 tipo: backlog
 status: rascunho
 data_criacao: 25/11/2026
-data_atualizacao: 26/11/2026
+data_atualizacao: 08/12/2026
 ---
 
 # 1 COMO USAR ESTE PLANO
@@ -435,12 +435,12 @@ A pausa e o som, o layout do PC, o fim da sessão com o painel do mediador, e o 
 
 - Dado o PC, quando a criança clica perto da borda de SERVE, então a resposta é aceita.
 - Dado uma janela de 1366×768, quando a tentativa aparece, então o texto e as peças estão legíveis e inteiros; em 1920×1080, nada sai da tela.
-- Dado o menu e a tentativa, quando ela usa só o teclado, então escolhe as opções e responde.
+- Dado a tentativa, quando ela usa só o teclado, então escolhe SERVE ou NÃO SERVE e responde.
 
 | Task | O que fazer | Horas e camada |
 | --- | --- | --- |
 | T-04.2.1 | Tornar desligável a escala fixa de 1600×900 do `GameUI` (`GameUI.cs:32-37`) e refazer o layout das telas com âncoras e `CanvasScaler`, de 1366×768 a 1920×1080 | 2 h · presentation |
-| T-04.2.2 | SERVE e NÃO SERVE com ícone e rótulo, de pelo menos 380×150 px (até 40% da largura e 16% da altura), as peças com 37% da altura da tela, e a navegação por teclado no menu e nos botões de decisão | 2 h · presentation |
+| T-04.2.2 | SERVE e NÃO SERVE com ícone e rótulo, de pelo menos 380×150 unidades no canvas de referência de 1600×900 (em tela cheia num notebook de 11,6" 16:9, os 150 dão 2,4 cm, acima dos 2,3 cm do LG-Gab-14) e cada um com até 40% da largura; a área de desenho de cada peça com 37% da altura da tela e a escala do modelo fixa entre as vistas; e a navegação por teclado nos botões de decisão | 2 h · presentation |
 
 ## 4.4.3 US-04.3 — A sessão acaba sozinha ou pelo mediador
 
@@ -1014,3 +1014,4 @@ A camada de cada task vira a label `layer:` do pacote de labels, sem label nova:
 | 11 | 26/11/2026 | Reescrito no molde do Caça às Cores (26/11/2026), por decisão do orientador: 25 histórias (eram 57) e 105 tasks (eram 240, mais 2 chores), uma história por coisa que se faz ou vê, uma task por pedaço de trabalho, sem o par `[agente]`/`[aluno]` e com o teste dentro da task da regra; IDs novos `US-EE.N` e `T-EE.N.M`; o escopo da versão 10 não muda, e o mapa do antigo para o novo está em `mapa-molde-caca.md`. |
 | 12 | 26/11/2026 | Realinhado com a develop de 26/11/2026 (PR #431, telemetria local em JSON, e PR #432, documentação do repositório): o ABD segue o formato e os nomes do arquivo do Gabriel; 14 tasks do Core já feitas (eram 9) e 59 h de Core (eram 69 h); entram fechadas a T-02.1.4, a T-02.2.2, a T-02.3.2, a T-02.3.3 e a T-02.3.4, a T-02.3.1 fica só com os campos do §11.4 que faltam e a T-02.2.3 só com os estados que faltam; as linhas citadas do `TrialController` e do `GameApplication` foram refeitas no código de hoje. O mapa da v11 para a v12 está na seção 6 de `mapa-molde-caca.md`. |
 | 13 | 26/11/2026 | Decisões do Gabriel no PR #432, a pedido do orientador ("siga as decisoes dele"): a pausa fica como no código (a tentativa fecha `completed`, com o tempo parado no `paused_duration_ms`, fora do RT), sem os estados `paused` e `abandoned` (o abandono e a perda de foco fecham `interrupted`), e a T-02.2.3 entra fechada; o `participant_code` sai do arquivo, e o código da criança fica no save e no menu (LG-Gab-04); a T-02.3.1 encolhe à posição da peça e aos instantes de início e de fim; os campos do §11.4 que se derivam vão para uma visão de pesquisa derivada, sem campo novo no arquivo, numa task nova da Expansão (T-09.2.3); a plataforma, o dispositivo e a acessibilidade na sessão saem com o plano de dados que o Gabriel adiou; a pendência de rastreabilidade dele fica na seção 8, sem task. 15 tasks do Core já feitas e 57 h de Core (eram 14 e 59 h na v12). O mapa da v12 para a v13 está na seção 8 de `mapa-molde-caca.md`. |
+| 14 | 08/12/2026 | T-04.2.2 corrigida, a pedido do orientador, depois de o Gabriel apontar no PR #580 e na #488 o que não fechava. (1) **Altura dos botões:** fica o mínimo de 150 unidades no canvas de 1600×900, e sai o teto de 16% da altura que veio do protótipo validado (16% de 900 são 144); em tela cheia num notebook de 11,6" 16:9 os 150 dão 2,4 cm, acima dos 2,3 cm do LG-Gab-14, pela conta e sem medição física; numa janela menor que a tela o botão encolhe junto (cerca de 2,2 cm com 705 px de altura num painel de 768). (2) **Os 37% das peças:** são a área de desenho de cada peça, com a escala do modelo fixa entre as vistas (a câmera enquadra pelo raio da esfera do modelo, `ModelPresentation.cs:33` e `TrialMeshBaker.cs:30-32`), para o tamanho aparente não variar com o ângulo; a peça visível fica com mediana de cerca de 21% da altura (medida do Gabriel em 100 vistas), e levá-la a 37% cortaria 93 vistas; a mesma leitura foi escrita no LG-Gab-14 do SGDD. (3) **Teclado:** só nos botões de decisão; o menu não precisa ser navegável por teclado (decisão do orientador), e o cenário da US-04.2 mudou junto. |

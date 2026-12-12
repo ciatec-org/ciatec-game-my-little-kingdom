@@ -326,6 +326,7 @@ Os campos abaixo têm o mesmo significado dos itens iniciais. As prioridades exp
 - **Evidências:** GameUI.Update e CanvasScaler em GameUI.prefab; capturas anteriores de 1600×900. A seção G registra as amostras extras que efetivamente tenham sido produzidas.
 - **Arquivos envolvidos:** `Assets/Scripts/UI/GameUI.cs`, `Assets/Prefabs/UI/GameUI.prefab`, telas, `ProjectSettings/ProjectSettings.asset`.
 - **Impacto:** textos e retratos podem ficar pequenos em retrato ou janelas estreitas. Uma captura offscreen não testa safe area, DPI ou toque físico.
+- **Teste manual do PR #580:** em uma janela em retrato, a interface aproveita pouco a altura disponível. A captura do tutorial no Windows Player em 540×690 também mostrou grandes áreas vazias acima e abaixo dos painéis. O SGDD v1.5 tem como alvo PC Windows com mouse e teclado. Layout responsivo dedicado a retrato ou mobile fica fora deste ajuste.
 - **Possíveis causas:** preservação do layout original por escala uniforme.
 - **Recomendação:** definir matriz de telas-alvo e critérios mensuráveis de texto/alvos antes de redesenhar. Avaliar também enquadramento do mapa/câmera após redimensionar.
 - **Critério de conclusão:** navegação, leitura e estímulos aprovados em todas as configurações declaradas, sem sobreposição ou perda de acesso.

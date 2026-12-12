@@ -1,0 +1,37 @@
+Unity 6000.3.25f1 / Direct3D12
+Renderizações na cena VillageAssetGallery com material dos sprites e escalas da galeria.
+Grama: 4 tiles 32 PPU, Point, 32 × 16 px, pivô (16,8), sem colisor.
+Terra: 4 tiles 32 PPU, Point, 32 × 16 px, pivô (16,8), sem colisor.
+Agua: 4 tiles 32 PPU, Point, 32 × 16 px, pivô (16,8), sem colisor.
+Margem: 15 tiles 32 PPU, Point, 32 × 16 px, pivô (16,8), sem colisor.
+GramaTerra: 15 tiles 32 PPU, Point, 32 × 16 px, pivô (16,8), sem colisor.
+RasoMargem: 15 tiles 32 PPU, Point, 32 × 16 px, pivô (16,8), sem colisor.
+Espelhamento conferido: Betula
+Espelhamento conferido: Pereira
+Espelhamento conferido: MudaCarvalho
+Espelhamento conferido: MudaAbeto
+Espelhamento conferido: Aveleira
+Espelhamento conferido: Junipero
+Espelhamento conferido: Camomila
+Espelhamento conferido: Papoula
+Espelhamento conferido: Festuca
+Espelhamento conferido: GramaEspigas
+Espelhamento conferido: TouceiraCampo
+Espelhamento conferido: Taboa
+Espelhamento conferido: Canico
+Espelhamento conferido: Nenufares
+Interior dia | 225 células | Camomila × 1 | 2940 amostras sem abertura (96 px/u)
+Interior dia | 2940 amostras sem abertura (32 px/u)
+Campo dia | 289 células | Aveleira × 1, Betula × 1, Festuca × 2, GramaEspigas × 1, Junipero × 1, MudaAbeto × 1, MudaCarvalho × 1, Papoula × 2, TouceiraCampo × 1 | 3808 amostras sem abertura (96 px/u)
+Campo dia | 3808 amostras sem abertura (32 px/u)
+Rio e lago dia | 289 células | Canico × 1, Nenufares × 1, Taboa × 1 | 3808 amostras sem abertura (96 px/u)
+Rio e lago dia | 3808 amostras sem abertura (32 px/u)
+Interior amanhecer | 225 células | Camomila × 1 | 2940 amostras sem abertura (96 px/u)
+Campo amanhecer | 289 células | Aveleira × 1, Betula × 1, Festuca × 2, GramaEspigas × 1, Junipero × 1, MudaAbeto × 1, MudaCarvalho × 1, Papoula × 2, TouceiraCampo × 1 | 3808 amostras sem abertura (96 px/u)
+Rio e lago amanhecer | 289 células | Canico × 1, Nenufares × 1, Taboa × 1 | 3808 amostras sem abertura (96 px/u)
+Interior noite | 225 células | Camomila × 1 | 2940 amostras sem abertura (96 px/u)
+Campo noite | 289 células | Aveleira × 1, Betula × 1, Festuca × 2, GramaEspigas × 1, Junipero × 1, MudaAbeto × 1, MudaCarvalho × 1, Papoula × 2, TouceiraCampo × 1 | 3808 amostras sem abertura (96 px/u)
+Rio e lago noite | 289 células | Canico × 1, Nenufares × 1, Taboa × 1 | 3808 amostras sem abertura (96 px/u)
+Painel | 6048 amostras sem abertura (96 px/u)
+Painel | 6048 amostras sem abertura (32 px/u)
+KingdomValidation.Run: PASS, 790 verificações.
