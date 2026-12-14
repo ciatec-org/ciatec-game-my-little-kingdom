@@ -41,8 +41,9 @@ namespace MeuPequenoReino
             village.gameObject.SetActive(screen == GameScreen.Village || screen == GameScreen.FinalVillage || screen == GameScreen.BuildingComplete);
             observatory.gameObject.SetActive(screen == GameScreen.Observatory);
             bool map = screen == GameScreen.Village || screen == GameScreen.FinalVillage || screen == GameScreen.BuildingComplete;
-            backdrop.color = map ? Color.clear : new Color32(25, 31, 37, 255);
-            backdrop.raycastTarget = !map;
+            bool showWorld = map || screen == GameScreen.Menu;
+            backdrop.color = showWorld ? Color.clear : new Color32(25, 31, 37, 255);
+            backdrop.raycastTarget = !showWorld;
             if (EventSystem.current != null)
             {
                 var first = (screen == GameScreen.Menu ? menu.startButton : screen == GameScreen.Tutorial ? (tutorialStep == 0 ? tutorialFirst.nextButton : tutorialSecond.nextButton) : screen == GameScreen.Observatory ? observatory.backButton : null);

@@ -7,6 +7,8 @@ namespace MeuPequenoReino
 {
     public sealed class AccessibleButton : Button
     {
+        [SerializeField] Image keyboardFocus;
+
         Outline focus;
         bool pointerPressStarted;
         int selectedFrame = -1;
@@ -15,7 +17,7 @@ namespace MeuPequenoReino
 
         protected override void OnEnable()
         {
-            if (Application.IsPlaying(gameObject) && focus == null)
+            if (Application.IsPlaying(gameObject) && keyboardFocus == null && focus == null)
             {
                 focus = gameObject.AddComponent<Outline>();
                 focus.effectColor = new Color32(255, 224, 151, 255);
@@ -30,13 +32,18 @@ namespace MeuPequenoReino
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
             base.DoStateTransition(state, instant);
+            bool selected = state == SelectionState.Selected;
+            if (keyboardFocus != null)
+                keyboardFocus.enabled = selected;
             if (focus != null)
-                focus.enabled = state == SelectionState.Selected;
+                focus.enabled = selected;
         }
 
         protected override void OnDisable()
         {
             CancelPointerPress();
+            if (keyboardFocus != null)
+                keyboardFocus.enabled = false;
             if (focus != null)
                 focus.enabled = false;
             base.OnDisable();

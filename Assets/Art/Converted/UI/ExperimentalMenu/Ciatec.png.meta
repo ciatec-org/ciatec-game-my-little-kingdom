@@ -1,0 +1,429 @@
+fileFormatVersion: 2
+guid: 35dc345abe8fb0e41a4d09a3dfbbfdc7
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 3158810152519911348
+    second: Ciatec_0
+  - first:
+      213: 7133085929872656774
+    second: Ciatec_1
+  - first:
+      213: 6488076687439016450
+    second: Ciatec_2
+  - first:
+      213: -5562390851658532263
+    second: Ciatec_3
+  - first:
+      213: -1848916424462932925
+    second: Ciatec_4
+  - first:
+      213: -7518462026164694335
+    second: Ciatec_5
+  - first:
+      213: -1858861472867624444
+    second: Ciatec_6
+  - first:
+      213: 8883693380130508868
+    second: Ciatec_7
+  - first:
+      213: 8572038456725600032
+    second: Ciatec_8
+  - first:
+      213: -1258068070220139635
+    second: Ciatec_9
+  - first:
+      213: -1248144676280166978
+    second: Ciatec_10
+  - first:
+      213: 3778734276021356048
+    second: Ciatec_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 96
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Ciatec_0
+      rect:
+        serializedVersion: 2
+        x: 98
+        y: 679
+        width: 831
+        height: 476
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4b7c8ddf81956db20800000000000000
+      internalID: 3158810152519911348
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ciatec_1
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 1146
+        width: 392
+        height: 155
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 689856a4cdfcdf260800000000000000
+      internalID: 7133085929872656774
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ciatec_2
+      rect:
+        serializedVersion: 2
+        x: 299
+        y: 1072
+        width: 816
+        height: 229
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 202bb463f574a0a50800000000000000
+      internalID: 6488076687439016450
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ciatec_3
+      rect:
+        serializedVersion: 2
+        x: 680
+        y: 372
+        width: 476
+        height: 831
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 95ab201cdfa6ec2b0800000000000000
+      internalID: -5562390851658532263
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ciatec_4
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 298
+        width: 230
+        height: 790
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3446084de445756e0800000000000000
+      internalID: -1848916424462932925
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ciatec_5
+      rect:
+        serializedVersion: 2
+        x: 147
+        y: 97
+        width: 476
+        height: 832
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1c290392f9e09a790800000000000000
+      internalID: -7518462026164694335
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ciatec_6
+      rect:
+        serializedVersion: 2
+        x: 1073
+        y: 212
+        width: 230
+        height: 790
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40ad01fc65ff336e0800000000000000
+      internalID: -1858861472867624444
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ciatec_7
+      rect:
+        serializedVersion: 2
+        x: 1147
+        y: 692
+        width: 157
+        height: 396
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4401b28bf08394b70800000000000000
+      internalID: 8883693380130508868
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ciatec_8
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 212
+        width: 156
+        height: 392
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 027fd1e4f8ff5f670800000000000000
+      internalID: 8572038456725600032
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ciatec_9
+      rect:
+        serializedVersion: 2
+        x: 213
+        y: 0
+        width: 790
+        height: 229
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d83744371c17a8ee0800000000000000
+      internalID: -1258068070220139635
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ciatec_10
+      rect:
+        serializedVersion: 2
+        x: 373
+        y: 146
+        width: 831
+        height: 476
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb59606a703bdaee0800000000000000
+      internalID: -1248144676280166978
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Ciatec_11
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 0
+        width: 392
+        height: 155
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 01688deadc2c07430800000000000000
+      internalID: 3778734276021356048
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Ciatec_0: 3158810152519911348
+      Ciatec_1: 7133085929872656774
+      Ciatec_10: -1248144676280166978
+      Ciatec_11: 3778734276021356048
+      Ciatec_2: 6488076687439016450
+      Ciatec_3: -5562390851658532263
+      Ciatec_4: -1848916424462932925
+      Ciatec_5: -7518462026164694335
+      Ciatec_6: -1858861472867624444
+      Ciatec_7: 8883693380130508868
+      Ciatec_8: 8572038456725600032
+      Ciatec_9: -1258068070220139635
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

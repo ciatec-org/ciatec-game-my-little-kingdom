@@ -14,16 +14,17 @@ namespace MeuPequenoReino
         VillageBuilding[] buildings;
         System.Random random;
         List<Vector3> route;
-        VillageBuilding destination;
+        VillageBuilding destination, firstStop;
         Vector3 entrance, doorway;
         int next, phase = 4;
         float clock, wait, gait;
         Vector3Int node;
-        public void Initialize(VillageNavigation paths, VillageBuilding[] destinations)
+        public void Initialize(VillageNavigation paths, VillageBuilding[] destinations, VillageBuilding initialDestination = null)
         {
             navigation = paths;
             buildings = destinations;
             ResetWalker();
+            firstStop = initialDestination;
         }
 
         public void ResetWalker()
@@ -45,7 +46,8 @@ namespace MeuPequenoReino
             foreach (var b in buildings)
                 if (b.Built && !b.isBridge)
                     candidates.Add(b);
-            destination = random.NextDouble() < .65 ? candidates[random.Next(candidates.Count)] : null;
+            destination = firstStop ?? (random.NextDouble() < .65 ? candidates[random.Next(candidates.Count)] : null);
+            firstStop = null;
             Vector3Int target;
             if (destination != null)
                 target = navigation.Cell(destination.entrance.position);
