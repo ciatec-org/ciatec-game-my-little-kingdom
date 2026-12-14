@@ -14,11 +14,14 @@ de `.meta`, compare os GUIDs e confirme a resolução de caminhos numa importaç
 | `TrialTelemetryChecks.RunStorage` | Editor, fora de Play Mode | JSON sintético, identidade, persistência e falha de I/O controlada |
 | `TrialTelemetryChecks.RunPlay` | Play Mode | Registro de tentativas, erro seguido de acerto, pausa, retomada e encerramento |
 
-Na Unity 6000.3.25f1, o Editor aceita `-batchmode -projectPath "<cópia>" -executeMethod <método>`.
-Use `-quit` para os validadores síncronos fora de Play Mode. Os validadores de Play Mode encerram o
-Editor em batch após a execução. Mantenha a renderização habilitada quando o teste verificar imagens ou
-modelos exibidos. Para escrever JSONs em Play Mode, isole a pasta de dados com um produto de teste na
-cópia, conforme [TrialTelemetry.md](../TrialTelemetry.md).
+Na Unity 6000.3.25f1, os validadores síncronos fora de Play Mode aceitam
+`-batchmode -projectPath "<cópia>" -executeMethod <método> -quit`.
+Execute os testes e validadores de Play Mode que aguardam a ativação de um ensaio no Editor gráfico,
+com a aba Game ativa e sem `-batchmode` ou `-nographics`. No Editor em batch, `WaitForEndOfFrame` não
+é executado. Trocar da aba Game para a aba Scene pode suspender a espera até voltar para Game.
+[Referência da Unity 6000.3](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/WaitForEndOfFrame.html).
+Para escrever JSONs em Play Mode, isole a pasta de dados com um produto de teste na cópia, conforme
+[TrialTelemetry.md](../TrialTelemetry.md).
 
 ## Entrada e tempo
 

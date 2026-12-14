@@ -81,6 +81,12 @@ namespace MeuPequenoReino.Telemetry
             store.Save(record);
         }
 
+        public void InterruptTrial(double now)
+        {
+            if (InterruptActiveTrial(now))
+                store.Save(record);
+        }
+
         public void End(double now)
         {
             if (!ended)
@@ -92,13 +98,14 @@ namespace MeuPequenoReino.Telemetry
                 endSaved = store.Save(record);
         }
 
-        void InterruptActiveTrial(double now)
+        bool InterruptActiveTrial(double now)
         {
             if (activeTrial == null)
-                return;
+                return false;
             AccumulatePause(now);
             activeTrial.status = "interrupted";
             activeTrial = null;
+            return true;
         }
 
         void AccumulatePause(double now)

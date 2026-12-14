@@ -1,0 +1,12 @@
+Castelo • referência: 1 partes, 1 máscaras, 0 partes móveis; 4 x 4 sugerido.
+Moinho: 2 partes, 1 máscaras, 1 partes móveis; 2 x 2 sugerido.
+Observatório: 1 partes, 1 máscaras, 0 partes móveis; 3 x 2 sugerido.
+Fazenda: 4 partes, 2 máscaras, 0 partes móveis; 6 x 5 sugerido.
+Mercado: 1 partes, 1 máscaras, 0 partes móveis; 3 x 2 sugerido.
+Ferraria: 3 partes, 1 máscaras, 2 partes móveis; 3 x 3 sugerido.
+Laboratório: 1 partes, 1 máscaras, 0 partes móveis; 3 x 2 sugerido.
+Museu: 1 partes, 1 máscaras, 0 partes móveis; 4 x 3 sugerido.
+Parque: 12 partes, 2 máscaras, 10 partes móveis; 6 x 4 sugerido.
+Ponte: 1 partes, 1 máscaras, 0 partes móveis; 7 x 2 sugerido.
+Casa-base: 1 partes, 1 máscaras, 0 partes móveis; 2 x 2 sugerido.
+Cena reaberta com 11 estruturas. Sem MonoBehaviours ou inscrição na build.

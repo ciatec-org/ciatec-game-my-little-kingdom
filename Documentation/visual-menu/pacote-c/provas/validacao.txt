@@ -1,0 +1,16 @@
+Unity 6000.3.25f1; Direct3D12; gallery scene reopened from disk.
+Cameras: 6 isolated and disabled. Ground: Grid.Isometric, size (1,0.5,1), native Tilemap anchor (0,0,0).
+Views: 32 px/world unit and 96 px/world unit (Village at 900p). Base House, Castle and villager reuse original references.
+Block: six footprints align with the logical grid and do not intersect each other, the pavement or the reserved perimeter band.
+  U (7,60) to (34,74): +0.519, residual 0.25px, V (38,73) to (65,59): -0.519, residual 0.25px
+Rustica: 71x79 px; pivot top-left (36,59); 16 opaque-base-aligned light pixels; 32 PPU, Point, explicit sorting, mask off by default.
+  U (7,60) to (34,73): +0.481, residual 0.50px, V (40,72) to (65,60): -0.480, residual 0.25px
+Pedra: 71x79 px; pivot top-left (36,59); 36 opaque-base-aligned light pixels; 32 PPU, Point, explicit sorting, mask off by default.
+  U (8,87) to (33,99): +0.480, residual 0.50px, V (38,99) to (65,86): -0.481, residual 0.75px
+Enxaimel: 72x105 px; pivot top-left (35,85); 28 opaque-base-aligned light pixels; 32 PPU, Point, explicit sorting, mask off by default.
+  U (6,47) to (33,61): +0.519, residual 0.25px, V (41,59) to (64,48): -0.478, residual 0.50px
+Jardim: 72x66 px; pivot top-left (36,46); 57 opaque-base-aligned light pixels; 32 PPU, Point, explicit sorting, mask off by default.
+  U (8,72) to (51,93): +0.488, residual 0.50px, V (55,93) to (84,78): -0.517, residual 0.50px
+Solar: 90x98 px; pivot top-left (44,74); 125 opaque-base-aligned light pixels; 32 PPU, Point, explicit sorting, mask off by default.
+House (reused): U (8,48) to (32,61): +0.542, residual 0.50px, V (34,60) to (59,48): -0.480, residual 0.50px
+KingdomValidation.Run: PASS 790 checks. Unity Editor exit code: 0.

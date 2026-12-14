@@ -204,6 +204,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ae27e60d02860754c9bffb5212186867, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrialController
+  timeoutConfig: {fileID: 11400000, guid: 450b9e4546b3439d899643b63c2badff, type: 2}
 --- !u!114 &207724473
 MonoBehaviour:
   m_ObjectHideFlags: 0

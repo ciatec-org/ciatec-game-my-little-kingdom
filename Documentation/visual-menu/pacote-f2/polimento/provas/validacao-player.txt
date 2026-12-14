@@ -1,0 +1,13 @@
+6000.3.25f1 · Windows Player / Direct3D12 / AMD Radeon(TM) Vega 8 Graphics · 1600 × 900
+PASS · Roda inicial em movimento
+PASS · Entrada recebida pelo teclado de teste · Space (dispositivo ativo: True)
+PASS · Pausa da roda e do shader
+Pausa · Δângulo 0.0000° / Δtempo do shader 0.000000 s / Δimagem 0 px.
+PASS · A vista permanece pixel a pixel durante a pausa
+PASS · Entrada recebida pelo teclado de teste · Space (dispositivo ativo: True)
+PASS · Retomada da roda e do shader
+PASS · Retomada visível na renderização
+PASS · Entrada recebida pelo teclado de teste · Digit4 (dispositivo ativo: True)
+PASS · A cor da UI permanece idêntica entre o dia e a noite
+PASS · F1 alterna os aspectos de tarde e noite
+PASS

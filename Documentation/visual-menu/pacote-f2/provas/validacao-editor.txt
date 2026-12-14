@@ -1,0 +1,21 @@
+Unity 6000.3.25f1 / Direct3D12 / AMD Radeon(TM) Vega 8 Graphics
+11 recortes com 32 PPU e Point. Castelo recomposto pixel a pixel na pose de repouso.
+Roda · 95 amostras em 47 s, 8 gôndolas verticais; erro máximo de encaixe 0.000000 u; folga mínima inferior 0.031 u.
+Carrossel · elipse 2:1, volta de 17 s, hastes sob a cobertura e oclusão em frente/atrás do mastro.
+Cavalos à frente · pixels visíveis confirmados por comparação renderizada: 2196, 2568, 2343.
+Parque · 3 luzes móveis com base, máscara, encaixe e ordenação conferidos nas quatro fases e em 95 posições.
+Copa · 4632 pixels alterados com luz de fundo constante; repetição do tempo estável.
+Arbusto · 948 pixels alterados com luz de fundo constante; repetição do tempo estável.
+Ribeirinha · 315 pixels alterados com luz de fundo constante; repetição do tempo estável.
+Bandeira · 1308 pixels alterados com luz de fundo constante; repetição do tempo estável.
+Estandarte · 915 pixels alterados com luz de fundo constante; repetição do tempo estável.
+Fonte · 965 pixels alterados com luz de fundo constante; repetição do tempo estável.
+Chama · 999 pixels alterados com luz de fundo constante; repetição do tempo estável.
+Lamparina · 135 pixels alterados com luz de fundo constante; repetição do tempo estável.
+Brasa · 11016 pixels alterados com luz de fundo constante; repetição do tempo estável.
+11 trilhas de fumaça e cristas na vista integrada, reaparecimento invisível.
+vila · 84980 pixels mudaram entre duas poses com iluminação fixa.
+maquinas · 71516 pixels mudaram entre duas poses com iluminação fixa.
+agua · 11369 pixels mudaram entre duas poses com iluminação fixa.
+fogo-e-tecidos · 7873 pixels mudaram entre duas poses com iluminação fixa.
+KingdomValidation.Run · PASS, 790 verificações.

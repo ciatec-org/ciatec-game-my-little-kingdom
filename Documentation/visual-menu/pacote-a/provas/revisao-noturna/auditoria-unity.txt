@@ -1,0 +1,13 @@
+AmusementPark | Luz — Rotor roda-gigante | 82x82 | PPU base/máscara 32/32 | escala local 1 | desenho acima da base
+AmusementPark | Luz — Cobertura e cavalos | 78x78 | PPU base/máscara 32/32 | escala local 1 | desenho acima da base
+Bridge | Luz — Bridge_Base | 136x90 | PPU base/máscara 32/32 | escala local 1 | desenho acima da base
+Castle | Luz — Castelo original | 128x144 | PPU base/máscara 100/32 | escala local 0,32 | desenho acima da base
+Farm | Luz — Celeiro | 99x74 | PPU base/máscara 32/32 | escala local 1 | desenho acima da base
+Farm | Luz — Depósito e ferramentas | 52x49 | PPU base/máscara 32/32 | escala local 1 | desenho acima da base
+Forge | Luz — Forge_Base | 106x99 | PPU base/máscara 32/32 | escala local 1 | desenho acima da base
+House | Luz — House_Base | 68x64 | PPU base/máscara 32/32 | escala local 1 | desenho acima da base
+Laboratory | Luz — Laboratory_Base | 87x98 | PPU base/máscara 32/32 | escala local 1 | desenho acima da base
+Market | Luz — Market_Base | 96x61 | PPU base/máscara 32/32 | escala local 1 | desenho acima da base
+Mill | Luz — Torre | 64x114 | PPU base/máscara 32/32 | escala local 1 | desenho acima da base
+Museum | Luz — Museum_Base | 114x110 | PPU base/máscara 32/32 | escala local 1 | desenho acima da base
+Observatory | Luz — Observatory_Base | 91x120 | PPU base/máscara 32/32 | escala local 1 | desenho acima da base
