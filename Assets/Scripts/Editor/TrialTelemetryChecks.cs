@@ -20,6 +20,8 @@ public static class TrialTelemetryChecks
     static double entered, firstSegment, pauseDuration, nextTick;
     static string sessionFile, trialId;
     static long firstResponse;
+    static bool trialFocused;
+    static double trialTimeOffset;
 
     static TrialTelemetryChecks()
     {
@@ -171,6 +173,14 @@ public static class TrialTelemetryChecks
         switch (stage)
         {
             case 0:
+                trialFocused = true;
+                trialTimeOffset = 0;
+                var window = new Vector2Int(Screen.width, Screen.height);
+                app.trials.ReadTiming = () => new TrialController.TimingSample(
+                    Time.realtimeSinceStartupAsDouble + trialTimeOffset, 0, trialFocused, window);
+                var config = app.trials.timeoutConfig;
+                Check(config != null && config.neutralPromptSeconds == 45 && config.interruptionSeconds == 75,
+                    "Kingdom vincula a configuração padrão de 45 s e 75 s.");
                 var previous = SessionState.GetString(Key + "Files", "").Split('|');
                 sessionFile = SessionFiles(Application.persistentDataPath).Except(previous).Single();
                 var initial = Read(sessionFile);
@@ -267,6 +277,43 @@ public static class TrialTelemetryChecks
                 AdvanceTutorial(ui);
                 break;
             case 10 when ready:
+                trialId = Read(sessionFile).trials.Single().trial_id;
+                trialFocused = false;
+                app.trials.OnApplicationFocus(false);
+                Respond(app, app.definition.GetTrial(session).structuralMatch);
+                var unfocused = Read(sessionFile).trials.Single();
+                Check(unfocused.trial_id == trialId && unfocused.status == "interrupted" &&
+                    unfocused.attempts.Count == 0 && !ui.trial.servesButton.interactable &&
+                    !app.trials.ResponseTimingOrigin.HasValue,
+                    "Perda de foco simulada fecha e grava de imediato, sem aceitar a resposta.");
+                Advance(now);
+                break;
+            case 11 when now - entered >= .25:
+                Check(Read(sessionFile).trials.Count == 1 && !app.trials.ResponseTimingOrigin.HasValue,
+                    "Enquanto fora de foco não há novo trial, nem origem do RT.");
+                trialFocused = true;
+                app.trials.OnApplicationFocus(true);
+                Advance(now);
+                break;
+            case 12 when ready:
+                var replay = Read(sessionFile).trials.Last();
+                CheckStimulus(app, replay, 2);
+                Check(replay.trial_id != trialId && replay.attempts.Count == 0 && session.CandidateIndex == 0 &&
+                    session.Pieces(session.CurrentBuilding) == 0, "Retorno do foco reapresenta a peça sem progresso.");
+                trialId = replay.trial_id;
+                trialTimeOffset = TrialTimeoutConfig.DefaultInterruptionSeconds;
+                Respond(app, app.definition.GetTrial(session).structuralMatch);
+                var timedOut = Read(sessionFile).trials.Last();
+                Check(timedOut.trial_id == trialId && timedOut.status == "interrupted" && timedOut.attempts.Count == 0 &&
+                    !app.trials.ResponseTimingOrigin.HasValue && session.CandidateIndex == 0,
+                    "Relógio acelerado atinge o limite padrão de 75 s e grava sem resposta ou progresso.");
+                Advance(now);
+                break;
+            case 13 when ready:
+                var afterTimeout = Read(sessionFile).trials.Last();
+                CheckStimulus(app, afterTimeout, 3);
+                Check(afterTimeout.trial_id != trialId && afterTimeout.status == "in_progress" &&
+                    afterTimeout.attempts.Count == 0, "Depois dos 75 s, a peça retorna com ID novo.");
                 SessionState.SetString(Key + "ClosingFile", sessionFile);
                 Stop();
                 break;
@@ -327,7 +374,8 @@ public static class TrialTelemetryChecks
         try
         {
             string file = SessionState.GetString(Key + "ClosingFile", "");
-            Check(!string.IsNullOrEmpty(file) && Read(file).trials.Single().status == "interrupted",
+            Check(!string.IsNullOrEmpty(file) && Read(file).trials.Count == 3 &&
+                Read(file).trials.All(trial => trial.status == "interrupted"),
                 "Ao sair do Play Mode, o trial ativo termina como interrompido.");
             success = true;
         }

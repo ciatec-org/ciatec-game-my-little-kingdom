@@ -35,6 +35,8 @@ namespace MeuPequenoReino.Core
 
         public bool TryActivate() => TryTransition(TrialState.TRIAL_SETUP, TrialState.TRIAL_ACTIVE);
 
+        public bool TryInterrupt() => TryTransition(TrialState.TRIAL_ACTIVE, TrialState.TRIAL_END);
+
         /// <summary>Accepts one response per active phase. The caller owns the response record and timing.</summary>
         public bool TryReceiveResponse() => TryTransition(TrialState.TRIAL_ACTIVE, TrialState.RESPONSE_RECEIVED);
 
