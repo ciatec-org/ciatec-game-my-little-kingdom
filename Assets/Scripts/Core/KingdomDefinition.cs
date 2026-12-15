@@ -12,7 +12,7 @@ namespace MeuPequenoReino
         public string villageScene = "Village";
         public int IndexOf(BuildingDefinition building) => Array.IndexOf(buildings, building);
 
-        public GameSession CreateSession()
+        public GameSession CreateSession(ScoringRules scoring = null)
         {
             var rules = new BuildingRules[buildings?.Length ?? 0];
             for (int i = 0; i < rules.Length; i++)
@@ -22,7 +22,7 @@ namespace MeuPequenoReino
                 var matches = Array.ConvertAll(building.trials, trial => trial.structuralMatch);
                 rules[i] = new BuildingRules(building.requiredPieces, prerequisite, matches);
             }
-            return new GameSession(rules);
+            return new GameSession(rules, scoring);
         }
 
         public TrialDefinition GetTrial(GameSession session) => buildings[session.CurrentBuilding].trials[session.CandidateIndex];

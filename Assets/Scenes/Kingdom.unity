@@ -221,6 +221,7 @@ MonoBehaviour:
   ui: {fileID: 815854391}
   trials: {fileID: 207724472}
   tutorial: {fileID: 207724471}
+  scoringConfig: {fileID: 11400000, guid: 33142d14ab4e446ab2f36287bd413c8f, type: 2}
 --- !u!4 &207724474
 Transform:
   m_ObjectHideFlags: 0

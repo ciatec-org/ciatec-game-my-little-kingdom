@@ -43,10 +43,19 @@ Cada gravação escreve um temporário exclusivo na mesma pasta, fecha e publica
 | Tentativa | `player_answer` | Texto. `SERVE` ou `NAO_SERVE`. |
 | Tentativa | `is_correct` | Booleano. Resultado da avaliação feita pelo jogo para essa resposta. |
 | Tentativa | `response_time_ms` | Inteiro. Tempo ativo medido para essa tentativa, em milissegundos. |
+| Tentativa | `streak_before` | Inteiro. Acertos consecutivos na sessão antes da resposta aceita. |
+| Tentativa | `streak_after` | Inteiro. Streak após a resposta. Soma 1 no acerto e zera no erro. |
+| Tentativa | `base_points` | Inteiro. Base configurada na sessão, inclusive no erro. O padrão é 100. |
+| Tentativa | `streak_multiplier` | Número. Fator aplicado ao acerto conforme a faixa da streak após a resposta. Zero no erro. |
+| Tentativa | `points_earned` | Número. Produto da base pelo fator aplicado, sem arredondamento para inteiro. Zero no erro. |
 
 Os horários de sessão e de ocorrência vêm do relógio do sistema, em ISO 8601 com sufixo `Z`. Erros e pausas voluntárias conservam `trial_id`, `trial_index`, `candidate_index` e `started_at_utc`. A reapresentação após interrupção mantém a posição na construção e cria outro `trial_id`, outro `trial_index` e uma nova leitura de `started_at_utc`. O fechamento é gravado junto com o estado terminal e as respostas já aceitas.
 
 Os três campos novos são aditivos ao esquema **1.0**. Arquivos anteriores continuam válidos, sem regravação. Leitores devem aceitar a ausência desses campos em arquivos antigos e ignorar chaves desconhecidas. A ausência de `candidate_index` significa valor desconhecido, pois `0` identifica a primeira peça. Ausência de `ended_at_utc` em um arquivo antigo também significa valor desconhecido. Em arquivos novos, o texto vazio indica uma ocorrência ainda aberta no último estado publicado.
+
+A pontuação e a streak acompanham apenas respostas aceitas. A pausa e a retomada preservam a streak, assim como uma interrupção sem nova resposta. Uma nova sessão começa com streak e total de pontos zerados. O asset `ScoringConfig` ligado ao `GameApplication` fornece a base e os multiplicadores provisórios, lidos ao iniciar cada sessão. As faixas 1–2, 3–4, 5–7 e 8+ têm fatores padrão de 1,00, 1,25, 1,50 e 2,00.
+
+Os cinco campos de pontuação são aditivos ao JSON 1.0. Em arquivos anteriores, a ausência indica dado indisponível. Leitores devem distinguir a ausência de um zero registrado em uma resposta. O cálculo da pontuação independe do RT.
 
 ## Temporização e limites
 

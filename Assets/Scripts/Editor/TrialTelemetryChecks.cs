@@ -51,7 +51,7 @@ public static class TrialTelemetryChecks
             var revealed = Read(file).trials.Single();
             Check(revealed.trial_index == 1 && revealed.candidate_index == 0 && IsOpen(revealed),
                 "A revelação grava a primeira posição e o início em UTC, com fim vazio.", report);
-            session.RecordAttempt(true, false, 4.350);
+            session.RecordAttempt(true, false, 4.350, ScoringRules.Default.Evaluate(0, false));
             var first = Read(file).trials.Single();
             Check(IsOpen(first) && first.trial_id == revealed.trial_id && first.started_at_utc == revealed.started_at_utc &&
                 first.candidate_index == revealed.candidate_index && first.attempts.Count == 1 &&
@@ -81,7 +81,7 @@ public static class TrialTelemetryChecks
             Application.logMessageReceived += OnLog;
             try
             {
-                session.RecordAttempt(true, false, 1.125);
+                session.RecordAttempt(true, false, 1.125, ScoringRules.Default.Evaluate(0, false));
             }
             finally
             {
@@ -92,7 +92,7 @@ public static class TrialTelemetryChecks
             Check(logged == 1 && File.ReadAllText(file) == previous,
                 "Falha de I/O chega ao Console e o último JSON permanece íntegro.", report);
 
-            session.RecordAttempt(false, true, 2.890);
+            session.RecordAttempt(false, true, 2.890, ScoringRules.Default.Evaluate(0, true));
             var completed = Read(file).trials.Single();
             Check(completed.status == "completed" && IsUtc(completed.ended_at_utc) &&
                 completed.trial_id == first.trial_id && completed.started_at_utc == first.started_at_utc &&
@@ -103,6 +103,12 @@ public static class TrialTelemetryChecks
                 completed.attempts.Select(a => a.is_correct).SequenceEqual(new[] { false, false, true }) &&
                 completed.attempts.Select(a => a.player_answer).SequenceEqual(new[] { "SERVE", "SERVE", "NAO_SERVE" }),
                 "A próxima gravação recupera a tentativa em memória, preserva a ordem e conclui o trial.", report);
+
+            Check(completed.attempts.All(a => a.base_points == 100 && a.streak_before == 0) &&
+                completed.attempts.Select(a => a.streak_after).SequenceEqual(new[] { 0, 0, 1 }) &&
+                completed.attempts.Select(a => a.streak_multiplier).SequenceEqual(new[] { 0f, 0f, 1f }) &&
+                completed.attempts.Select(a => a.points_earned).SequenceEqual(new[] { 0d, 0d, 100d }),
+                "Persiste a pontuação em cada resposta, inclusive a recuperada após falha de I/O.", report);
 
             session.BeginTrial("synthetic-building", 1, 8, true, 180, "Y", 20);
             var open = Read(file).trials.Last();
@@ -189,6 +195,10 @@ public static class TrialTelemetryChecks
         switch (stage)
         {
             case 0:
+                Check(app.scoringConfig != null && app.scoringConfig.basePoints == 100 &&
+                    app.scoringConfig.streak1To2 == 1f && app.scoringConfig.streak3To4 == 1.25f &&
+                    app.scoringConfig.streak5To7 == 1.5f && app.scoringConfig.streak8Plus == 2f,
+                    "Kingdom vincula o asset com os valores provisórios de pontuação.");
                 trialFocused = true;
                 trialTimeOffset = 0;
                 var window = new Vector2Int(Screen.width, Screen.height);
@@ -263,6 +273,7 @@ public static class TrialTelemetryChecks
             case 7 when now - entered >= .30:
                 bool answer = app.definition.GetTrial(session).structuralMatch;
                 Respond(app, answer);
+                app.trials.Answer(answer);
                 var completed = Read(sessionFile).trials.Single();
                 Check(completed.trial_id == trialId && completed.status == "completed" && completed.attempts.Count == 2 &&
                     completed.started_at_utc == trialStartedAt && IsUtc(completed.ended_at_utc) && completed.candidate_index == 0 &&
@@ -271,6 +282,11 @@ public static class TrialTelemetryChecks
                     NearActiveTime(completed.attempts[1].response_time_ms, firstSegment + now - entered) &&
                     completed.attempts[1].response_time_ms < pauseDuration * 1000,
                     "Acerto conclui com segunda tentativa e soma os trechos ativos sem a pausa.");
+                var scored = completed.attempts[1];
+                Check(completed.attempts[0].points_earned == 0 && scored.streak_before == 0 &&
+                    scored.streak_after == 1 && scored.base_points == 100 && scored.streak_multiplier == 1f &&
+                    scored.points_earned == 100 && session.TotalPoints == 100 && session.Streak == 1,
+                    "Acerto após pausa pontua uma vez; o evento duplicado não pontua.");
                 Advance(now);
                 break;
             case 8 when ready:
@@ -284,7 +300,11 @@ public static class TrialTelemetryChecks
                 break;
             case 9 when now - entered >= .30:
                 var files = SessionFiles(Application.persistentDataPath);
+                Check(session.Streak == 1 && session.TotalPoints == 100,
+                    "Pausar outra ocorrência preserva a pontuação da sessão.");
                 app.Restart();
+                Check(app.Session.Streak == 0 && app.Session.TotalPoints == 0,
+                    "Reiniciar começa uma sessão com pontuação própria.");
                 string oldFile = sessionFile;
                 string saved = File.ReadAllText(oldFile);
                 sessionFile = SessionFiles(Application.persistentDataPath).Except(files).Single();
