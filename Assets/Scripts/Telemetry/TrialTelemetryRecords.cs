@@ -39,5 +39,10 @@ namespace MeuPequenoReino.Telemetry
         public string player_answer;
         public bool is_correct;
         public long response_time_ms;
+        public int streak_before;
+        public int streak_after;
+        public int base_points;
+        public float streak_multiplier;
+        public double points_earned;
     }
 }

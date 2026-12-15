@@ -336,10 +336,11 @@ namespace MeuPequenoReino
             var definition = kingdom.buildings[session.CurrentBuilding];
             var trial = kingdom.GetTrial(session);
             bool correct = session.IsCorrect(serves);
+            var score = session.ScoreAcceptedAnswer(correct);
             machine.TryBeginFeedback(correct);
             Debug.Log($"building={definition.id} candidate_index={session.CandidateIndex} model_id={trial.model.modelId} " + $"stimulus=3D rotation={trial.rotation} axis={ToUnityAxis(trial.rotationAxis)} candidate_condition={(trial.structuralMatch ? "MATCH" : "MIRRORED")} " + $"structural_match={trial.structuralMatch} response={(serves ? "SERVE" : "NAO_SERVE")} correct={correct} accepted_pieces={session.Pieces(session.CurrentBuilding)} reaction_time={rt.ToString("F3", CultureInfo.InvariantCulture)}");
             StartCoroutine(Resolve(correct, trial.structuralMatch));
-            telemetry.RecordAttempt(serves, correct, rt);
+            telemetry.RecordAttempt(serves, correct, rt, score);
         }
 
         IEnumerator Resolve(bool correct, bool structuralMatch)

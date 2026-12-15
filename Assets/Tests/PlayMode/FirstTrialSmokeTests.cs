@@ -30,6 +30,9 @@ namespace MeuPequenoReino.Tests
         GameUI ui;
         GameSession session;
         Mouse mouse;
+        InputSettings.BackgroundBehavior originalBackgroundBehavior;
+        InputSettings.EditorInputBehaviorInPlayMode originalEditorInputBehavior;
+        bool inputSettingsChanged;
         bool focused;
         double extraSeconds, frameSeconds;
         Vector2Int windowSize;
@@ -184,6 +187,9 @@ namespace MeuPequenoReino.Tests
             Assert.That(final.attempts[0].response_time_ms, Is.EqualTo(wrong.response_time_ms));
             Assert.That(final.attempts[1].is_correct, Is.True);
             Assert.That(final.attempts[1].attempt_index, Is.EqualTo(2));
+            Assert.That(final.attempts[1].streak_after, Is.EqualTo(1));
+            Assert.That(final.attempts[1].points_earned, Is.EqualTo(100));
+            Assert.That(session.TotalPoints, Is.EqualTo(100));
             Assert.That(final.paused_duration_ms, Is.InRange(
                 Milliseconds(resumeBefore - pauseAfter - .001),
                 Milliseconds(resumeAfter - pauseBefore + .001)));
@@ -254,10 +260,17 @@ namespace MeuPequenoReino.Tests
             yield return Until(() => !trials.Busy, "Feedback did not recover after focus returned.");
 
             var original = ReadRecord("first").trials.Single();
+            // The controller receives simulated focus changes independently of the Editor window.
+            var settings = InputSystem.settings;
+            originalBackgroundBehavior = settings.backgroundBehavior;
+            originalEditorInputBehavior = settings.editorInputBehaviorInPlayMode;
+            inputSettingsChanged = true;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode =
+                InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             mouse = InputSystem.AddDevice<Mouse>();
             InputSystem.QueueStateEvent(mouse, new MouseState().WithButton(MouseButton.Left));
-            yield return null;
-            Assert.That(mouse.leftButton.isPressed, Is.True);
+            yield return Until(() => mouse.leftButton.isPressed, "Synthetic mouse press was not delivered.");
             focused = false;
             frameSeconds = .14;
             windowSize.x += 1;
@@ -355,6 +368,8 @@ namespace MeuPequenoReino.Tests
             Assert.That(closed.candidate_index, Is.EqualTo(previous.candidate_index));
             AssertUtcTimestamp(closed.ended_at_utc);
             Assert.That(closed.attempts.Count, Is.EqualTo(attempts));
+            Assert.That(session.Streak, Is.Zero);
+            Assert.That(session.TotalPoints, Is.Zero);
             Assert.That(session.CandidateIndex, Is.Zero);
             Assert.That(session.Pieces(0), Is.Zero);
         }
@@ -422,6 +437,13 @@ namespace MeuPequenoReino.Tests
         {
             if (mouse != null && mouse.added)
                 InputSystem.RemoveDevice(mouse);
+            if (inputSettingsChanged)
+            {
+                var settings = InputSystem.settings;
+                settings.backgroundBehavior = originalBackgroundBehavior;
+                settings.editorInputBehaviorInPlayMode = originalEditorInputBehavior;
+                inputSettingsChanged = false;
+            }
             telemetry?.End(Time.realtimeSinceStartupAsDouble);
             Object.Destroy(root);
             Object.Destroy(kingdom);

@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using MeuPequenoReino.Core;
 
 namespace MeuPequenoReino.Telemetry
 {
@@ -50,7 +51,7 @@ namespace MeuPequenoReino.Telemetry
             store.Save(record);
         }
 
-        public void RecordAttempt(bool serves, bool correct, double elapsedSeconds)
+        public void RecordAttempt(bool serves, bool correct, double elapsedSeconds, AnswerScore score)
         {
             if (activeTrial == null || pauseStarted.HasValue)
                 return;
@@ -59,7 +60,12 @@ namespace MeuPequenoReino.Telemetry
                 attempt_index = activeTrial.attempts.Count + 1,
                 player_answer = Answer(serves),
                 is_correct = correct,
-                response_time_ms = Milliseconds(elapsedSeconds)
+                response_time_ms = Milliseconds(elapsedSeconds),
+                streak_before = score.StreakBefore,
+                streak_after = score.StreakAfter,
+                base_points = score.BasePoints,
+                streak_multiplier = score.Multiplier,
+                points_earned = score.PointsEarned
             });
             if (correct)
                 CloseActiveTrial("completed");

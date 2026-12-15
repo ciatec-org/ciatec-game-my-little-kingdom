@@ -13,6 +13,7 @@ namespace MeuPequenoReino
         public GameUI ui;
         public TrialController trials;
         public TutorialController tutorial;
+        public ScoringConfig scoringConfig;
         public GameSession Session { get; private set; }
         public VillageWorld Village { get; private set; }
 
@@ -194,7 +195,7 @@ namespace MeuPequenoReino
 
         void StartSession()
         {
-            Session = definition.CreateSession();
+            Session = definition.CreateSession(scoringConfig != null ? scoringConfig.CreateRules() : ScoringRules.Default);
             telemetry = new TrialTelemetrySession(Application.version, Application.persistentDataPath);
             trials.Initialize(Session, definition, ui, ShowVillage, FinishBuilding, telemetry);
         }
