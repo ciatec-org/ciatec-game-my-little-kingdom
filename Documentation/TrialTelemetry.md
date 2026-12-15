@@ -28,6 +28,9 @@ Cada gravação escreve um temporário exclusivo na mesma pasta, fecha e publica
 | Trial | `trial_id` | Texto. GUID aleatório da ocorrência, preservado em todas as tentativas e retomadas. |
 | Trial | `trial_index` | Inteiro. Posição da ocorrência na sessão a partir de 1, contínua entre construções. |
 | Trial | `building_id` | Texto. ID da construção em `BuildingDefinition.id`. |
+| Trial | `candidate_index` | Inteiro. Posição do estímulo na sequência fixa da construção, a partir de 0, conforme `GameSession.CandidateIndex` na revelação. |
+| Trial | `started_at_utc` | Texto. Instante em UTC em que a telemetria abre a ocorrência, na revelação, antes de ativar os modelos. |
+| Trial | `ended_at_utc` | Texto. Instante em UTC em que a telemetria fecha a ocorrência por acerto ou interrupção detectada. String vazia (`""`) enquanto `in_progress`. |
 | Trial | `model_id` | Inteiro. ID do estímulo em `TrialModel.modelId`. |
 | Trial | `condition` | Texto. `rotated` para a malha de referência rotacionada ou `mirrored_rotated` para a malha espelhada rotacionada. |
 | Trial | `rotation_angle_degrees` | Número. Rotação nominal em graus, lida da definição do estímulo. |
@@ -41,7 +44,13 @@ Cada gravação escreve um temporário exclusivo na mesma pasta, fecha e publica
 | Tentativa | `is_correct` | Booleano. Resultado da avaliação feita pelo jogo para essa resposta. |
 | Tentativa | `response_time_ms` | Inteiro. Tempo ativo medido para essa tentativa, em milissegundos. |
 
+Os horários de sessão e de ocorrência vêm do relógio do sistema, em ISO 8601 com sufixo `Z`. Erros e pausas voluntárias conservam `trial_id`, `trial_index`, `candidate_index` e `started_at_utc`. A reapresentação após interrupção mantém a posição na construção e cria outro `trial_id`, outro `trial_index` e uma nova leitura de `started_at_utc`. O fechamento é gravado junto com o estado terminal e as respostas já aceitas.
+
+Os três campos novos são aditivos ao esquema **1.0**. Arquivos anteriores continuam válidos, sem regravação. Leitores devem aceitar a ausência desses campos em arquivos antigos e ignorar chaves desconhecidas. A ausência de `candidate_index` significa valor desconhecido, pois `0` identifica a primeira peça. Ausência de `ended_at_utc` em um arquivo antigo também significa valor desconhecido. Em arquivos novos, o texto vazio indica uma ocorrência ainda aberta no último estado publicado.
+
 ## Temporização e limites
+
+Os horários UTC situam a ocorrência no calendário e podem refletir ajustes do relógio do sistema. O cálculo do RT e das pausas continua usando o relógio monotônico, com origem e limites próprios.
 
 O controlador usa `Time.realtimeSinceStartupAsDouble` e mantém uma máquina `VALID` por ensaio experimental. As demonstrações do tutorial continuam fora da coleta. A origem do RT passou do callback de revelação para o fim do primeiro quadro em que a URP renderiza as duas câmeras dos estímulos e o canvas contém os controles habilitados. O controlador prepara os botões antes de desenhar o quadro e só aceita respostas depois de registrar a origem em `WaitForEndOfFrame`. O instante da resposta aceita em `TrialController.Answer` é capturado antes de feedback, logging e gravação. O tempo equivale à soma dos trechos ativos da tentativa, convertida em milissegundos e arredondada para o inteiro mais próximo.
 
@@ -57,7 +66,7 @@ Uma perda de foco, um quadro acima de 100 ms, uma alteração nas dimensões da 
 
 `TrialTimeout.asset`, vinculado ao `TrialController` na cena Kingdom, define 45 s para a futura pergunta neutra e 75 s para a interrupção. A contagem começa na origem do RT da resposta corrente. Uma pausa voluntária conserva apenas o tempo ativo acumulado. Preparação, feedback e pausa ficam fora dessa contagem. Após um erro começa outra contagem, com o mesmo `trial_id`. Os 75 s ainda precisam de validação no piloto.
 
-O controlador desabilita a entrada, cancela o trabalho de renderização pendente e grava a ocorrência como `interrupted`, com todas as respostas brutas já registradas. A sessão continua e, quando foco, quadro e tamanho da janela estiverem estáveis, a mesma peça reaparece com outro `trial_id` e outra origem de RT no fim de quadro. A reapresentação aguarda a liberação de clique ou confirmação que ainda esteja pressionada. Nenhuma resposta ou RT é criado pela interrupção. Preparação, feedback e pausa voluntária podem aguardar uma janela estável sem fechar a ocorrência. O JSON 1.0 mantém os mesmos campos e não diferencia os motivos de interrupção.
+O controlador desabilita a entrada, cancela o trabalho de renderização pendente e grava a ocorrência como `interrupted`, com todas as respostas brutas já registradas. A sessão continua e, quando foco, quadro e tamanho da janela estiverem estáveis, a mesma peça reaparece com outro `trial_id` e outra origem de RT no fim de quadro. A reapresentação aguarda a liberação de clique ou confirmação que ainda esteja pressionada. Nenhuma resposta ou RT é criado pela interrupção. Preparação, feedback e pausa voluntária podem aguardar uma janela estável sem fechar a ocorrência. O JSON 1.0 registra o fechamento da ocorrência sem distinguir os motivos de interrupção.
 
 O Core segue o ABD T-02.2.4 e reapresenta a mesma peça aos 75 s. O SGDD §5.1 (LG-Gab-21) descreve a pergunta neutra aos 45 s e o abandono aos 75 s, com opções de seguir para outra peça ou parar. A pergunta e a política de expansão pertencem à US-05.2. O marco do RT é de software. O início físico no monitor e o efeito dessas regras na validade experimental continuam pendentes.
 

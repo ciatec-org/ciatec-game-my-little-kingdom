@@ -19,13 +19,13 @@ namespace MeuPequenoReino.Telemetry
             {
                 session_id = Guid.NewGuid().ToString("N"),
                 game_version = gameVersion,
-                started_at_utc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture)
+                started_at_utc = UtcTimestamp()
             };
             store = new TrialTelemetryJsonStore(persistentDataPath, record.session_id);
             store.Save(record);
         }
 
-        public void BeginTrial(string buildingId, int modelId, bool structuralMatch, float rotation,
+        public void BeginTrial(string buildingId, int candidateIndex, int modelId, bool structuralMatch, float rotation,
             string rotationAxis, double now)
         {
             if (ended)
@@ -37,6 +37,8 @@ namespace MeuPequenoReino.Telemetry
                 trial_id = Guid.NewGuid().ToString("N"),
                 trial_index = record.trials.Count + 1,
                 building_id = buildingId,
+                candidate_index = candidateIndex,
+                started_at_utc = UtcTimestamp(),
                 model_id = modelId,
                 condition = structuralMatch ? "rotated" : "mirrored_rotated",
                 rotation_angle_degrees = rotation,
@@ -60,10 +62,7 @@ namespace MeuPequenoReino.Telemetry
                 response_time_ms = Milliseconds(elapsedSeconds)
             });
             if (correct)
-            {
-                activeTrial.status = "completed";
-                activeTrial = null;
-            }
+                CloseActiveTrial("completed");
             store.Save(record);
         }
 
@@ -103,9 +102,15 @@ namespace MeuPequenoReino.Telemetry
             if (activeTrial == null)
                 return false;
             AccumulatePause(now);
-            activeTrial.status = "interrupted";
-            activeTrial = null;
+            CloseActiveTrial("interrupted");
             return true;
+        }
+
+        void CloseActiveTrial(string status)
+        {
+            activeTrial.ended_at_utc = UtcTimestamp();
+            activeTrial.status = status;
+            activeTrial = null;
         }
 
         void AccumulatePause(double now)
@@ -116,6 +121,8 @@ namespace MeuPequenoReino.Telemetry
             activeTrial.paused_duration_ms = Milliseconds(pausedSeconds);
             pauseStarted = null;
         }
+
+        static string UtcTimestamp() => DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
 
         static string Answer(bool serves) => serves ? "SERVE" : "NAO_SERVE";
 
