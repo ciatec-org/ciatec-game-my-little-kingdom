@@ -109,6 +109,9 @@ namespace MeuPequenoReino.Tests
             AssertPending(TrialState.TRIAL_SETUP);
             var initial = ReadRecord("first").trials.Single();
             Assert.That(initial.attempts, Is.Empty);
+            Assert.That(initial.candidate_index, Is.Zero);
+            AssertUtcTimestamp(initial.started_at_utc);
+            Assert.That(initial.ended_at_utc, Is.Empty);
 
             view.candidate.modelCamera.enabled = true;
             yield return Until(() => trials.ResponseTimingOrigin.HasValue, "Both model cameras never rendered.");
@@ -133,7 +136,10 @@ namespace MeuPequenoReino.Tests
             double retryOrigin = trials.ResponseTimingOrigin.Value;
             Assert.That(retryOrigin - firstBefore, Is.GreaterThanOrEqualTo(1.2));
             Assert.That(trials.State, Is.EqualTo(TrialState.TRIAL_ACTIVE));
-            Assert.That(ReadRecord("first").trials.Single().trial_id, Is.EqualTo(initial.trial_id));
+            var retried = ReadRecord("first").trials.Single();
+            Assert.That(retried.trial_id, Is.EqualTo(initial.trial_id));
+            Assert.That(retried.started_at_utc, Is.EqualTo(initial.started_at_utc));
+            Assert.That(retried.ended_at_utc, Is.Empty);
 
             yield return new WaitForSecondsRealtime(.12f);
             double pauseBefore = Time.realtimeSinceStartupAsDouble;
@@ -171,6 +177,9 @@ namespace MeuPequenoReino.Tests
             var final = ReadRecord("first").trials.Single();
             Assert.That(final.trial_id, Is.EqualTo(initial.trial_id));
             Assert.That(final.status, Is.EqualTo("completed"));
+            Assert.That(final.started_at_utc, Is.EqualTo(initial.started_at_utc));
+            Assert.That(final.candidate_index, Is.EqualTo(initial.candidate_index));
+            AssertUtcTimestamp(final.ended_at_utc);
             Assert.That(final.attempts.Count, Is.EqualTo(2));
             Assert.That(final.attempts[0].response_time_ms, Is.EqualTo(wrong.response_time_ms));
             Assert.That(final.attempts[1].is_correct, Is.True);
@@ -212,7 +221,10 @@ namespace MeuPequenoReino.Tests
             yield return null;
             AssertPending(null);
             Assert.That(ReadRecord("after-restart").trials, Is.Empty);
-            Assert.That(ReadRecord("before-restart").trials.Single().attempts, Is.Empty);
+            var beforeRestart = ReadRecord("before-restart").trials.Single();
+            Assert.That(beforeRestart.attempts, Is.Empty);
+            Assert.That(beforeRestart.status, Is.EqualTo("interrupted"));
+            AssertUtcTimestamp(beforeRestart.ended_at_utc);
 
             StartTrial();
             yield return Until(() => trials.ResponseTimingOrigin.HasValue, "New trial did not render after restart.");
@@ -339,6 +351,9 @@ namespace MeuPequenoReino.Tests
             var closed = ReadRecord("first").trials.Last();
             Assert.That(closed.trial_id, Is.EqualTo(previous.trial_id));
             Assert.That(closed.status, Is.EqualTo("interrupted"));
+            Assert.That(closed.started_at_utc, Is.EqualTo(previous.started_at_utc));
+            Assert.That(closed.candidate_index, Is.EqualTo(previous.candidate_index));
+            AssertUtcTimestamp(closed.ended_at_utc);
             Assert.That(closed.attempts.Count, Is.EqualTo(attempts));
             Assert.That(session.CandidateIndex, Is.Zero);
             Assert.That(session.Pieces(0), Is.Zero);
@@ -351,6 +366,11 @@ namespace MeuPequenoReino.Tests
             Assert.That(record.trials.Count, Is.EqualTo(count));
             var replay = record.trials.Last();
             Assert.That(replay.trial_id, Is.Not.EqualTo(previous.trial_id));
+            Assert.That(replay.trial_index, Is.EqualTo(count));
+            Assert.That(replay.candidate_index, Is.EqualTo(previous.candidate_index));
+            AssertUtcTimestamp(replay.started_at_utc);
+            Assert.That(replay.started_at_utc, Is.Not.EqualTo(previous.started_at_utc));
+            Assert.That(replay.ended_at_utc, Is.Empty);
             Assert.That(replay.model_id, Is.EqualTo(previous.model_id));
             Assert.That(replay.condition, Is.EqualTo(previous.condition));
             Assert.That(replay.rotation_angle_degrees, Is.EqualTo(previous.rotation_angle_degrees));
@@ -386,6 +406,11 @@ namespace MeuPequenoReino.Tests
                 yield return null;
             Assert.That(condition(), Is.True, failure);
         }
+
+        static void AssertUtcTimestamp(string value) => Assert.That(
+            DateTime.TryParseExact(value, "O", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.RoundtripKind, out var timestamp) && timestamp.Kind == DateTimeKind.Utc,
+            Is.True, $"Invalid UTC timestamp: {value}");
 
         static long Milliseconds(double seconds) => (long)Math.Round(seconds * 1000);
 

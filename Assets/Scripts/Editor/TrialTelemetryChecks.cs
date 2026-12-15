@@ -18,7 +18,7 @@ public static class TrialTelemetryChecks
     const string PlayReport = ReportDirectory + "/play.txt";
     static int stage;
     static double entered, firstSegment, pauseDuration, nextTick;
-    static string sessionFile, trialId;
+    static string sessionFile, trialId, trialStartedAt;
     static long firstResponse;
     static bool trialFocused;
     static double trialTimeOffset;
@@ -47,17 +47,25 @@ public static class TrialTelemetryChecks
                 initial.trials.Count == 0 && Path.GetFileName(file) == $"session_{initial.session_id}.json",
                 "Cria JSON de sessão com metadados, GUID e data UTC.", report);
 
-            session.BeginTrial("synthetic-building", 7, false, 135, "Z", 1);
+            session.BeginTrial("synthetic-building", 0, 7, false, 135, "Z", 1);
+            var revealed = Read(file).trials.Single();
+            Check(revealed.trial_index == 1 && revealed.candidate_index == 0 && IsOpen(revealed),
+                "A revelação grava a primeira posição e o início em UTC, com fim vazio.", report);
             session.RecordAttempt(true, false, 4.350);
             var first = Read(file).trials.Single();
-            Check(first.status == "in_progress" && first.attempts.Count == 1 && first.attempts[0].response_time_ms == 4350,
+            Check(IsOpen(first) && first.trial_id == revealed.trial_id && first.started_at_utc == revealed.started_at_utc &&
+                first.candidate_index == revealed.candidate_index && first.attempts.Count == 1 &&
+                first.attempts[0].response_time_ms == 4350,
                 "Persiste o primeiro erro enquanto o trial ainda está ativo.", report);
             session.PauseTrial(10);
             session.ResumeTrial(11.25);
             session.PauseTrial(14);
             session.ResumeTrial(16);
-            Check(Read(file).trials.Single().paused_duration_ms == 3250,
-                "Acumula duas pausas explícitas.", report);
+            var resumedTrial = Read(file).trials.Single();
+            Check(resumedTrial.paused_duration_ms == 3250 && IsOpen(resumedTrial) &&
+                resumedTrial.trial_id == first.trial_id && resumedTrial.started_at_utc == first.started_at_utc &&
+                resumedTrial.candidate_index == first.candidate_index,
+                "Acumula duas pausas explícitas sem mudar a ocorrência.", report);
 
             string previous = File.ReadAllText(file);
             string directory = Path.GetDirectoryName(file);
@@ -86,7 +94,9 @@ public static class TrialTelemetryChecks
 
             session.RecordAttempt(false, true, 2.890);
             var completed = Read(file).trials.Single();
-            Check(completed.status == "completed" && completed.trial_id == first.trial_id &&
+            Check(completed.status == "completed" && IsUtc(completed.ended_at_utc) &&
+                completed.trial_id == first.trial_id && completed.started_at_utc == first.started_at_utc &&
+                completed.candidate_index == first.candidate_index &&
                 completed.paused_duration_ms == 3250 && completed.attempts.Count == 3 &&
                 completed.attempts.Select(a => a.attempt_index).SequenceEqual(new[] { 1, 2, 3 }) &&
                 completed.attempts.Select(a => a.response_time_ms).SequenceEqual(new long[] { 4350, 1125, 2890 }) &&
@@ -94,7 +104,10 @@ public static class TrialTelemetryChecks
                 completed.attempts.Select(a => a.player_answer).SequenceEqual(new[] { "SERVE", "SERVE", "NAO_SERVE" }),
                 "A próxima gravação recupera a tentativa em memória, preserva a ordem e conclui o trial.", report);
 
-            session.BeginTrial("synthetic-building", 8, true, 180, "Y", 20);
+            session.BeginTrial("synthetic-building", 1, 8, true, 180, "Y", 20);
+            var open = Read(file).trials.Last();
+            Check(open.trial_index == 2 && open.candidate_index == 1 && IsOpen(open),
+                "Segunda peça tem índice local 1 e índice de sessão 2.", report);
             previous = File.ReadAllText(file);
             var newer = new TrialTelemetrySession("synthetic-test", root);
             string newFile = SessionFiles(root).Single(path => path != file);
@@ -103,8 +116,11 @@ public static class TrialTelemetryChecks
                 "Outra execução deixa o snapshot parcial anterior intacto.", report);
             newer.End(21);
             session.End(22);
-            Check(Read(file).trials.Last().status == "interrupted" && Read(file).trials[0].status == "completed" &&
-                Directory.GetFiles(directory, "*.tmp").Length == 0,
+            var ended = Read(file).trials;
+            Check(ended[1].status == "interrupted" && IsUtc(ended[1].ended_at_utc) &&
+                ended[1].trial_id == open.trial_id && ended[1].started_at_utc == open.started_at_utc &&
+                ended[1].candidate_index == open.candidate_index && ended[0].status == "completed" &&
+                ended[0].ended_at_utc == completed.ended_at_utc && Directory.GetFiles(directory, "*.tmp").Length == 0,
                 "Encerramento interrompe apenas o trial ativo e preserva o concluído.", report);
         }
         finally
@@ -196,18 +212,22 @@ public static class TrialTelemetryChecks
             case 1 when ready:
                 var trial = Read(sessionFile).trials.Single();
                 CheckStimulus(app, trial, 1);
-                Check(trial.status == "in_progress" && trial.attempts.Count == 0 &&
+                Check(IsOpen(trial) && trial.attempts.Count == 0 &&
                     ui.trial.reference.gameObject.activeInHierarchy && ui.trial.servesButton.interactable,
                     "Apresentação abre um registro sem tentativas.");
                 trialId = trial.trial_id;
+                trialStartedAt = trial.started_at_utc;
                 Advance(now);
                 break;
             case 2 when now - entered >= .35:
                 bool expected = app.definition.GetTrial(session).structuralMatch;
                 Respond(app, !expected);
                 Respond(app, expected);
-                var wrong = Read(sessionFile).trials.Single().attempts.Single();
-                Check(wrong.attempt_index == 1 && !wrong.is_correct &&
+                var afterError = Read(sessionFile).trials.Single();
+                CheckStimulus(app, afterError, 1);
+                var wrong = afterError.attempts.Single();
+                Check(IsOpen(afterError) && afterError.trial_id == trialId && afterError.started_at_utc == trialStartedAt &&
+                    wrong.attempt_index == 1 && !wrong.is_correct &&
                     wrong.player_answer == (expected ? "NAO_SERVE" : "SERVE") &&
                     NearActiveTime(wrong.response_time_ms, now - entered) && session.CandidateIndex == 0 &&
                     ui.trial.feedback.text == "Vamos observar mais uma vez.",
@@ -229,7 +249,9 @@ public static class TrialTelemetryChecks
                 pauseDuration = now - entered;
                 ui.village.actionButton.onClick.Invoke();
                 var resumed = Read(sessionFile).trials.Single();
-                Check(!session.Paused && resumed.trial_id == trialId &&
+                CheckStimulus(app, resumed, 1);
+                Check(!session.Paused && IsOpen(resumed) && resumed.trial_id == trialId &&
+                    resumed.started_at_utc == trialStartedAt &&
                     resumed.attempts.Single().response_time_ms == firstResponse &&
                     Math.Abs(resumed.paused_duration_ms - pauseDuration * 1000) < 150,
                     "Retomada preserva ID, erro anterior e tempo de pausa separado.");
@@ -243,6 +265,7 @@ public static class TrialTelemetryChecks
                 Respond(app, answer);
                 var completed = Read(sessionFile).trials.Single();
                 Check(completed.trial_id == trialId && completed.status == "completed" && completed.attempts.Count == 2 &&
+                    completed.started_at_utc == trialStartedAt && IsUtc(completed.ended_at_utc) && completed.candidate_index == 0 &&
                     completed.attempts[0].response_time_ms == firstResponse && completed.attempts[1].attempt_index == 2 &&
                     completed.attempts[1].is_correct && completed.attempts[1].player_answer == (answer ? "SERVE" : "NAO_SERVE") &&
                     NearActiveTime(completed.attempts[1].response_time_ms, firstSegment + now - entered) &&
@@ -253,7 +276,9 @@ public static class TrialTelemetryChecks
             case 8 when ready:
                 var next = Read(sessionFile).trials.Last();
                 CheckStimulus(app, next, 2);
-                Check(next.trial_id != trialId && next.status == "in_progress", "Próxima apresentação recebe outro ID.");
+                Check(next.trial_id != trialId && IsOpen(next), "Próxima apresentação abre outra ocorrência.");
+                trialId = next.trial_id;
+                trialStartedAt = next.started_at_utc;
                 ui.trial.visitButton.onClick.Invoke();
                 Advance(now);
                 break;
@@ -265,7 +290,8 @@ public static class TrialTelemetryChecks
                 sessionFile = SessionFiles(Application.persistentDataPath).Except(files).Single();
                 var ended = Read(oldFile);
                 Check(ended.trials[0].status == "completed" && ended.trials[1].status == "interrupted" &&
-                    ended.trials[1].paused_duration_ms >= 250 && ended.trials[1].attempts.Count == 0 &&
+                    ended.trials[1].trial_id == trialId && ended.trials[1].started_at_utc == trialStartedAt &&
+                    IsUtc(ended.trials[1].ended_at_utc) && ended.trials[1].paused_duration_ms >= 250 && ended.trials[1].attempts.Count == 0 &&
                     Read(sessionFile).session_id != ended.session_id && Read(sessionFile).trials.Count == 0 &&
                     app.Session.Screen == GameScreen.Menu, "Reinício interrompe o trial pausado e cria outro arquivo.");
                 ui.menu.startButton.onClick.Invoke();
@@ -277,12 +303,15 @@ public static class TrialTelemetryChecks
                 AdvanceTutorial(ui);
                 break;
             case 10 when ready:
-                trialId = Read(sessionFile).trials.Single().trial_id;
+                var focused = Read(sessionFile).trials.Single();
+                trialId = focused.trial_id;
+                trialStartedAt = focused.started_at_utc;
                 trialFocused = false;
                 app.trials.OnApplicationFocus(false);
                 Respond(app, app.definition.GetTrial(session).structuralMatch);
                 var unfocused = Read(sessionFile).trials.Single();
                 Check(unfocused.trial_id == trialId && unfocused.status == "interrupted" &&
+                    unfocused.started_at_utc == trialStartedAt && IsUtc(unfocused.ended_at_utc) &&
                     unfocused.attempts.Count == 0 && !ui.trial.servesButton.interactable &&
                     !app.trials.ResponseTimingOrigin.HasValue,
                     "Perda de foco simulada fecha e grava de imediato, sem aceitar a resposta.");
@@ -298,13 +327,16 @@ public static class TrialTelemetryChecks
             case 12 when ready:
                 var replay = Read(sessionFile).trials.Last();
                 CheckStimulus(app, replay, 2);
-                Check(replay.trial_id != trialId && replay.attempts.Count == 0 && session.CandidateIndex == 0 &&
+                Check(replay.trial_id != trialId && IsOpen(replay) && replay.started_at_utc != trialStartedAt &&
+                    replay.attempts.Count == 0 && session.CandidateIndex == 0 &&
                     session.Pieces(session.CurrentBuilding) == 0, "Retorno do foco reapresenta a peça sem progresso.");
                 trialId = replay.trial_id;
+                trialStartedAt = replay.started_at_utc;
                 trialTimeOffset = TrialTimeoutConfig.DefaultInterruptionSeconds;
                 Respond(app, app.definition.GetTrial(session).structuralMatch);
                 var timedOut = Read(sessionFile).trials.Last();
                 Check(timedOut.trial_id == trialId && timedOut.status == "interrupted" && timedOut.attempts.Count == 0 &&
+                    timedOut.started_at_utc == trialStartedAt && IsUtc(timedOut.ended_at_utc) &&
                     !app.trials.ResponseTimingOrigin.HasValue && session.CandidateIndex == 0,
                     "Relógio acelerado atinge o limite padrão de 75 s e grava sem resposta ou progresso.");
                 Advance(now);
@@ -312,7 +344,7 @@ public static class TrialTelemetryChecks
             case 13 when ready:
                 var afterTimeout = Read(sessionFile).trials.Last();
                 CheckStimulus(app, afterTimeout, 3);
-                Check(afterTimeout.trial_id != trialId && afterTimeout.status == "in_progress" &&
+                Check(afterTimeout.trial_id != trialId && IsOpen(afterTimeout) && afterTimeout.started_at_utc != trialStartedAt &&
                     afterTimeout.attempts.Count == 0, "Depois dos 75 s, a peça retorna com ID novo.");
                 SessionState.SetString(Key + "ClosingFile", sessionFile);
                 Stop();
@@ -343,11 +375,18 @@ public static class TrialTelemetryChecks
         string axis = rotationAxis == Vector3.right ? "X" : rotationAxis == Vector3.up ? "Y" : "Z";
         Check(Guid.TryParseExact(record.trial_id, "N", out _) && record.trial_index == index &&
             record.building_id == app.definition.buildings[session.CurrentBuilding].id &&
+            record.candidate_index == session.CandidateIndex &&
             record.model_id == stimulus.model.modelId && record.rotation_angle_degrees == stimulus.rotation &&
             record.rotation_axis == axis && record.condition == (stimulus.structuralMatch ? "rotated" : "mirrored_rotated") &&
             record.expected_answer == (session.IsCorrect(true) ? "SERVE" : "NAO_SERVE"),
             $"Trial {index} corresponde à configuração real.");
     }
+
+    static bool IsOpen(TelemetryTrialRecord trial) =>
+        trial.status == "in_progress" && IsUtc(trial.started_at_utc) && trial.ended_at_utc == "";
+
+    static bool IsUtc(string value) => DateTime.TryParseExact(value, "O", CultureInfo.InvariantCulture,
+        DateTimeStyles.RoundtripKind, out var timestamp) && timestamp.Kind == DateTimeKind.Utc;
 
     static bool NearActiveTime(long recorded, double seconds) =>
         recorded >= seconds * 1000 - 25 && recorded <= seconds * 1000 + 300;
@@ -374,9 +413,10 @@ public static class TrialTelemetryChecks
         try
         {
             string file = SessionState.GetString(Key + "ClosingFile", "");
-            Check(!string.IsNullOrEmpty(file) && Read(file).trials.Count == 3 &&
-                Read(file).trials.All(trial => trial.status == "interrupted"),
-                "Ao sair do Play Mode, o trial ativo termina como interrompido.");
+            var closed = string.IsNullOrEmpty(file) ? null : Read(file).trials;
+            Check(closed?.Count == 3 && closed.All(trial => trial.status == "interrupted" && IsUtc(trial.ended_at_utc)),
+                "Ao sair do Play Mode, o trial ativo termina como interrompido, com fim em UTC.");
+            File.AppendAllText(PlayReport, $"Interrupted session = {file}\n");
             success = true;
         }
         catch (Exception error)

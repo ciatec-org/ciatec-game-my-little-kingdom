@@ -19,6 +19,9 @@ namespace MeuPequenoReino.Telemetry
         public string trial_id;
         public int trial_index;
         public string building_id;
+        public int candidate_index;
+        public string started_at_utc;
+        public string ended_at_utc = string.Empty;
         public int model_id;
         public string condition;
         public float rotation_angle_degrees;

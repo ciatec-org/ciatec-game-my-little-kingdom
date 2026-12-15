@@ -140,8 +140,9 @@ namespace MeuPequenoReino
             if (!resuming)
             {
                 var trial = kingdom.GetTrial(session);
-                telemetry.BeginTrial(kingdom.buildings[session.CurrentBuilding].id, trial.model.modelId,
-                    trial.structuralMatch, trial.rotation, AxisName(ToUnityAxis(trial.rotationAxis)), ReadTiming().Now);
+                telemetry.BeginTrial(kingdom.buildings[session.CurrentBuilding].id, session.CandidateIndex,
+                    trial.model.modelId, trial.structuralMatch, trial.rotation, AxisName(ToUnityAxis(trial.rotationAxis)),
+                    ReadTiming().Now);
             }
             ui.trial.reference.gameObject.SetActive(true);
             ui.trial.candidate.gameObject.SetActive(true);
