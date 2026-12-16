@@ -40,6 +40,8 @@ namespace MeuPequenoReino.Gallery
         private Color[] originalGroundLights;
         private bool[] enabledDetails;
         private bool[] enabledGroundLights;
+        private SpriteRenderer[] serializedGroundLights;
+        private readonly List<GameObject> runtimeGroundLights = new();
         private Color originalBackdrop;
 
         private Look sampledLook;
@@ -59,6 +61,7 @@ namespace MeuPequenoReino.Gallery
         private const float MenuCycleSeconds = 40f;
 
         private float ActiveCycleSeconds => menuLighting ? MenuCycleSeconds : Mathf.Max(1f, cycleSeconds);
+        public float NightFactor => sampledLook.NightFactor;
 
         public void UseInGame() => previewControls = false;
 
@@ -79,25 +82,29 @@ namespace MeuPequenoReino.Gallery
             public readonly Color Ambient;
             public readonly Color Backdrop;
             public readonly float LampLevel;
+            public readonly float NightFactor;
 
-            public Look(Color ambient, Color backdrop, float lampLevel)
+            public Look(Color ambient, Color backdrop, float lampLevel, float nightFactor)
             {
                 Ambient = ambient;
                 Backdrop = backdrop;
                 LampLevel = lampLevel;
+                NightFactor = nightFactor;
             }
 
             public static Look Blend(Look first, Look second, float weight) => new(
                 Color.Lerp(first.Ambient, second.Ambient, weight),
                 Color.Lerp(first.Backdrop, second.Backdrop, weight),
-                Mathf.Lerp(first.LampLevel, second.LampLevel, weight));
+                Mathf.Lerp(first.LampLevel, second.LampLevel, weight),
+                Mathf.Lerp(first.NightFactor, second.NightFactor, weight));
         }
 
         private void CacheScenery()
         {
             luminousDetails = Array.FindAll(luminousDetails, renderer => renderer != null);
-            groundLights = Array.FindAll(groundLights, renderer => renderer != null);
-            if (TryGetComponent<VillageAuthoringLayout>(out _))
+            serializedGroundLights = Array.FindAll(groundLights, renderer => renderer != null);
+            groundLights = serializedGroundLights;
+            if (TryGetComponent<VillageAuthoringLayout>(out var layout))
             {
                 var details = new HashSet<SpriteRenderer>(luminousDetails);
                 foreach (var sprite in scenery.GetComponentsInChildren<SpriteRenderer>(true))
@@ -111,6 +118,8 @@ namespace MeuPequenoReino.Gallery
                     }
                 }
                 luminousDetails = new List<SpriteRenderer>(details).ToArray();
+                if (Application.isPlaying)
+                    EnsureAnchorGroundLights(layout);
             }
             var lights = new HashSet<SpriteRenderer>(luminousDetails);
             lights.UnionWith(groundLights);
@@ -154,14 +163,99 @@ namespace MeuPequenoReino.Gallery
                 return;
 
             for (int i = 0; i < ambientSprites.Length; i++)
-                ambientSprites[i].color = originalSprites[i];
+            {
+                if (ambientSprites[i] == null)
+                    continue;
+                Color restored = originalSprites[i];
+                restored.a = ambientSprites[i].color.a;
+                ambientSprites[i].color = restored;
+            }
             for (int i = 0; i < ambientTilemaps.Length; i++)
-                ambientTilemaps[i].color = originalTilemaps[i];
+                if (ambientTilemaps[i] != null)
+                    ambientTilemaps[i].color = originalTilemaps[i];
             RestoreLights(luminousDetails, originalDetails, enabledDetails);
             RestoreLights(groundLights, originalGroundLights, enabledGroundLights);
+            ClearRuntimeGroundLights();
+            if (serializedGroundLights != null)
+                groundLights = serializedGroundLights;
             galleryCamera.backgroundColor = originalBackdrop;
             ambientSprites = null;
             hasRendered = false;
+        }
+
+        private void EnsureAnchorGroundLights(VillageAuthoringLayout layout)
+        {
+            ClearRuntimeGroundLights();
+            SpriteRenderer template = null;
+            foreach (var existing in serializedGroundLights)
+            {
+                if (existing == null || existing.sprite == null)
+                    continue;
+                template = existing;
+                if (existing.sharedMaterial != null &&
+                    existing.sharedMaterial.shader != null &&
+                    existing.sharedMaterial.shader.name == "MeuPequenoReino/Gallery Motion Sprite")
+                    break;
+            }
+
+            if (template == null)
+                return;
+
+            var pools = new List<SpriteRenderer>(serializedGroundLights);
+            foreach (var anchor in scenery.GetComponentsInChildren<Transform>(true))
+            {
+                if (anchor.name != "Âncora de iluminação no chão" || anchor.parent == null)
+                    continue;
+
+                Vector3 world = anchor.position;
+                bool covered = false;
+                for (int i = 0; i < pools.Count; i++)
+                {
+                    if (pools[i] != null && ((Vector2)(pools[i].transform.position - world)).sqrMagnitude < 0.0625f)
+                    {
+                        covered = true;
+                        break;
+                    }
+                }
+                if (covered)
+                    continue;
+
+                Transform container = scenery;
+                if (layout.Completed != null && anchor.IsChildOf(layout.Completed.transform))
+                    container = layout.Completed.transform;
+                else if (layout.Initial != null && anchor.IsChildOf(layout.Initial.transform))
+                    container = layout.Initial.transform;
+
+                string sourceName = anchor.parent.name;
+                float size = sourceName.StartsWith("Poste", StringComparison.Ordinal) ? 0.78f :
+                    sourceName.StartsWith("Tocha", StringComparison.Ordinal) ? 0.72f : 0.74f;
+                float alpha = sourceName.StartsWith("Poste", StringComparison.Ordinal) ? 0.30f :
+                    sourceName.StartsWith("Tocha", StringComparison.Ordinal) ? 0.26f : 0.24f;
+
+                var node = new GameObject($"Luz de chão · {sourceName}");
+                node.transform.SetParent(container, false);
+                node.transform.position = world;
+                node.transform.localScale = new Vector3(size, size, 1f);
+                var sprite = node.AddComponent<SpriteRenderer>();
+                sprite.sprite = template.sprite;
+                sprite.sharedMaterial = template.sharedMaterial;
+                sprite.sortingLayerID = template.sortingLayerID;
+                sprite.sortingOrder = template.sortingOrder;
+                sprite.color = new Color(1f, 0.65f, 0.30f, alpha);
+                sprite.enabled = false;
+                runtimeGroundLights.Add(node);
+                pools.Add(sprite);
+            }
+
+            groundLights = pools.ToArray();
+        }
+
+        private void ClearRuntimeGroundLights()
+        {
+            for (int i = 0; i < runtimeGroundLights.Count; i++)
+                if (runtimeGroundLights[i] != null)
+                    Destroy(runtimeGroundLights[i]);
+            runtimeGroundLights.Clear();
         }
 
         private void Update()
@@ -235,10 +329,10 @@ namespace MeuPequenoReino.Gallery
         {
             switch (period)
             {
-                case Period.Dawn: return new Look(dawnAmbient, dawnBackdrop, .84f);
-                case Period.Sunset: return new Look(sunsetAmbient, sunsetBackdrop, 0f);
-                case Period.Night: return new Look(nightAmbient, nightBackdrop, 1f);
-                default: return new Look(afternoonAmbient, afternoonBackdrop, 0f);
+                case Period.Dawn: return new Look(dawnAmbient, dawnBackdrop, .84f, .45f);
+                case Period.Sunset: return new Look(sunsetAmbient, sunsetBackdrop, 0f, .25f);
+                case Period.Night: return new Look(nightAmbient, nightBackdrop, 1f, 1f);
+                default: return new Look(afternoonAmbient, afternoonBackdrop, 0f, 0f);
             }
         }
 
@@ -251,9 +345,17 @@ namespace MeuPequenoReino.Gallery
             if (!hasRendered || !SameColor(ambient, lastAmbient))
             {
                 for (int i = 0; i < ambientSprites.Length; i++)
-                    ambientSprites[i].color = originalSprites[i] * ambient;
+                {
+                    if (ambientSprites[i] == null)
+                        continue;
+                    Color tinted = originalSprites[i] * ambient;
+                    // Preserve alpha owned by animation/fade controllers (smoke, water crests, night traffic).
+                    tinted.a = ambientSprites[i].color.a;
+                    ambientSprites[i].color = tinted;
+                }
                 for (int i = 0; i < ambientTilemaps.Length; i++)
-                    ambientTilemaps[i].color = originalTilemaps[i] * ambient;
+                    if (ambientTilemaps[i] != null)
+                        ambientTilemaps[i].color = originalTilemaps[i] * ambient;
                 lastAmbient = ambient;
             }
 
@@ -292,8 +394,12 @@ namespace MeuPequenoReino.Gallery
 
         private static void RestoreLights(SpriteRenderer[] renderers, Color[] colors, bool[] enabledStates)
         {
+            if (renderers == null)
+                return;
             for (int i = 0; i < renderers.Length; i++)
             {
+                if (renderers[i] == null)
+                    continue;
                 renderers[i].color = colors[i];
                 renderers[i].enabled = enabledStates[i];
             }

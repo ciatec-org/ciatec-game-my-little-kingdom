@@ -23,6 +23,33 @@ namespace MeuPequenoReino.Gallery
 
             private float[] ends;
             private Vector3[] sampledRoute;
+            private float retireThreshold = 2f;
+
+            public void SetRetireThreshold(float threshold) => retireThreshold = threshold;
+
+            public void ApplyNightVisibility(float nightFactor)
+            {
+                if (animal || picture == null)
+                    return;
+
+                float visibility = retireThreshold > 1f
+                    ? 1f
+                    : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((retireThreshold - nightFactor) / 0.16f + 0.5f));
+                var color = picture.color;
+                color.a = visibility;
+                picture.color = color;
+                picture.enabled = visibility > 0.01f;
+            }
+
+            public void RestoreVisibility()
+            {
+                if (animal || picture == null)
+                    return;
+                var color = picture.color;
+                color.a = 1f;
+                picture.color = color;
+                picture.enabled = true;
+            }
 
             public void UseRoute(Vector3[] points)
             {
@@ -80,6 +107,7 @@ namespace MeuPequenoReino.Gallery
         private float zoomTarget;
         private Vector2 zoomAnchor;
         private VillageAuthoringLayout authoredLayout;
+        private GalleryLightingCycle lighting;
         private bool presenting;
         private VillagePatrolNavigation initialNavigation;
         private VillagePatrolNavigation completedNavigation;
@@ -129,6 +157,7 @@ namespace MeuPequenoReino.Gallery
         private void Awake()
         {
             authoredLayout = GetComponent<VillageAuthoringLayout>();
+            lighting = GetComponent<GalleryLightingCycle>();
             if (authoredLayout == null)
                 foreach (var patrol in patrols)
                     patrol.Initialize();
@@ -140,6 +169,12 @@ namespace MeuPequenoReino.Gallery
             startedAt = Time.unscaledTimeAsDouble;
             ShowCompleted(authoredLayout != null ? authoredLayout.PreviewCompleted : startCompleted);
             ShowOverview();
+        }
+
+        private void OnDisable()
+        {
+            foreach (var patrol in patrols)
+                patrol.RestoreVisibility();
         }
 
         public void ShowCompleted(bool value)
@@ -202,6 +237,64 @@ namespace MeuPequenoReino.Gallery
                 else if (visible)
                     Debug.LogWarning($"Vila: {patrol.actor.name} ficou sem trajeto transitável.", patrol.actor);
             }
+
+            AssignNightTrafficThresholds();
+        }
+
+        private void AssignNightTrafficThresholds()
+        {
+            var activeResidents = new System.Collections.Generic.List<Patrol>();
+            foreach (var patrol in patrols)
+            {
+                patrol.SetRetireThreshold(2f);
+                patrol.RestoreVisibility();
+                if (!patrol.animal && patrol.actor != null && patrol.actor.gameObject.activeInHierarchy)
+                    activeResidents.Add(patrol);
+            }
+
+            int count = activeResidents.Count;
+            if (count <= 2)
+                return;
+
+            int nightFloor = Mathf.Clamp(Mathf.RoundToInt(count * 0.24f), 2, count);
+            int retiringCount = count - nightFloor;
+            if (retiringCount <= 0)
+                return;
+
+            int stride = FindCoprimeStride(count);
+            for (int i = 0; i < count; i++)
+            {
+                int rank = (i * stride) % count;
+                if (rank < nightFloor)
+                    continue;
+                float u = retiringCount > 1 ? (rank - nightFloor) / (float)(retiringCount - 1) : 0.5f;
+                activeResidents[i].SetRetireThreshold(Mathf.Lerp(0.12f, 0.90f, u));
+            }
+
+            float nightFactor = lighting != null ? lighting.NightFactor : 0f;
+            for (int i = 0; i < count; i++)
+                activeResidents[i].ApplyNightVisibility(nightFactor);
+        }
+
+        private static int FindCoprimeStride(int count)
+        {
+            int candidate = Mathf.Max(3, (count * 3) / 7);
+            if (candidate % 2 == 0)
+                candidate++;
+            while (GreatestCommonDivisor(candidate, count) != 1)
+                candidate += 2;
+            return candidate;
+        }
+
+        private static int GreatestCommonDivisor(int a, int b)
+        {
+            while (b != 0)
+            {
+                int t = a % b;
+                a = b;
+                b = t;
+            }
+            return a;
         }
 
         public void ShowOverview()
@@ -245,8 +338,12 @@ namespace MeuPequenoReino.Gallery
                 return;
 
             nextPatrolSample = now + 1.0 / 30.0;
+            float nightFactor = lighting != null ? lighting.NightFactor : 0f;
             foreach (var patrol in patrols)
+            {
                 patrol.Sample(now - startedAt);
+                patrol.ApplyNightVisibility(nightFactor);
+            }
         }
 
         private void HandleView()

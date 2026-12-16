@@ -7,6 +7,7 @@ using MeuPequenoReino.Gallery;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 
@@ -16,6 +17,7 @@ public static class VillageInteractionChecks
 {
     const string Key = "MPRInteractionStage";
     static Mouse mouse;
+    static Keyboard keyboard;
     static Vector2 start, drag;
     static Vector3 cameraStart;
     static VillagePrototype.Patrol[] walkers, animals;
@@ -94,6 +96,14 @@ public static class VillageInteractionChecks
         InputSystem.QueueStateEvent(mouse, state);
     }
 
+    static void Keys(params Key[] pressed)
+    {
+        if (keyboard == null)
+            return;
+        keyboard.MakeCurrent();
+        InputSystem.QueueStateEvent(keyboard, new KeyboardState(pressed));
+    }
+
     static void Tick()
     {
         int stage = SessionState.GetInt(Key, 0);
@@ -122,6 +132,8 @@ public static class VillageInteractionChecks
                     "World-space UI uses the authored scene camera");
                 mouse = InputSystem.AddDevice<Mouse>("KingdomTestMouse");
                 mouse.MakeCurrent();
+                keyboard = InputSystem.AddDevice<Keyboard>("KingdomTestKeyboard");
+                keyboard.MakeCurrent();
                 cameraStart = world.cameraDrag.transform.position;
                 start = new Vector2(Screen.width * .5f, Screen.height * .5f);
                 drag = start + new Vector2(120, 0);
@@ -185,6 +197,27 @@ public static class VillageInteractionChecks
                 Check(animals.Where((a, i) => Vector3.Distance(a.actor.position, animalPositions[i]) > .01f).Any(),
                     "Authored animals patrol their habitats");
                 Check(animals.Where((a, i) => a.picture.sprite != animalFrames[i]).Any(), "Animal animation frames advance");
+                Check(EventSystem.current == null || !EventSystem.current.sendNavigationEvents,
+                    "Village camera suspends UI navigation events while active");
+                world.cameraDrag.SetView(world.Layout.PresentationCenter, 6f);
+                cameraStart = world.cameraDrag.transform.position;
+                Keys(UnityEngine.InputSystem.Key.D);
+                Stage(71);
+            }
+            else if (stage == 71 && elapsed > .25)
+            {
+                Check(world.cameraDrag.transform.position.x > cameraStart.x + .05f, "WASD moves the playable village camera");
+                Keys();
+                cameraStart = world.cameraDrag.transform.position;
+                Keys(UnityEngine.InputSystem.Key.LeftArrow, UnityEngine.InputSystem.Key.UpArrow);
+                Stage(72);
+            }
+            else if (stage == 72 && elapsed > .25)
+            {
+                Check(world.cameraDrag.transform.position.x < cameraStart.x - .05f &&
+                    world.cameraDrag.transform.position.y > cameraStart.y + .05f,
+                    "Arrow keys move the playable village camera alongside WASD");
+                Keys();
                 var bridge = world.buildings.First(b => b.isBridge);
                 world.cameraDrag.Focus(bridge.transform.position);
                 start = world.cameraDrag.mapCamera.WorldToScreenPoint(bridge.labelBackground.rectTransform.TransformPoint(bridge.labelBackground.rectTransform.rect.center));
@@ -225,6 +258,8 @@ public static class VillageInteractionChecks
             {
                 var bridge = world.buildings.First(b => b.isBridge);
                 Check(app.Session.Screen == GameScreen.Trial && app.Session.CurrentBuilding == app.definition.IndexOf(bridge.definition), "Mouse click on HUD starts selected construction");
+                Check(EventSystem.current == null || EventSystem.current.sendNavigationEvents,
+                    "Entering trial restores UI navigation events without conflict");
                 File.AppendAllText("Migration/interaction-validation.txt", "COMPLETE — input and village interactions passed\n");
                 Finish();
             }
@@ -243,6 +278,11 @@ public static class VillageInteractionChecks
             InputSystem.RemoveDevice(mouse);
             mouse = null;
         }
+        if (keyboard != null)
+        {
+            InputSystem.RemoveDevice(keyboard);
+            keyboard = null;
+        }
 
         Stage(100);
         EditorApplication.isPlaying = false;
@@ -258,6 +298,12 @@ public static class VillageInteractionChecks
             if (InputSystem.devices.Contains(mouse))
                 InputSystem.RemoveDevice(mouse);
             mouse = null;
+        }
+        if (keyboard != null)
+        {
+            if (InputSystem.devices.Contains(keyboard))
+                InputSystem.RemoveDevice(keyboard);
+            keyboard = null;
         }
         PlayerSettings.runInBackground = SessionState.GetBool("MPRInteractionBackground", false);
         if (stage != 100)
