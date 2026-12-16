@@ -54,6 +54,25 @@ namespace MeuPequenoReino.Gallery
         private double cycleOrigin;
         private double blendStartedAt;
         private double nextSample;
+        private bool previewControls = true;
+        private bool menuLighting;
+        private const float MenuCycleSeconds = 40f;
+
+        private float ActiveCycleSeconds => menuLighting ? MenuCycleSeconds : Mathf.Max(1f, cycleSeconds);
+
+        public void UseInGame() => previewControls = false;
+
+        public void SetGameLighting(bool menu, double gameplayStartedAt)
+        {
+            double now = Time.unscaledTimeAsDouble;
+            menuLighting = menu;
+            automatic = wasAutomatic = true;
+            observedDuration = ActiveCycleSeconds;
+            observedPeriod = selectedPeriod = Period.Afternoon;
+            cycleOrigin = menu ? now : gameplayStartedAt;
+            blendStartedAt = now - Mathf.Max(.05f, manualBlendSeconds);
+            Apply(AtCyclePosition((now - cycleOrigin) / observedDuration + .25));
+        }
 
         private readonly struct Look
         {
@@ -76,6 +95,23 @@ namespace MeuPequenoReino.Gallery
 
         private void CacheScenery()
         {
+            luminousDetails = Array.FindAll(luminousDetails, renderer => renderer != null);
+            groundLights = Array.FindAll(groundLights, renderer => renderer != null);
+            if (TryGetComponent<VillageAuthoringLayout>(out _))
+            {
+                var details = new HashSet<SpriteRenderer>(luminousDetails);
+                foreach (var sprite in scenery.GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    var name = sprite.sprite != null ? sprite.sprite.name : "";
+                    if (name.EndsWith("_Light", StringComparison.Ordinal) ||
+                        name.EndsWith("_Luz", StringComparison.Ordinal) || sprite.name == "Luz - chama")
+                    {
+                        sprite.gameObject.SetActive(true);
+                        details.Add(sprite);
+                    }
+                }
+                luminousDetails = new List<SpriteRenderer>(details).ToArray();
+            }
             var lights = new HashSet<SpriteRenderer>(luminousDetails);
             lights.UnionWith(groundLights);
             var surfaces = new List<SpriteRenderer>();
@@ -133,7 +169,7 @@ namespace MeuPequenoReino.Gallery
             if (ambientSprites == null || !galleryCamera.isActiveAndEnabled)
                 return;
 
-            var keyboard = Keyboard.current;
+            var keyboard = previewControls ? Keyboard.current : null;
             if (keyboard != null)
             {
                 if (keyboard.digit1Key.wasPressedThisFrame) SelectPeriod(Period.Dawn);
@@ -148,7 +184,7 @@ namespace MeuPequenoReino.Gallery
                 return;
             nextSample = now + SampleInterval;
 
-            float duration = Mathf.Max(1f, cycleSeconds);
+            float duration = ActiveCycleSeconds;
             if (automatic != wasAutomatic || selectedPeriod != observedPeriod || duration != observedDuration)
             {
                 blendFrom = sampledLook;

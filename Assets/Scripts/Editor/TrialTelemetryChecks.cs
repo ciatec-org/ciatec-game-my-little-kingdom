@@ -208,12 +208,13 @@ public static class TrialTelemetryChecks
                 Check(config != null && config.neutralPromptSeconds == 45 && config.interruptionSeconds == 75,
                     "Kingdom vincula a configuração padrão de 45 s e 75 s.");
                 var previous = SessionState.GetString(Key + "Files", "").Split('|');
+                Check(!SessionFiles(Application.persistentDataPath).Except(previous).Any(),
+                    "Menu não cria arquivo de telemetria.");
+                ui.menu.startButton.onClick.Invoke();
                 sessionFile = SessionFiles(Application.persistentDataPath).Except(previous).Single();
                 var initial = Read(sessionFile);
                 Check(initial.game_version == Application.version && initial.trials.Count == 0,
-                    "Menu cria sessão com a versão configurada.");
-                ui.menu.startButton.onClick.Invoke();
-                Check(Read(sessionFile).trials.Count == 0, "Tutorial fica fora dos trials.");
+                    "Novo jogo cria o arquivo com a versão configurada e o tutorial fica fora dos trials.");
                 Advance(now);
                 break;
             case 1 when session.Screen == GameScreen.Tutorial:
@@ -307,15 +308,18 @@ public static class TrialTelemetryChecks
                     "Reiniciar começa uma sessão com pontuação própria.");
                 string oldFile = sessionFile;
                 string saved = File.ReadAllText(oldFile);
-                sessionFile = SessionFiles(Application.persistentDataPath).Except(files).Single();
+                Check(!SessionFiles(Application.persistentDataPath).Except(files).Any(),
+                    "Voltar ao menu após reiniciar não grava uma sessão vazia.");
                 var ended = Read(oldFile);
                 Check(ended.trials[0].status == "completed" && ended.trials[1].status == "interrupted" &&
                     ended.trials[1].trial_id == trialId && ended.trials[1].started_at_utc == trialStartedAt &&
                     IsUtc(ended.trials[1].ended_at_utc) && ended.trials[1].paused_duration_ms >= 250 && ended.trials[1].attempts.Count == 0 &&
-                    Read(sessionFile).session_id != ended.session_id && Read(sessionFile).trials.Count == 0 &&
-                    app.Session.Screen == GameScreen.Menu, "Reinício interrompe o trial pausado e cria outro arquivo.");
+                    app.Session.Screen == GameScreen.Menu, "Reinício interrompe o trial pausado e retorna ao menu.");
                 ui.menu.startButton.onClick.Invoke();
-                Check(File.ReadAllText(oldFile) == saved, "A nova sessão não reescreve o arquivo anterior.");
+                sessionFile = SessionFiles(Application.persistentDataPath).Except(files).Single();
+                var restarted = Read(sessionFile);
+                Check(restarted.session_id != ended.session_id && restarted.trials.Count == 0 &&
+                    File.ReadAllText(oldFile) == saved, "Novo jogo cria outro arquivo e preserva a sessão anterior.");
                 File.AppendAllText(PlayReport, $"Controlled session = {oldFile}\n");
                 Advance(now);
                 break;

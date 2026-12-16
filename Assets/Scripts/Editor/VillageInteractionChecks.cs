@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using MeuPequenoReino;
 using MeuPequenoReino.Core;
+using MeuPequenoReino.Gallery;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -17,7 +18,9 @@ public static class VillageInteractionChecks
     static Mouse mouse;
     static Vector2 start, drag;
     static Vector3 cameraStart;
+    static VillagePrototype.Patrol[] walkers, animals;
     static Vector3[] walkerPositions;
+    static float zoomStart;
     static Vector3[] animalPositions;
     static Sprite[] animalFrames;
     static double nextTick, stageStarted;
@@ -78,12 +81,13 @@ public static class VillageInteractionChecks
         stageStarted = EditorApplication.timeSinceStartup;
     }
 
-    static void State(Vector2 point, bool held)
+    static void State(Vector2 point, bool held, float wheel = 0)
     {
         mouse.MakeCurrent();
         var state = new MouseState
         {
-            position = point
+            position = point,
+            scroll = new Vector2(0, wheel)
         };
         if (held)
             state = state.WithButton(MouseButton.Left);
@@ -114,15 +118,19 @@ public static class VillageInteractionChecks
             if (stage == 1)
             {
                 app.ShowVillage();
-                Check(world.GetComponentsInChildren<Canvas>(true).All(c => c.worldCamera == world.cameraDrag.mapCamera), "World-space UI cameras are serialized correctly");
+                Check(world.GetComponentsInChildren<Canvas>(true).All(c => c.worldCamera == world.cameraDrag.mapCamera),
+                    "World-space UI uses the authored scene camera");
                 mouse = InputSystem.AddDevice<Mouse>("KingdomTestMouse");
                 mouse.MakeCurrent();
                 cameraStart = world.cameraDrag.transform.position;
                 start = new Vector2(Screen.width * .5f, Screen.height * .5f);
                 drag = start + new Vector2(120, 0);
-                walkerPositions = world.villagers.Select(v => v.transform.position).ToArray();
-                animalPositions = world.animals.Select(a => a.transform.position).ToArray();
-                animalFrames = world.animals.Select(a => a.picture.sprite).ToArray();
+                var activePatrols = world.Composition.Patrols.Where(p => p.actor != null && p.actor.gameObject.activeInHierarchy).ToArray();
+                walkers = activePatrols.Where(p => !p.animal).ToArray();
+                animals = activePatrols.Where(p => p.animal).ToArray();
+                walkerPositions = walkers.Select(v => v.actor.position).ToArray();
+                animalPositions = animals.Select(a => a.actor.position).ToArray();
+                animalFrames = animals.Select(a => a.picture.sprite).ToArray();
                 State(start, true);
                 Stage(2);
             }
@@ -154,28 +162,31 @@ public static class VillageInteractionChecks
                 Check(Vector3.Distance(cameraStart, world.cameraDrag.transform.position) < .0001f, "Construction camera lock blocks drag");
                 State(drag, false);
                 world.cameraDrag.Locked = false;
-                var nav = world.navigation;
-                var cell = nav.Cell(world.villagers[0].startPosition);
-                var tile = nav.paths.GetTile(cell);
-                Check(tile != null && nav.Walkable(cell), "Serialized path cell is initially navigable");
-                nav.paths.SetTile(cell, null);
-                Check(!nav.Walkable(cell), "Removing a native path tile immediately changes navigation");
-                nav.paths.SetTile(cell, tile);
-                Check(nav.Walkable(cell), "Restoring path tile restores navigation");
-                var building = world.buildings.First(b => b.definition != null && !b.isBridge);
-                Vector3 p = building.transform.position, entrance = building.entrance.position;
-                building.transform.position = p + Vector3.right;
-                Check(Vector3.Distance(building.entrance.position, entrance + Vector3.right) < .0001f, "Moving building transform moves its configured entrance");
-                building.transform.position = p;
+                var layout = world.Layout;
+                var closedRoad = layout.Navigation(false, false);
+                var layer = layout.Roads.First(r => r.Scope == VillageEditScope.Shared && !r.Rural);
+                var cell = closedRoad.Keys.First(c => layout.RoadOwner(c, false) == layer &&
+                    layout.FindLayer(VillageEditScope.Initial, false).Map.GetTile(VillageAuthoringLayout.TileCell(c)) == null);
+                var position = VillageAuthoringLayout.TileCell(cell);
+                var tile = layer.Map.GetTile(position);
+                layer.Map.SetTile(position, null);
+                Check(!layout.Navigation(false, false).ContainsKey(cell), "Removing an authored path changes the navigation graph");
+                layer.Map.SetTile(position, tile);
+                Check(layout.Navigation(false, false).ContainsKey(cell), "Restoring the path restores connectivity");
+                zoomStart = world.cameraDrag.mapCamera.orthographicSize;
+                State(start, false, 1);
                 Stage(7);
             }
             else if (stage == 7 && elapsed > 8)
             {
-                Check(world.villagers.Where((v, i) => Vector3.Distance(v.transform.position, walkerPositions[i]) > .01f).Any(), "Villagers walk in the real player loop");
-                Check(world.animals.Where((a, i) => a.speed > 0 && Vector3.Distance(a.transform.position, animalPositions[i]) > .01f).Any(), "Mobile animals walk in their habitats");
-                Check(world.animals.Where((a, i) => a.picture.sprite != animalFrames[i]).Any(), "Animal animation frames advance");
-                world.cameraDrag.Focus(Vector2.zero);
+                Check(world.cameraDrag.mapCamera.orthographicSize < zoomStart, "Synthetic wheel zooms the playable village");
+                Check(walkers.Where((v, i) => Vector3.Distance(v.actor.position, walkerPositions[i]) > .01f).Any(),
+                    "Authored residents move in the player loop");
+                Check(animals.Where((a, i) => Vector3.Distance(a.actor.position, animalPositions[i]) > .01f).Any(),
+                    "Authored animals patrol their habitats");
+                Check(animals.Where((a, i) => a.picture.sprite != animalFrames[i]).Any(), "Animal animation frames advance");
                 var bridge = world.buildings.First(b => b.isBridge);
+                world.cameraDrag.Focus(bridge.transform.position);
                 start = world.cameraDrag.mapCamera.WorldToScreenPoint(bridge.labelBackground.rectTransform.TransformPoint(bridge.labelBackground.rectTransform.rect.center));
                 State(start, false);
                 Stage(8);

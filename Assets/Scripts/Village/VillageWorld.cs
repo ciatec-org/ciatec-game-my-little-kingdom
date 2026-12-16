@@ -1,42 +1,128 @@
 using System;
 using System.Collections;
+using System.Linq;
 using MeuPequenoReino.Core;
+using MeuPequenoReino.Gallery;
 using UnityEngine;
 
 namespace MeuPequenoReino
 {
     public sealed class VillageWorld : MonoBehaviour
     {
-        public VillageNavigation navigation;
-        public VillageCameraDrag cameraDrag;
+        public const string CompositionScene = "VillageAuthoring";
+
         public VillageBuilding[] buildings;
-        public VillageWalker[] villagers;
-        public VillageAnimal[] animals;
+        public VillageCameraDrag cameraDrag { get; private set; }
         public GameSession Session { get; private set; }
         public bool Busy { get; private set; }
-        KingdomDefinition definition;
-
+        public VillagePrototype Composition { get; private set; }
+        public VillageAuthoringLayout Layout { get; private set; }
         public Action<VillageBuilding> Selected;
+
+        KingdomDefinition definition;
+        GalleryLightingCycle lighting;
+        VillageBuilding bridge;
+        Vector2 viewCenter;
+        float viewSize;
+        double lightingStartedAt;
+        bool showingBackdrop;
+        bool bridgeOpen;
+        Transform revealingArt;
+        Vector3 revealingScale;
+
+        public void AttachComposition(VillagePrototype composition)
+        {
+            Composition = composition;
+            Layout = composition.GetComponent<VillageAuthoringLayout>();
+            lighting = composition.GetComponent<GalleryLightingCycle>();
+            composition.UseInGame();
+
+            cameraDrag = composition.ViewCamera.gameObject.AddComponent<VillageCameraDrag>();
+            cameraDrag.mapCamera = composition.ViewCamera;
+            cameraDrag.mapCamera.depth = 10;
+            cameraDrag.bounds = composition.CameraBounds;
+            cameraDrag.MinimumSize = composition.MinimumSize;
+            cameraDrag.enabled = false;
+
+            var placements = Layout.Placements().ToDictionary(item => item.StableId);
+            foreach (var building in buildings)
+            {
+                if (!placements.TryGetValue(building.LotId, out var placement) ||
+                    placement.Kind != (building.isBridge ? VillagePlacement.Category.Bridge : VillagePlacement.Category.MandatoryLot))
+                    throw new InvalidOperationException($"Lote inválido para {building.definition.id}: {building.LotId}.");
+                building.BindPlacement(Layout, placement, composition.ViewCamera);
+                if (building.isBridge)
+                    bridge = building;
+            }
+
+            ResetView();
+        }
+
         public void Initialize(GameSession session, KingdomDefinition kingdom)
         {
             Session = session;
             definition = kingdom;
+            lightingStartedAt = -1;
+            bridgeOpen = bridge.BuiltFor(session, kingdom);
             foreach (var building in buildings)
-            {
                 building.Initialize(session, kingdom, Select);
-            }
+        }
 
-            foreach (var walker in villagers)
-                walker.Initialize(navigation, buildings);
-            foreach (var animal in animals)
-                animal.Initialize(navigation);
+        void OnEnable()
+        {
+            if (Session == null)
+                return;
+            showingBackdrop = false;
+            Composition.gameObject.SetActive(true);
+            Composition.ShowGameStage(false, bridgeOpen);
+            if (lightingStartedAt < 0)
+                lightingStartedAt = Time.unscaledTimeAsDouble;
+            lighting.SetGameLighting(false, lightingStartedAt);
+            cameraDrag.enabled = true;
+            cameraDrag.SetView(viewCenter, viewSize);
             Refresh();
+        }
+
+        void OnDisable()
+        {
+            if (Composition == null)
+                return;
+            if (cameraDrag != null && cameraDrag.enabled)
+            {
+                viewCenter = cameraDrag.transform.position;
+                viewSize = cameraDrag.mapCamera.orthographicSize;
+                cameraDrag.enabled = false;
+            }
+            Composition.gameObject.SetActive(false);
+        }
+
+        public void ShowBackdrop()
+        {
+            showingBackdrop = true;
+            Composition.gameObject.SetActive(true);
+            bridge.completedArt.SetActive(true);
+            Composition.ShowGameStage(true, true);
+            lighting.SetGameLighting(true, Time.unscaledTimeAsDouble);
+        }
+
+        public void HideBackdrop()
+        {
+            if (!showingBackdrop)
+                return;
+            showingBackdrop = false;
+            if (Composition != null)
+                Composition.gameObject.SetActive(false);
         }
 
         public void Refresh()
         {
             foreach (var building in buildings)
                 building.Refresh(Busy);
+            if (bridgeOpen != bridge.Built)
+            {
+                bridgeOpen = bridge.Built;
+                Composition.RefreshGameRoutes(bridgeOpen);
+            }
             cameraDrag.Locked = Busy;
         }
 
@@ -62,30 +148,40 @@ namespace MeuPequenoReino
             Busy = true;
             Refresh();
             var building = Find(definition.buildings[index]);
-            cameraDrag.Focus((Vector2)building.transform.position + new Vector2(0, 55f / 96));
-            float elapsed = 0;
             var art = building.completedArt.transform;
+            var focus = building.isBridge ? art.position : building.transform.position;
+            cameraDrag.Focus((Vector2)focus + Vector2.up * .55f);
+            float elapsed = 0;
+            revealingArt = art;
+            revealingScale = art.localScale;
             while (elapsed < .7f)
             {
                 elapsed += Time.unscaledDeltaTime;
                 float n = Mathf.Clamp01(elapsed / .7f);
                 float scale = n < .75f ? Mathf.Lerp(.2f, 1.08f, n / .75f) : Mathf.Lerp(1.08f, 1, (n - .75f) / .25f);
-                art.localScale = Vector3.one * scale;
+                art.localScale = revealingScale * scale;
                 yield return null;
             }
-
-            art.localScale = Vector3.one;
+            RestoreReveal();
             Busy = false;
             Refresh();
         }
 
+        void RestoreReveal()
+        {
+            if (revealingArt != null)
+                revealingArt.localScale = revealingScale;
+            revealingArt = null;
+        }
+
         public void ResetView()
         {
-            StopAllCoroutines();
             Busy = false;
-            cameraDrag.Focus(Vector2.zero);
-            foreach (var building in buildings)
-                building.completedArt.transform.localScale = Vector3.one;
+            viewCenter = Layout.PresentationCenter;
+            viewSize = 8.4f;
+            RestoreReveal();
+            if (cameraDrag != null && cameraDrag.enabled)
+                cameraDrag.SetView(viewCenter, viewSize);
         }
     }
 }

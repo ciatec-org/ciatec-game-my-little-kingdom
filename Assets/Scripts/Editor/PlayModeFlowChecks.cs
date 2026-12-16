@@ -101,6 +101,10 @@ public static class PlayModeFlowChecks
             {
                 Check(session.Screen == GameScreen.Menu && ui.menu.gameObject.activeInHierarchy, "Menu and application initialized");
                 Check(UnityEngine.Object.FindObjectsByType<GameApplication>(FindObjectsSortMode.None).Length == 1, "Single game application");
+                Check(app.Village.Composition.Completed && !app.Village.gameObject.activeSelf &&
+                    !app.Village.cameraDrag.enabled && session.CompletedBuildings == 0 &&
+                    app.Village.buildings.Single(b => b.isBridge).completedArt.activeInHierarchy,
+                    "Menu uses the completed composition with no active gameplay interactions");
                 CaptureUI(app, "Migration/menu.png");
                 ui.menu.startButton.onClick.Invoke();
                 Stage(2);
@@ -192,10 +196,15 @@ public static class PlayModeFlowChecks
                 {
                     if (app.Village.Busy)
                         return;
+                    Check(!app.Village.Composition.Completed && app.Village.buildings.All(b =>
+                        b.completedArt.activeInHierarchy == b.Built &&
+                        (b.plotArt == null || b.plotArt.activeInHierarchy != b.Built)),
+                        "Initial composition preserves all session lot states");
                     if (session.Complete)
                     {
                         Check(session.CompletedBuildings == 5 && ui.village.actionLabel.text == "REINICIAR", "All five buildings complete and restart available");
-                        Check(app.Village.animals.Length > 0 && app.Village.villagers.Length == 14, "Village contains villagers and animals");
+                        var patrols = app.Village.Composition.Patrols.Where(p => p.actor != null && p.actor.gameObject.activeInHierarchy);
+                        Check(patrols.Any(p => p.animal) && patrols.Any(p => !p.animal), "Village contains authored residents and animals");
                         CaptureWorld(app.Village.cameraDrag.mapCamera, "Migration/village-complete.png");
                         var camera = app.Village.cameraDrag;
                         camera.Focus(new Vector2(10000, 10000));

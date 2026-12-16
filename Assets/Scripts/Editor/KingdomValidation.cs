@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using MeuPequenoReino;
 using MeuPequenoReino.Core;
+using MeuPequenoReino.Gallery;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -14,8 +15,7 @@ public static class KingdomValidation
 {
     static readonly List<string> checks = new List<string>();
     static int verifiedReferences;
-    static Vector3Int OriginalCell(Vector2Int p) => new Vector3Int(-p.y, -p.x, 0);
-    static Vector3 OriginalPoint(Vector2Int p) => new Vector3((p.x - p.y) * .5f, -(p.x + p.y) * .25f, 0);
+    const string AuthoredScene = "Assets/Scenes/VillageAuthoring.unity";
     static void Reference(bool condition, string description)
     {
         if (!condition)
@@ -95,10 +95,12 @@ public static class KingdomValidation
         }
 
         var previous = SceneManager.GetActiveScene();
+        var boundLots = new Dictionary<string, bool>();
         foreach (string file in new[]
         {
             "Assets/Scenes/Kingdom.unity",
-            "Assets/Scenes/Village.unity"
+            "Assets/Scenes/Village.unity",
+            AuthoredScene
         }
 
         )
@@ -111,30 +113,53 @@ public static class KingdomValidation
                 if (file.EndsWith("Village.unity"))
                 {
                     var world = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<VillageWorld>(true)).Single();
-                    Require(world.navigation.grid.cellLayout == GridLayout.CellLayout.Isometric, "Native isometric Grid");
-                    Require(world.navigation.paths.GetUsedTilesCount() > 0 && world.navigation.water.GetUsedTilesCount() > 0, "Serialized paths and water Tilemaps");
-                    Require(world.buildings.Length == 6 && world.buildings.All(b => PrefabUtility.IsPartOfPrefabInstance(b)), "Six positioned building prefab instances");
-                    foreach (var p in new[]
+                    Require(world.buildings.Length == definition.buildings.Length &&
+                        world.buildings.All(b => PrefabUtility.IsPartOfPrefabInstance(b)), "Five existing construction sign instances");
+                    Require(world.buildings.Select(b => b.definition).ToHashSet().SetEquals(definition.buildings),
+                        "Village signs match the approved building definitions");
+                    foreach (var building in world.buildings)
                     {
-                        new Vector2Int(0, 0),
-                        new Vector2Int(-12, -6),
-                        new Vector2Int(8, -6),
-                        new Vector2Int(-4, 14)
+                        Require(!string.IsNullOrEmpty(building.LotId) && boundLots.TryAdd(building.LotId, building.isBridge),
+                            "Unique authored lot binding: " + building.definition.id);
+                        Require(building.button != null && building.label != null, "Existing construction sign controls");
                     }
-
-                    )
-                        Require(Vector3.Distance(world.navigation.Point(OriginalCell(p)), OriginalPoint(p)) < .001f, "Isometric coordinates preserved: " + p);
-                    var navigationSession = definition.CreateSession();
-                    world.Initialize(navigationSession, definition);
-                    var from = OriginalCell(new Vector2Int(3, -3));
-                    var mill = world.Find(definition.buildings[4]);
-                    var target = world.navigation.Cell(mill.entrance.position);
-                    Require(world.navigation.Route(from, target) == null, "No route to mill before bridge");
-                    navigationSession.StartBuilding(3);
-                    for (int i = 0; i < 10; i++)
-                        navigationSession.ApplyCorrectAnswer();
-                    world.Refresh();
-                    Require(world.navigation.Route(from, target) != null, "Route to mill after bridge");
+                }
+                else if (file == AuthoredScene)
+                {
+                    var layout = scene.GetRootGameObjects().Single().GetComponent<VillageAuthoringLayout>();
+                    Require(layout != null && layout.Grid.cellLayout == GridLayout.CellLayout.Isometric,
+                        "Authored village has an isometric Grid");
+                    Require(layout.Roads.Count == 6 && layout.Terrain.GetUsedTilesCount() > 0,
+                        "Authored road layers and terrain are serialized");
+                    var placements = layout.Placements().ToDictionary(p => p.StableId);
+                    var open = layout.Navigation(false);
+                    var closed = layout.Navigation(false, false);
+                    foreach (var binding in boundLots)
+                    {
+                        Require(placements.TryGetValue(binding.Key, out var placement), "Authored placement: " + binding.Key);
+                        if (binding.Value)
+                        {
+                            var deck = placement.Deck(layout).ToArray();
+                            Require(placement.Kind == VillagePlacement.Category.Bridge && deck.Length > 0 &&
+                                deck.All(cell => open.ContainsKey(cell) && !closed.ContainsKey(cell)),
+                                "Bridge deck is present only in the open traversal graph");
+                            bool HasDryApproach(Vector2Int end) =>
+                                Enumerable.Range(0, VillageAuthoringLayout.Steps.Length).Any(direction =>
+                                {
+                                    var cell = end + VillageAuthoringLayout.Steps[direction];
+                                    return !deck.Contains(cell) && layout.IsGround(cell) &&
+                                        open.TryGetValue(cell, out int exits) && (exits & (1 << ((direction + 2) % 4))) != 0;
+                                });
+                            Require(HasDryApproach(deck[0]) && HasDryApproach(deck[^1]),
+                                "Open bridge has a reciprocal walking connection at each dry bank");
+                        }
+                        else
+                            Require(placement.Kind == VillagePlacement.Category.MandatoryLot &&
+                                placement.InitialArt != null && placement.CompletedArt != null &&
+                                placement.Scope == VillageEditScope.Shared, "Reserved and unlocked art on one anchor: " + binding.Key);
+                    }
+                    Require(EditorBuildSettings.scenes.Any(s => s.enabled && s.path == AuthoredScene),
+                        "Authoritative scene is included in the Windows build");
                 }
             }
             finally
