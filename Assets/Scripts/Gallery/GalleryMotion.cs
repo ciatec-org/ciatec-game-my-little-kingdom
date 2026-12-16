@@ -130,13 +130,40 @@ namespace MeuPequenoReino.Gallery
             {
                 if (sprite == null) return;
                 double elapsed = (seconds + phaseSeconds) / secondsPerLoop;
-                float t = Mathf.Clamp01((float)(elapsed - Math.Floor(elapsed)) / activeFraction);
+                float cycle = (float)(elapsed - Math.Floor(elapsed));
+                if (cycle >= activeFraction)
+                {
+                    sprite.transform.localPosition = origin + (Vector3)distance;
+                    sprite.transform.localScale = scale * endScale;
+                    var hidden = sprite.color;
+                    hidden.a = 0f;
+                    sprite.color = hidden;
+                    sprite.enabled = false;
+                    return;
+                }
+
+                float t = Mathf.Clamp01(cycle / activeFraction);
                 sprite.transform.localPosition = origin + (Vector3)distance * t;
                 sprite.transform.localScale = scale * Mathf.Lerp(1f, endScale, t);
+                float fadeIn = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t * 4f));
+                float fadeOut = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((1f - t) * 2.5f));
+                float visibility = alpha * fadeIn * fadeOut;
                 var color = sprite.color;
                 // RGB comes from the gallery lighting controller; motion owns only the fade.
-                color.a = alpha * Mathf.SmoothStep(0f, 1f, Mathf.Min(t * 5f, (1f - t) * 3f));
+                color.a = visibility;
                 sprite.color = color;
+                sprite.enabled = visibility > 0.001f;
+            }
+
+            public void RestoreRest()
+            {
+                if (sprite == null) return;
+                sprite.transform.localPosition = origin;
+                sprite.transform.localScale = scale;
+                var color = sprite.color;
+                color.a = alpha;
+                sprite.color = color;
+                sprite.enabled = true;
             }
         }
 
@@ -160,6 +187,14 @@ namespace MeuPequenoReino.Gallery
             nextSample = 0.0;
             elapsed = 0.0;
             Sample(0.0);
+        }
+
+        private void OnDisable()
+        {
+            if (!cached)
+                return;
+            foreach (var item in driftingSprites)
+                item.RestoreRest();
         }
 
         private void LateUpdate()
