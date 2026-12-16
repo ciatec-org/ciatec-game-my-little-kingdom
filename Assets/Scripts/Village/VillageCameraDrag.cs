@@ -9,6 +9,7 @@ namespace MeuPequenoReino
     {
         public Camera mapCamera;
         public Rect bounds = new Rect(-21.875f, -13.541667f, 43.75f, 27.083334f);
+        public float MinimumSize { get; set; } = 3.6f;
         public bool Locked { get; set; }
         public bool DraggedThisGesture { get; private set; }
 
@@ -16,6 +17,9 @@ namespace MeuPequenoReino
         Vector2 previous, start;
         void Update()
         {
+            if (!Locked)
+                HandleZoom();
+
             Vector2 point;
             bool pressed, held;
             var touch = Touchscreen.current;
@@ -57,6 +61,52 @@ namespace MeuPequenoReino
             }
 
             previous = point;
+        }
+
+        void HandleZoom()
+        {
+            var mouse = Mouse.current;
+            var keyboard = Keyboard.current;
+            float size = mapCamera.orthographicSize;
+            float target = size;
+            Vector2 center = transform.position;
+            if (keyboard != null)
+            {
+                bool closer = keyboard.equalsKey.isPressed || keyboard.numpadPlusKey.isPressed;
+                bool farther = keyboard.minusKey.isPressed || keyboard.numpadMinusKey.isPressed;
+                target *= Mathf.Exp(((farther ? 1 : 0) - (closer ? 1 : 0)) * Time.unscaledDeltaTime);
+
+                Vector2 direction = new(
+                    (keyboard.dKey.isPressed ? 1 : 0) - (keyboard.aKey.isPressed ? 1 : 0),
+                    (keyboard.wKey.isPressed ? 1 : 0) - (keyboard.sKey.isPressed ? 1 : 0));
+                center += direction.normalized * (size * Time.unscaledDeltaTime);
+            }
+
+            if (mouse != null)
+            {
+                float ticks = mouse.scroll.ReadValue().y;
+                if (ticks != 0 && !OverlayAt(mouse.position.ReadValue()) && mapCamera.pixelHeight > 0)
+                {
+                    float notches = Mathf.Abs(ticks) > 4f ? ticks / 120f : ticks;
+                    target = ClampSize(target * Mathf.Pow(.84f, notches));
+                    center += (mouse.position.ReadValue() - mapCamera.pixelRect.center) *
+                        (2f * (size - target) / mapCamera.pixelHeight);
+                }
+            }
+
+            SetView(center, target);
+        }
+
+        float ClampSize(float size)
+        {
+            float maximum = Mathf.Min(bounds.height * .5f, bounds.width * .5f / mapCamera.aspect);
+            return Mathf.Clamp(size, Mathf.Min(MinimumSize, maximum), maximum);
+        }
+
+        public void SetView(Vector2 center, float size)
+        {
+            mapCamera.orthographicSize = ClampSize(size);
+            Focus(center);
         }
 
         bool OverlayAt(Vector2 point)

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
@@ -20,6 +21,7 @@ namespace MeuPequenoReino.Gallery
 
             public void Sample(double seconds)
             {
+                if (hub == null) return;
                 hub.localRotation = rest * Quaternion.AngleAxis(
                     (float)(seconds * degreesPerSecond % 360.0), Vector3.forward);
             }
@@ -36,20 +38,22 @@ namespace MeuPequenoReino.Gallery
 
             public void CaptureRest()
             {
+                if (hub == null) return;
                 rest = hub.localRotation;
                 offsets = new Vector3[gondolas.Length];
                 for (int i = 0; i < offsets.Length; i++)
-                    offsets[i] = gondolas[i].localPosition - hub.localPosition;
+                    if (gondolas[i] != null) offsets[i] = gondolas[i].localPosition - hub.localPosition;
             }
 
             public void Sample(double seconds)
             {
+                if (hub == null) return;
                 float angle = (float)(seconds % secondsPerTurn / secondsPerTurn * 360.0);
                 var spin = Quaternion.AngleAxis(angle, Vector3.forward);
                 hub.localRotation = rest * spin;
                 // The cabins are siblings of the rotor, so only their hooks follow the rotation.
                 for (int i = 0; i < offsets.Length; i++)
-                    gondolas[i].localPosition = hub.localPosition + spin * offsets[i];
+                    if (gondolas[i] != null) gondolas[i].localPosition = hub.localPosition + spin * offsets[i];
             }
         }
 
@@ -75,10 +79,12 @@ namespace MeuPequenoReino.Gallery
 
             public void Sample(double seconds)
             {
+                if (center == null) return;
                 float angle = (float)(seconds % secondsPerTurn / secondsPerTurn) * Turn;
                 for (int i = 0; i < mounts.Length; i++)
                 {
                     var mount = mounts[i];
+                    if (mount.rider == null || mount.horse == null || mount.upperPole == null || mount.depth == null) continue;
                     float theta = angle + i * Turn / mounts.Length;
                     float depth = Mathf.Sin(theta);
                     float bob = Mathf.Sin(theta * 2f + i * .65f) * rise;
@@ -114,6 +120,7 @@ namespace MeuPequenoReino.Gallery
 
             public void CaptureRest()
             {
+                if (sprite == null) return;
                 origin = sprite.transform.localPosition;
                 scale = sprite.transform.localScale;
                 alpha = sprite.color.a;
@@ -121,6 +128,7 @@ namespace MeuPequenoReino.Gallery
 
             public void Sample(double seconds)
             {
+                if (sprite == null) return;
                 double elapsed = (seconds + phaseSeconds) / secondsPerLoop;
                 float t = Mathf.Clamp01((float)(elapsed - Math.Floor(elapsed)) / activeFraction);
                 sprite.transform.localPosition = origin + (Vector3)distance * t;
@@ -141,8 +149,11 @@ namespace MeuPequenoReino.Gallery
         [SerializeField] private Drift[] driftingSprites = Array.Empty<Drift>();
 
         private bool cached;
+        private bool previewControls = true;
         private double elapsed;
         private double nextSample;
+
+        public void UseInGame() => previewControls = false;
 
         private void OnEnable()
         {
@@ -156,7 +167,7 @@ namespace MeuPequenoReino.Gallery
             if (galleryCamera != null && !galleryCamera.isActiveAndEnabled)
                 return;
 
-            var keyboard = Keyboard.current;
+            var keyboard = previewControls ? Keyboard.current : null;
             if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
                 playing = !playing;
 
@@ -171,12 +182,104 @@ namespace MeuPequenoReino.Gallery
             Sample(elapsed);
         }
 
+#if UNITY_EDITOR
+        public bool TryGetWheelBounds(Transform selection, out Bounds bounds)
+        {
+            bounds = default;
+            bool found = false;
+            foreach (var wheel in wheels)
+            {
+                if (wheel.hub == null || !wheel.hub.IsChildOf(selection)) continue;
+                var hub = wheel.hub.position;
+                float radius = 0;
+                foreach (var gondola in wheel.gondolas)
+                {
+                    if (gondola == null) continue;
+                    foreach (var sprite in gondola.GetComponentsInChildren<SpriteRenderer>(true))
+                        radius = Mathf.Max(radius, Vector2.Distance(hub, sprite.bounds.center) +
+                            ((Vector2)sprite.bounds.extents).magnitude);
+                }
+                if (radius <= 0) continue;
+                var swept = new Bounds(hub, new Vector3(2 * radius, 2 * radius, 0));
+                if (found) bounds.Encapsulate(swept);
+                else bounds = swept;
+                found = true;
+            }
+            return found;
+        }
+
+        public void BindCopy(Transform source, Transform instance)
+        {
+            Transform Remap(Transform part)
+            {
+                if (part == null || !part.IsChildOf(source)) return null;
+                if (part == source) return instance;
+                var parent = Remap(part.parent);
+                return parent != null ? parent.Find(part.name) : null;
+            }
+
+            var nextRotors = new List<Rotor>(rotors);
+            foreach (var rotor in rotors)
+                if (Remap(rotor.hub) is { } hub)
+                    nextRotors.Add(new Rotor { hub = hub, degreesPerSecond = rotor.degreesPerSecond });
+            rotors = nextRotors.ToArray();
+
+            var nextWheels = new List<Wheel>(wheels);
+            foreach (var wheel in wheels)
+            {
+                var hub = Remap(wheel.hub);
+                if (hub == null) continue;
+                var gondolas = Array.ConvertAll(wheel.gondolas, Remap);
+                if (Array.Exists(gondolas, gondola => gondola == null)) continue;
+                nextWheels.Add(new Wheel { hub = hub, gondolas = gondolas, secondsPerTurn = wheel.secondsPerTurn });
+            }
+            wheels = nextWheels.ToArray();
+
+            var nextCarousels = new List<Carousel>(carousels);
+            foreach (var carousel in carousels)
+            {
+                var center = Remap(carousel.center);
+                if (center == null) continue;
+                var mounts = Array.ConvertAll(carousel.mounts, mount => new Mount
+                {
+                    rider = Remap(mount.rider),
+                    horse = Remap(mount.horse != null ? mount.horse.transform : null)?.GetComponent<SpriteRenderer>(),
+                    upperPole = Remap(mount.upperPole),
+                    depth = Remap(mount.depth != null ? mount.depth.transform : null)?.GetComponent<SortingGroup>()
+                });
+                if (Array.Exists(mounts, mount => mount.rider == null || mount.horse == null ||
+                    mount.upperPole == null || mount.depth == null)) continue;
+                nextCarousels.Add(new Carousel
+                {
+                    center = center, mounts = mounts, secondsPerTurn = carousel.secondsPerTurn,
+                    radius = carousel.radius, poleTop = carousel.poleTop,
+                    poleSpriteHeight = carousel.poleSpriteHeight, rise = carousel.rise
+                });
+            }
+            carousels = nextCarousels.ToArray();
+
+            var nextDrifts = new List<Drift>(driftingSprites);
+            foreach (var drift in driftingSprites)
+            {
+                var sprite = Remap(drift.sprite != null ? drift.sprite.transform : null)?.GetComponent<SpriteRenderer>();
+                if (sprite == null) continue;
+                nextDrifts.Add(new Drift
+                {
+                    sprite = sprite, distance = drift.distance, secondsPerLoop = drift.secondsPerLoop,
+                    phaseSeconds = drift.phaseSeconds, activeFraction = drift.activeFraction, endScale = drift.endScale
+                });
+            }
+            driftingSprites = nextDrifts.ToArray();
+        }
+#endif
+
         // The gallery capture uses precisely the same evaluation as the running scene.
         public void Sample(double seconds)
         {
             if (!cached)
             {
-                foreach (var item in rotors) item.rest = item.hub.localRotation;
+                foreach (var item in rotors)
+                    if (item.hub != null) item.rest = item.hub.localRotation;
                 foreach (var item in wheels) item.CaptureRest();
                 foreach (var item in driftingSprites) item.CaptureRest();
                 cached = true;

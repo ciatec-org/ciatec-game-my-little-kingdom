@@ -1231,10 +1231,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MenuView
   startButton: {fileID: 4350450287681268678}
   quitButton: {fileID: 6650006164703337545}
-  waterGlint: {fileID: 21300000, guid: de060d9f251741c419cafbacc6b9e818, type: 3}
-  chimneySmoke: {fileID: 21300000, guid: bc86b2b26426c344bb1085a4e57bdcb0, type: 3}
-  villageCenter: {x: 0.45, y: 1.15}
-  villageHalfHeight: 8.28
+  ciatecLink: {fileID: 1778444901134302547}
+  arrowCursor: {fileID: 2800000, guid: b42a5bc1306b2ed4e81374f9b6b1ec5e, type: 3}
+  handCursor: {fileID: 2800000, guid: b2d3fdd65347e3f46a74703d2bddf66e, type: 3}
 --- !u!1 &7155313042273192787
 GameObject:
   m_ObjectHideFlags: 0
@@ -1325,6 +1324,7 @@ GameObject:
   - component: {fileID: 5543755949180594675}
   - component: {fileID: 1901670632589441526}
   - component: {fileID: 5770509283919416798}
+  - component: {fileID: 1778444901134302547}
   m_Layer: 5
   m_Name: CIATec Base
   m_TagString: Untagged
@@ -1373,7 +1373,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -1389,6 +1389,51 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!114 &1778444901134302547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7355111903313309082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e775701392974942a21b998568584802, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Game::MeuPequenoReino.AccessibleButton
+  m_Navigation:
+    m_Mode: 4
+    m_WrapAround: 0
+    m_SelectOnUp: {fileID: 6650006164703337545}
+    m_SelectOnDown: {fileID: 4350450287681268678}
+    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnRight: {fileID: 0}
+  m_Transition: 1
+  m_Colors:
+    m_NormalColor: {r: 0.88, g: 0.88, b: 0.88, a: 1}
+    m_HighlightedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_PressedColor: {r: 0.75, g: 0.75, b: 0.75, a: 1}
+    m_SelectedColor: {r: 1, g: 1, b: 1, a: 1}
+    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_ColorMultiplier: 1
+    m_FadeDuration: 0.1
+  m_SpriteState:
+    m_HighlightedSprite: {fileID: 0}
+    m_PressedSprite: {fileID: 0}
+    m_SelectedSprite: {fileID: 0}
+    m_DisabledSprite: {fileID: 0}
+  m_AnimationTriggers:
+    m_NormalTrigger: Normal
+    m_HighlightedTrigger: Highlighted
+    m_PressedTrigger: Pressed
+    m_SelectedTrigger: Selected
+    m_DisabledTrigger: Disabled
+  m_Interactable: 1
+  m_TargetGraphic: {fileID: 5770509283919416798}
+  m_OnClick:
+    m_PersistentCalls:
+      m_Calls: []
+  keyboardFocus: {fileID: 0}
 --- !u!1 &7711843804979820825
 GameObject:
   m_ObjectHideFlags: 0
@@ -1447,7 +1492,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0.88}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1558,7 +1603,7 @@ MonoBehaviour:
     m_Mode: 4
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 2676908491353813185}
-    m_SelectOnDown: {fileID: 4350450287681268678}
+    m_SelectOnDown: {fileID: 1778444901134302547}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
   m_Transition: 2

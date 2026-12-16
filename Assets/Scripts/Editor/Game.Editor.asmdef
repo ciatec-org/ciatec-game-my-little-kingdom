@@ -5,7 +5,8 @@
         "Game.Core",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Universal.Runtime",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.2D.Tilemap.Editor"
     ],
     "includePlatforms": ["Editor"]
 }

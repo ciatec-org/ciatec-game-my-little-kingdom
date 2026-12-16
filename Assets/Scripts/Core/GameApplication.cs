@@ -1,5 +1,6 @@
 using System.Collections;
 using MeuPequenoReino.Core;
+using MeuPequenoReino.Gallery;
 using MeuPequenoReino.Telemetry;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -35,13 +36,18 @@ namespace MeuPequenoReino
             ui.menu.startButton.interactable = false;
             if (!SceneManager.GetSceneByName(definition.villageScene).isLoaded)
                 yield return SceneManager.LoadSceneAsync(definition.villageScene, LoadSceneMode.Additive);
-            Village = FindFirstObjectByType<VillageWorld>(FindObjectsInactive.Include);
-            if (Village == null)
+            var village = FindFirstObjectByType<VillageWorld>(FindObjectsInactive.Include);
+            if (village == null)
                 throw new System.InvalidOperationException("Cena da vila não contém VillageWorld.");
-            Village.Initialize(Session, definition);
-            Village.Selected = SelectBuilding;
-            Village.gameObject.SetActive(false);
-            ui.menu.ShowScenery(Village);
+            if (!SceneManager.GetSceneByName(VillageWorld.CompositionScene).isLoaded)
+                yield return SceneManager.LoadSceneAsync(VillageWorld.CompositionScene, LoadSceneMode.Additive);
+            var composition = SceneManager.GetSceneByName(VillageWorld.CompositionScene);
+            village.AttachComposition(composition.GetRootGameObjects()[0].GetComponent<VillagePrototype>());
+            village.Initialize(Session, definition);
+            village.Selected = SelectBuilding;
+            village.gameObject.SetActive(false);
+            ui.menu.ShowScenery(village);
+            Village = village;
             ui.menu.startButton.interactable = true;
             ui.menu.startButton.Select();
         }
@@ -52,6 +58,7 @@ namespace MeuPequenoReino
                 return;
             if (!ui.menu.startButton.interactable)
                 return;
+            OpenTelemetry();
             Session.Screen = GameScreen.Tutorial;
             tutorial.Play();
         }
@@ -60,6 +67,7 @@ namespace MeuPequenoReino
         {
             if (Village.Busy || trials.Busy || !Session.StartBuilding(index))
                 return;
+            OpenTelemetry();
             selected = -1;
             Village.gameObject.SetActive(false);
             trials.Present(false);
@@ -196,6 +204,14 @@ namespace MeuPequenoReino
         void StartSession()
         {
             Session = definition.CreateSession(scoringConfig != null ? scoringConfig.CreateRules() : ScoringRules.Default);
+            telemetry = null;
+            trials.Initialize(Session, definition, ui, ShowVillage, FinishBuilding, null);
+        }
+
+        void OpenTelemetry()
+        {
+            if (telemetry != null)
+                return;
             telemetry = new TrialTelemetrySession(Application.version, Application.persistentDataPath);
             trials.Initialize(Session, definition, ui, ShowVillage, FinishBuilding, telemetry);
         }
