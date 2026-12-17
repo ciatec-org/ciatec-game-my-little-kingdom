@@ -26,6 +26,10 @@ namespace MeuPequenoReino
         bool bound;
         bool isSelected;
         Sprite markerPlateSprite;
+        bool hasDefaultSignLayout;
+        Vector2 defaultSignAnchoredPosition;
+        Vector2 defaultSignSizeDelta;
+        bool defaultSignPreserveAspect;
         public string LotId => lotId;
         public bool IsCastle => definition == null;
         public int Index => IsCastle ? -1 : kingdom.IndexOf(definition);
@@ -96,6 +100,7 @@ namespace MeuPequenoReino
             session = gameSession;
             kingdom = kingdomDefinition;
             selected = onSelected;
+            CacheDefaultSignLayout();
             if (labelBackground != null && markerPlateSprite == null)
                 markerPlateSprite = labelBackground.sprite;
             if (!bound && button != null)
@@ -103,6 +108,105 @@ namespace MeuPequenoReino
                 button.onClick.AddListener(Click);
                 bound = true;
             }
+        }
+
+        void CacheDefaultSignLayout()
+        {
+            if (hasDefaultSignLayout || button == null)
+                return;
+            var rect = button.transform as RectTransform;
+            if (rect == null)
+                return;
+            defaultSignAnchoredPosition = rect.anchoredPosition;
+            defaultSignSizeDelta = rect.sizeDelta;
+            defaultSignPreserveAspect = labelBackground != null && labelBackground.preserveAspect;
+            hasDefaultSignLayout = true;
+        }
+
+        /// <summary>
+        /// Computes the world-space visual bounds of the completed building artwork (excluding night-light overlays).
+        /// </summary>
+        public bool TryGetCompletedVisualBounds(out Bounds worldBounds)
+        {
+            worldBounds = default;
+            if (completedArt == null)
+                return false;
+
+            bool hasAny = false;
+            var renderers = completedArt.GetComponentsInChildren<SpriteRenderer>(true);
+            for (int i = 0; i < renderers.Length; i++)
+            {
+                var sr = renderers[i];
+                if (sr == null || sr.sprite == null)
+                    continue;
+                if (sr.gameObject.name.StartsWith("Luz", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                Bounds local = sr.sprite.bounds;
+                Matrix4x4 matrix = sr.transform.localToWorldMatrix;
+                Vector3 c = local.center;
+                Vector3 e = local.extents;
+
+                EncapsulateTransformedCorner(ref worldBounds, ref hasAny, matrix.MultiplyPoint3x4(c + new Vector3(-e.x, -e.y, 0f)));
+                EncapsulateTransformedCorner(ref worldBounds, ref hasAny, matrix.MultiplyPoint3x4(c + new Vector3(e.x, -e.y, 0f)));
+                EncapsulateTransformedCorner(ref worldBounds, ref hasAny, matrix.MultiplyPoint3x4(c + new Vector3(-e.x, e.y, 0f)));
+                EncapsulateTransformedCorner(ref worldBounds, ref hasAny, matrix.MultiplyPoint3x4(c + new Vector3(e.x, e.y, 0f)));
+            }
+
+            return hasAny;
+        }
+
+        static void EncapsulateTransformedCorner(ref Bounds bounds, ref bool hasAny, Vector3 point)
+        {
+            if (!hasAny)
+            {
+                bounds = new Bounds(point, Vector3.zero);
+                hasAny = true;
+            }
+            else
+            {
+                bounds.Encapsulate(point);
+            }
+        }
+
+        void ApplySignHitboxLayout(bool coverCompletedBuilding)
+        {
+            CacheDefaultSignLayout();
+            if (button == null)
+                return;
+            var signRect = button.transform as RectTransform;
+            if (signRect == null)
+                return;
+
+            if (!coverCompletedBuilding)
+            {
+                if (hasDefaultSignLayout)
+                {
+                    signRect.anchoredPosition = defaultSignAnchoredPosition;
+                    signRect.sizeDelta = defaultSignSizeDelta;
+                }
+                if (labelBackground != null)
+                    labelBackground.preserveAspect = defaultSignPreserveAspect;
+                return;
+            }
+
+            if (signRect.parent == null || !TryGetCompletedVisualBounds(out Bounds worldBounds))
+                return;
+
+            Transform parent = signRect.parent;
+            Vector3 localMin = parent.InverseTransformPoint(new Vector3(worldBounds.min.x, worldBounds.min.y, parent.position.z));
+            Vector3 localMax = parent.InverseTransformPoint(new Vector3(worldBounds.max.x, worldBounds.max.y, parent.position.z));
+            Vector2 center = new Vector2((localMin.x + localMax.x) * 0.5f, (localMin.y + localMax.y) * 0.5f);
+            Vector2 size = new Vector2(Mathf.Abs(localMax.x - localMin.x), Mathf.Abs(localMax.y - localMin.y));
+
+            if (size.x > 0.01f && size.y > 0.01f)
+            {
+                signRect.anchoredPosition = center;
+                signRect.sizeDelta = size;
+            }
+
+            if (labelBackground != null)
+                labelBackground.preserveAspect = false;
         }
 
         void Click() => selected?.Invoke(this);
@@ -120,6 +224,8 @@ namespace MeuPequenoReino
 
             if (button != null)
                 button.gameObject.SetActive(showVisualMarker || keepInvisibleHitbox);
+
+            ApplySignHitboxLayout(keepInvisibleHitbox);
 
             // Never display text labels on world-space construction markers.
             if (label != null)

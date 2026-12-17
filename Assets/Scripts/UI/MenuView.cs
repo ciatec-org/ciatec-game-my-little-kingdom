@@ -28,6 +28,10 @@ namespace MeuPequenoReino
         public Button CiatecLink => ciatecLink;
         public bool IsAcceptingConfirmInput => !waitForConfirmRelease;
 
+        public Texture2D ArrowCursor => arrowCursor;
+        public Texture2D HandCursor => handCursor;
+        public Texture2D AppliedCursor => appliedCursor;
+
         void Awake()
         {
             if (quitButton != null)
@@ -237,12 +241,15 @@ namespace MeuPequenoReino
 
         void UpdateCursor(Texture2D cursor)
         {
-            if (appliedCursor == cursor)
-                return;
             appliedCursor = cursor;
-            var hotspot = cursor != null && cursor == handCursor ? new Vector2(11, 2) :
-                cursor != null ? new Vector2(3, 2) : Vector2.zero;
-            Cursor.SetCursor(cursor, hotspot, CursorMode.Auto);
+            if (cursor == null)
+            {
+                VillageCursorController.ReleaseOwnedCursor(this);
+                return;
+            }
+
+            var hotspot = cursor == handCursor ? new Vector2(11, 2) : new Vector2(3, 2);
+            VillageCursorController.ApplyOwnedCursor(this, cursor, hotspot);
         }
 
         public void ShowScenery(VillageWorld source)
