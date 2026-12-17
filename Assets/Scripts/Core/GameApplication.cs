@@ -36,7 +36,7 @@ namespace MeuPequenoReino
                 ui.village.restartButton.onClick.AddListener(RestartFromVillage);
             if (ui.village.constructionDialog != null)
                 ui.village.constructionDialog.Initialize(ConfirmSelectedBuilding, CancelSelectedBuilding);
-            tutorial.Initialize(ui, definition.firstBuilding.trials[0].model, () => StartBuilding(definition.IndexOf(definition.firstBuilding)));
+            tutorial.Initialize(ui, definition, () => StartBuilding(definition.IndexOf(definition.firstBuilding)));
             ui.menu.startButton.interactable = false;
             if (!SceneManager.GetSceneByName(definition.villageScene).isLoaded)
                 yield return SceneManager.LoadSceneAsync(definition.villageScene, LoadSceneMode.Additive);
@@ -51,18 +51,22 @@ namespace MeuPequenoReino
             village.Selected = SelectBuilding;
             village.gameObject.SetActive(false);
             ui.village.BindVillage(village);
+            ui.trial.BindEnvironment(village.Lighting, trials);
+            ui.tutorialFirst.BindEnvironment(village.Lighting);
+            ui.tutorialSecond.BindEnvironment(village.Lighting);
             ui.menu.ShowScenery(village);
             Village = village;
             ui.menu.startButton.interactable = true;
-            ui.menu.startButton.Select();
+            ui.menu.SelectDefaultAction(forceReselect: true);
         }
 
         void StartTutorial()
         {
             if (Session.Screen != GameScreen.Menu)
                 return;
-            if (!ui.menu.startButton.interactable)
+            if (!ui.menu.startButton.interactable || !ui.menu.IsAcceptingConfirmInput)
                 return;
+            Village?.EnsureGameplayClockStarted();
             OpenTelemetry();
             Session.Screen = GameScreen.Tutorial;
             tutorial.Play();
@@ -72,6 +76,7 @@ namespace MeuPequenoReino
         {
             if (Village.Busy || trials.Busy || !Session.StartBuilding(index))
                 return;
+            Village?.EnsureGameplayClockStarted();
             OpenTelemetry();
             CloseConstructionDialog();
             Village.gameObject.SetActive(false);
@@ -216,6 +221,7 @@ namespace MeuPequenoReino
         public void Restart()
         {
             StopAllCoroutines();
+            tutorial?.CancelTutorial();
             EndTelemetry();
             StartSession();
             CloseConstructionDialog();
@@ -224,12 +230,15 @@ namespace MeuPequenoReino
             Village.gameObject.SetActive(false);
             ui.Show(GameScreen.Menu);
             ui.menu.ShowScenery(Village);
+            ui.menu.SelectDefaultAction(forceReselect: true);
         }
 
         void StartSession()
         {
             Session = definition.CreateSession(scoringConfig != null ? scoringConfig.CreateRules() : ScoringRules.Default);
             telemetry = null;
+            if (ui != null && ui.trial != null)
+                ui.trial.ResetVillagerQueueForSession();
             trials.Initialize(Session, definition, ui, ShowVillage, FinishBuilding, null);
         }
 

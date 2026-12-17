@@ -58,11 +58,99 @@ namespace MeuPequenoReino.Gallery
         private double nextSample;
         private bool previewControls = true;
         private bool menuLighting;
+        private bool gameplayClockPaused = true;
+        private double gameplayElapsedSeconds;
+        private double lastGameplayTickTime = -1d;
+        private int lastGameplayTickFrame = -1;
+        private const float GameplayInitialPhase = 0.25f;
         private const float MenuCycleSeconds = 40f;
 
         private float ActiveCycleSeconds => menuLighting ? MenuCycleSeconds : Mathf.Max(1f, cycleSeconds);
+        public float GameplayCycleSeconds => Mathf.Max(1f, cycleSeconds);
+        public double GameplayElapsedSeconds => gameplayElapsedSeconds;
+        public bool IsGameplayClockRunning => !menuLighting && !gameplayClockPaused && automatic;
         public float NightFactor => sampledLook.NightFactor;
         public float CyclePosition { get; private set; } = .25f;
+
+        /// <summary>
+        /// Explicitly starts or pauses the single shared pausable gameplay environmental clock (600 s).
+        /// Never accumulates time while paused and never catches up elapsed real time after resuming.
+        /// Completely independent of scientific reaction-time measurement.
+        /// </summary>
+        public void SetGameplayClockRunning(bool running)
+        {
+            if (gameplayClockPaused == !running)
+                return;
+            gameplayClockPaused = !running;
+            lastGameplayTickTime = Time.unscaledTimeAsDouble;
+        }
+
+        public void StartGameplayClock(double startedAt)
+        {
+            menuLighting = false;
+            observedPeriod = selectedPeriod = Period.Afternoon;
+            observedDuration = GameplayCycleSeconds;
+            CyclePosition = SampleCurrentCyclePosition();
+        }
+
+        public void ResetGameplayClock()
+        {
+            gameplayElapsedSeconds = 0d;
+            gameplayClockPaused = true;
+            lastGameplayTickTime = -1d;
+            lastGameplayTickFrame = -1;
+            CyclePosition = GameplayInitialPhase;
+        }
+
+        /// <summary>
+        /// Advances the pausable gameplay clock by deltaSeconds strictly when permitted and at most once per frame.
+        /// </summary>
+        public void TickGameplayClock(double deltaSeconds)
+        {
+            if (!IsGameplayClockRunning || !Application.isFocused || deltaSeconds <= 0d)
+                return;
+            int frame = Time.frameCount;
+            if (frame == lastGameplayTickFrame)
+                return;
+            lastGameplayTickFrame = frame;
+            double clamped = Math.Min(deltaSeconds, 0.05d);
+            gameplayElapsedSeconds += clamped;
+            CyclePosition = SampleCurrentCyclePosition();
+        }
+
+        /// <summary>
+        /// Simulates elapsed real time under the current pause/run state (for automated tests):
+        /// advances environmental time ONLY when IsGameplayClockRunning is true, proving frozen intervals
+        /// accumulate zero environmental elapsed time and perform zero catch-up.
+        /// </summary>
+        public void SimulateElapsedTimeForTest(double deltaSeconds, bool forcePermitted = false)
+        {
+            if (deltaSeconds <= 0d)
+                return;
+            if (!forcePermitted && !IsGameplayClockRunning)
+                return;
+            gameplayElapsedSeconds += deltaSeconds;
+            CyclePosition = SampleCurrentCyclePosition();
+            if (!menuLighting && ambientSprites != null)
+                Apply(AtCyclePosition(CyclePosition));
+        }
+
+        public void AdvanceGameplayClockForTest(double deltaSeconds) =>
+            SimulateElapsedTimeForTest(deltaSeconds, forcePermitted: true);
+
+        /// <summary>
+        /// Evaluates the single shared pausable gameplay day/night phase (600 s cycle, smooth midnight wraparound).
+        /// </summary>
+        public float SampleCurrentCyclePosition()
+        {
+            if (!automatic)
+                return CyclePosition;
+            double duration = GameplayCycleSeconds;
+            if (duration <= 0d)
+                return CyclePosition;
+            double pos = (gameplayElapsedSeconds / duration) + GameplayInitialPhase;
+            return (float)(pos - Math.Floor(pos));
+        }
 
         public void UseInGame() => previewControls = false;
 
@@ -73,11 +161,24 @@ namespace MeuPequenoReino.Gallery
             automatic = wasAutomatic = true;
             observedDuration = ActiveCycleSeconds;
             observedPeriod = selectedPeriod = Period.Afternoon;
-            cycleOrigin = menu ? now : gameplayStartedAt;
             blendStartedAt = now - Mathf.Max(.05f, manualBlendSeconds);
-            double pos = (now - cycleOrigin) / observedDuration + .25;
-            CyclePosition = (float)(pos - Math.Floor(pos));
-            Apply(AtCyclePosition(pos));
+            if (menu)
+            {
+                gameplayClockPaused = true;
+                cycleOrigin = now;
+                double pos = GameplayInitialPhase;
+                CyclePosition = (float)pos;
+                Apply(AtCyclePosition(pos));
+            }
+            else
+            {
+                gameplayClockPaused = false;
+                lastGameplayTickTime = now;
+                lastGameplayTickFrame = Time.frameCount;
+                double pos = (gameplayElapsedSeconds / GameplayCycleSeconds) + GameplayInitialPhase;
+                CyclePosition = (float)(pos - Math.Floor(pos));
+                Apply(AtCyclePosition(pos));
+            }
         }
 
         private readonly struct Look
@@ -151,12 +252,21 @@ namespace MeuPequenoReino.Gallery
             var now = Time.unscaledTimeAsDouble;
             wasAutomatic = automatic;
             observedPeriod = selectedPeriod;
-            observedDuration = Mathf.Max(1f, cycleSeconds);
-            cycleOrigin = now;
+            observedDuration = ActiveCycleSeconds;
             blendStartedAt = now - Mathf.Max(.05f, manualBlendSeconds);
             nextSample = now;
-            sampledLook = Preset(selectedPeriod);
-            CyclePosition = (int)selectedPeriod * .25f;
+            if (!menuLighting && automatic)
+            {
+                double pos = (gameplayElapsedSeconds / GameplayCycleSeconds) + GameplayInitialPhase;
+                CyclePosition = (float)(pos - Math.Floor(pos));
+                sampledLook = AtCyclePosition(pos);
+            }
+            else
+            {
+                cycleOrigin = now;
+                sampledLook = Preset(selectedPeriod);
+                CyclePosition = (int)selectedPeriod * .25f;
+            }
             blendFrom = sampledLook;
             Apply(sampledLook);
         }
@@ -277,6 +387,9 @@ namespace MeuPequenoReino.Gallery
                 else if (keyboard.digit0Key.wasPressedThisFrame) ResumeCycle();
             }
 
+            if (!menuLighting && automatic)
+                TickGameplayClock(Time.unscaledDeltaTime);
+
             double now = Time.unscaledTimeAsDouble;
             if (now < nextSample)
                 return;
@@ -293,9 +406,14 @@ namespace MeuPequenoReino.Gallery
                 observedDuration = duration;
             }
 
-            double goalPos = automatic
-                ? (now - cycleOrigin) / duration + (int)selectedPeriod * .25
-                : (int)selectedPeriod * .25;
+            double goalPos;
+            if (!automatic)
+                goalPos = (int)selectedPeriod * .25;
+            else if (menuLighting)
+                goalPos = (now - cycleOrigin) / duration + (int)selectedPeriod * .25;
+            else
+                goalPos = (gameplayElapsedSeconds / GameplayCycleSeconds) + GameplayInitialPhase;
+
             CyclePosition = (float)(goalPos - Math.Floor(goalPos));
             var goal = automatic
                 ? AtCyclePosition(goalPos)

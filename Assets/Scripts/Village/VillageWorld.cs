@@ -64,9 +64,17 @@ namespace MeuPequenoReino
             Session = session;
             definition = kingdom;
             lightingStartedAt = -1;
+            lighting?.ResetGameplayClock();
             bridgeOpen = bridge.BuiltFor(session, kingdom);
             foreach (var building in buildings)
                 building.Initialize(session, kingdom, Select);
+        }
+
+        public void EnsureGameplayClockStarted()
+        {
+            if (lightingStartedAt < 0)
+                lightingStartedAt = Time.unscaledTimeAsDouble;
+            lighting?.StartGameplayClock(lightingStartedAt);
         }
 
         void OnEnable()
@@ -78,6 +86,7 @@ namespace MeuPequenoReino
             Composition.ShowGameStage(false, bridgeOpen);
             if (lightingStartedAt < 0)
                 lightingStartedAt = Time.unscaledTimeAsDouble;
+            lighting.StartGameplayClock(lightingStartedAt);
             lighting.SetGameLighting(false, lightingStartedAt);
             cameraDrag.enabled = true;
             cameraDrag.SetView(viewCenter, viewSize);
@@ -94,6 +103,7 @@ namespace MeuPequenoReino
                 viewSize = cameraDrag.mapCamera.orthographicSize;
                 cameraDrag.enabled = false;
             }
+            lighting?.SetGameplayClockRunning(false);
             Composition.gameObject.SetActive(false);
         }
 

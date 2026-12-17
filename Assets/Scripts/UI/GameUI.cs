@@ -46,7 +46,8 @@ namespace MeuPequenoReino
             backdrop.raycastTarget = !showWorld;
             if (EventSystem.current != null)
             {
-                var first = (screen == GameScreen.Menu ? menu.startButton : screen == GameScreen.Tutorial ? (tutorialStep == 0 ? tutorialFirst.nextButton : tutorialSecond.nextButton) : screen == GameScreen.Observatory ? observatory.backButton : null);
+                var first = screen == GameScreen.Menu ? menu.startButton :
+                    screen == GameScreen.Observatory ? observatory.backButton : null;
                 EventSystem.current.SetSelectedGameObject(first != null ? first.gameObject : null);
             }
         }

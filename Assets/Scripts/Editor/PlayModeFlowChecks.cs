@@ -112,21 +112,50 @@ public static class PlayModeFlowChecks
             }
             else if (stage == 2)
             {
-                if (since < 1.4)
+                app.tutorial.ApplyFastDurationsForTest(0.03f);
+                if (app.tutorial.CurrentStage == TutorialController.Stage.NarrativeIntro &&
+                    ui.tutorialFirst.narrativeIntro != null && ui.tutorialFirst.narrativeIntro.advanceButton.IsInteractable())
+                {
+                    ui.tutorialFirst.narrativeIntro.advanceButton.onClick.Invoke();
                     return;
-                Check(ui.tutorialFirst.gameObject.activeInHierarchy, "Rotation tutorial opens");
-                Check(Quaternion.Angle(ui.tutorialFirst.candidate.meshFilter.transform.localRotation, Quaternion.Euler(22, -34, 0) * Quaternion.AngleAxis(135, Vector3.up)) > .1f, "Tutorial rotation animates mesh");
+                }
+                if (!app.tutorial.AdvanceUnlocked)
+                    return;
+                Check(ui.tutorialFirst.gameObject.activeInHierarchy, "Passive visual tutorial opens");
+                Check(ui.tutorialFirst.nextButton.gameObject.activeInHierarchy && ui.tutorialFirst.nextButton.IsInteractable(), "Passive tutorial unlocks advance arrow after 1 MATCH + 1 NON_MATCH");
                 CaptureUI(app, "Migration/tutorial.png");
                 ui.tutorialFirst.nextButton.onClick.Invoke();
                 Stage(3);
             }
             else if (stage == 3)
             {
-                Check(ui.tutorialSecond.gameObject.activeInHierarchy, "Reflection tutorial opens");
-                ui.tutorialSecond.backButton.onClick.Invoke();
-                Check(ui.tutorialFirst.gameObject.activeInHierarchy, "Tutorial back button works");
-                ui.tutorialFirst.nextButton.onClick.Invoke();
-                ui.tutorialSecond.nextButton.onClick.Invoke();
+                if (ui.tutorialSecond.gameObject.activeInHierarchy)
+                {
+                    if (app.tutorial.CurrentStage == TutorialController.Stage.GuidedCompatible &&
+                        app.tutorial.CurrentGuidedStep == TutorialController.GuidedSubStep.AwaitGuidedResponse &&
+                        ui.tutorialSecond.servesButton.IsInteractable())
+                    {
+                        ui.tutorialSecond.servesButton.onClick.Invoke();
+                    }
+                    else if (app.tutorial.CurrentStage == TutorialController.Stage.GuidedIncompatible &&
+                        app.tutorial.CurrentGuidedStep == TutorialController.GuidedSubStep.AwaitGuidedResponse &&
+                        ui.tutorialSecond.rejectsButton.IsInteractable())
+                    {
+                        ui.tutorialSecond.rejectsButton.onClick.Invoke();
+                    }
+                    else if (app.tutorial.CurrentStage == TutorialController.Stage.IndependentPractice &&
+                        ui.tutorialSecond.servesButton.IsInteractable() && ui.tutorialSecond.rejectsButton.IsInteractable())
+                    {
+                        if (app.tutorial.IndependentPracticeExpectedServes)
+                            ui.tutorialSecond.servesButton.onClick.Invoke();
+                        else
+                            ui.tutorialSecond.rejectsButton.onClick.Invoke();
+                    }
+                    return;
+                }
+                if (session.Screen != GameScreen.Trial)
+                    return;
+                Check(ui.tutorialSecond.spotlight == null || !ui.tutorialSecond.spotlight.IsSpotlightVisible, "Spotlight disabled before experimental trial");
                 Stage(4);
             }
             else if (stage == 4)
@@ -145,11 +174,11 @@ public static class PlayModeFlowChecks
                 if (app.trials.Busy)
                     return;
                 Check(session.CandidateIndex == 0 && session.Pieces(session.CurrentBuilding) == 0, "Incorrect response repeats stimulus without reward");
-                ui.trial.visitButton.onClick.Invoke();
-                Check(session.Paused && ui.village.gameObject.activeInHierarchy, "Trial pauses into village");
-                Check(!app.Village.Find(definition.buildings.First(b => b.prerequisite != null)).button.interactable, "Mill interaction locked before bridge");
-                ui.village.actionButton.onClick.Invoke();
-                Stage(6);
+                // Refinement 3 functional village lock: village MUST remain inaccessible during initial construction!
+                Check(!app.trials.CanPauseToVillage && !ui.trial.visitButton.gameObject.activeSelf, "Village return control hidden and blocked during initial construction");
+                app.trials.Pause();
+                Check(!session.Paused && session.Screen == GameScreen.Trial, "Direct Pause callback blocked during initial construction");
+                Stage(7);
             }
             else if (stage == 6)
             {
@@ -214,8 +243,6 @@ public static class PlayModeFlowChecks
                         ui.village.restartButton.onClick.Invoke();
                         Check(!app.Session.Complete && app.Session.CurrentBuilding == -1 && ui.menu.gameObject.activeInHierarchy, "Restart clears session and returns to menu");
                         ui.menu.startButton.onClick.Invoke();
-                        ui.tutorialFirst.nextButton.onClick.Invoke();
-                        ui.tutorialSecond.nextButton.onClick.Invoke();
                         Stage(8);
                         return;
                     }
@@ -278,6 +305,38 @@ public static class PlayModeFlowChecks
             }
             else if (stage == 8)
             {
+                if (ui.tutorialFirst.gameObject.activeInHierarchy)
+                {
+                    if (app.tutorial.CurrentStage == TutorialController.Stage.NarrativeIntro &&
+                        ui.tutorialFirst.narrativeIntro != null && ui.tutorialFirst.narrativeIntro.advanceButton.IsInteractable())
+                    {
+                        ui.tutorialFirst.narrativeIntro.advanceButton.onClick.Invoke();
+                        return;
+                    }
+                    if (app.tutorial.AdvanceUnlocked && ui.tutorialFirst.nextButton.IsInteractable())
+                        ui.tutorialFirst.nextButton.onClick.Invoke();
+                    return;
+                }
+                if (ui.tutorialSecond.gameObject.activeInHierarchy)
+                {
+                    if (app.tutorial.CurrentStage == TutorialController.Stage.GuidedCompatible &&
+                        app.tutorial.CurrentGuidedStep == TutorialController.GuidedSubStep.AwaitGuidedResponse &&
+                        ui.tutorialSecond.servesButton.IsInteractable())
+                        ui.tutorialSecond.servesButton.onClick.Invoke();
+                    else if (app.tutorial.CurrentStage == TutorialController.Stage.GuidedIncompatible &&
+                        app.tutorial.CurrentGuidedStep == TutorialController.GuidedSubStep.AwaitGuidedResponse &&
+                        ui.tutorialSecond.rejectsButton.IsInteractable())
+                        ui.tutorialSecond.rejectsButton.onClick.Invoke();
+                    else if (app.tutorial.CurrentStage == TutorialController.Stage.IndependentPractice &&
+                        ui.tutorialSecond.servesButton.IsInteractable() && ui.tutorialSecond.rejectsButton.IsInteractable())
+                    {
+                        if (app.tutorial.IndependentPracticeExpectedServes)
+                            ui.tutorialSecond.servesButton.onClick.Invoke();
+                        else
+                            ui.tutorialSecond.rejectsButton.onClick.Invoke();
+                    }
+                    return;
+                }
                 if (app.trials.Busy || session.Screen != GameScreen.Trial)
                     return;
                 Check(session.CandidateIndex == 0 && session.Pieces(session.CurrentBuilding) == 0, "Second run starts cleanly");

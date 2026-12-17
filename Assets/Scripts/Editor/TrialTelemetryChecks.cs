@@ -199,6 +199,8 @@ public static class TrialTelemetryChecks
                     app.scoringConfig.streak1To2 == 1f && app.scoringConfig.streak3To4 == 1.25f &&
                     app.scoringConfig.streak5To7 == 1.5f && app.scoringConfig.streak8Plus == 2f,
                     "Kingdom vincula o asset com os valores provisórios de pontuação.");
+                // Preserve voluntary pause/resume telemetry check on stimulus 0 in this isolated telemetry validator.
+                app.trials.restrictVillageBeforeFirstCompletion = false;
                 trialFocused = true;
                 trialTimeOffset = 0;
                 var window = new Vector2Int(Screen.width, Screen.height);
@@ -218,7 +220,7 @@ public static class TrialTelemetryChecks
                 Advance(now);
                 break;
             case 1 when session.Screen == GameScreen.Tutorial:
-                AdvanceTutorial(ui);
+                AdvanceTutorial(app);
                 break;
             case 1 when ready:
                 var trial = Read(sessionFile).trials.Single();
@@ -324,7 +326,7 @@ public static class TrialTelemetryChecks
                 Advance(now);
                 break;
             case 10 when session.Screen == GameScreen.Tutorial:
-                AdvanceTutorial(ui);
+                AdvanceTutorial(app);
                 break;
             case 10 when ready:
                 var focused = Read(sessionFile).trials.Single();
@@ -344,6 +346,8 @@ public static class TrialTelemetryChecks
             case 11 when now - entered >= .25:
                 Check(Read(sessionFile).trials.Count == 1 && !app.trials.ResponseTimingOrigin.HasValue,
                     "Enquanto fora de foco não há novo trial, nem origem do RT.");
+                // Preserve voluntary pause/resume telemetry check on stimulus 0 in this isolated telemetry validator.
+                app.trials.restrictVillageBeforeFirstCompletion = false;
                 trialFocused = true;
                 app.trials.OnApplicationFocus(true);
                 Advance(now);
@@ -376,12 +380,35 @@ public static class TrialTelemetryChecks
         }
     }
 
-    static void AdvanceTutorial(GameUI ui)
+    static void AdvanceTutorial(GameApplication app)
     {
+        var ui = app.ui;
+        var tutorial = app.tutorial;
+        tutorial.ApplyFastDurationsForTest(0.03f);
         if (ui.tutorialFirst.gameObject.activeInHierarchy)
-            ui.tutorialFirst.nextButton.onClick.Invoke();
+        {
+            if (tutorial.CurrentStage == TutorialController.Stage.NarrativeIntro &&
+                ui.tutorialFirst.narrativeIntro != null && ui.tutorialFirst.narrativeIntro.advanceButton != null &&
+                ui.tutorialFirst.narrativeIntro.advanceButton.IsInteractable())
+                ui.tutorialFirst.narrativeIntro.advanceButton.onClick.Invoke();
+            else if (tutorial.AdvanceUnlocked && ui.tutorialFirst.nextButton != null && ui.tutorialFirst.nextButton.IsInteractable())
+                ui.tutorialFirst.nextButton.onClick.Invoke();
+        }
         else if (ui.tutorialSecond.gameObject.activeInHierarchy)
-            ui.tutorialSecond.nextButton.onClick.Invoke();
+        {
+            if (tutorial.CurrentStage == TutorialController.Stage.GuidedCompatible &&
+                tutorial.CurrentGuidedStep == TutorialController.GuidedSubStep.AwaitGuidedResponse &&
+                ui.tutorialSecond.servesButton != null && ui.tutorialSecond.servesButton.IsInteractable())
+                ui.tutorialSecond.servesButton.onClick.Invoke();
+            else if (tutorial.CurrentStage == TutorialController.Stage.GuidedIncompatible &&
+                tutorial.CurrentGuidedStep == TutorialController.GuidedSubStep.AwaitGuidedResponse &&
+                ui.tutorialSecond.rejectsButton != null && ui.tutorialSecond.rejectsButton.IsInteractable())
+                ui.tutorialSecond.rejectsButton.onClick.Invoke();
+            else if (tutorial.CurrentStage == TutorialController.Stage.IndependentPractice &&
+                ui.tutorialSecond.servesButton != null && ui.tutorialSecond.servesButton.IsInteractable() &&
+                ui.tutorialSecond.rejectsButton != null && ui.tutorialSecond.rejectsButton.IsInteractable())
+                (tutorial.IndependentPracticeExpectedServes ? ui.tutorialSecond.servesButton : ui.tutorialSecond.rejectsButton).onClick.Invoke();
+        }
     }
 
     static void Respond(GameApplication app, bool serves)

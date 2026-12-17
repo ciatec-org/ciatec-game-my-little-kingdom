@@ -28,6 +28,10 @@ namespace MeuPequenoReino
         const float MaximumFrameSeconds = .1f;
 
         [SerializeField] internal TrialTimeoutConfig timeoutConfig;
+        [Tooltip("Optional calm stabilization interval (seconds) applied strictly BEFORE experimental stimulus reveal so all decorative motion is frozen prior to visibility.")]
+        [SerializeField, Min(0f)] internal float preRevealStabilizationSeconds = 0.15f;
+        [Tooltip("Blocks all access to the village (UI button, keyboard and Pause callback) until the initial construction activity is completed.")]
+        [SerializeField] internal bool restrictVillageBeforeFirstCompletion = true;
 
         bool bound, waitForInputRelease;
         TrialStateMachine machine;
@@ -38,6 +42,16 @@ namespace MeuPequenoReino
         internal Func<TimingSample> ReadTiming { get; set; } = ReadUnityTiming;
         public TrialState? State => machine?.State;
         public double? ResponseTimingOrigin { get; private set; }
+        public bool IsMeasuring => CanRespond;
+        public bool IsStabilizingForReveal { get; private set; }
+        public bool CanPauseToVillage => !restrictVillageBeforeFirstCompletion || (session != null && session.CompletedBuildings > 0);
+        public bool AllowsEnvironmentalAdvance =>
+            ShowingTrial && !session.Paused && State == TrialState.TRIAL_SETUP &&
+            !IsMeasuring && !IsStabilizingForReveal &&
+            (ui.trial.portrait == null || !ui.trial.portrait.HasArrived ||
+             (ui.trial.villagerQueue != null && ui.trial.villagerQueue.IsAdvancing));
+        public double LastFreezeBeforeRevealTime { get; private set; }
+        public double LastStimulusRevealTime { get; private set; }
         public bool Busy => machine != null && !session.Paused &&
             State != TrialState.TRIAL_END && !ResponseTimingOrigin.HasValue;
 
@@ -116,24 +130,48 @@ namespace MeuPequenoReino
             var definition = kingdom.buildings[session.CurrentBuilding];
             var trial = kingdom.GetTrial(session);
             var view = ui.trial;
-            view.buildingName.text = definition.displayName;
-            view.ShowProgress(session.Pieces(session.CurrentBuilding), definition.requiredPieces);
+            if (view.buildingName != null)
+                view.buildingName.text = definition.displayName;
+            view.ShowProgress(session.Pieces(session.CurrentBuilding), definition.requiredPieces, animateLatest: false);
             view.candidatePanel.color = new Color32(241, 230, 200, 255);
-            view.feedback.text = ObserveAgain;
+            view.SetVillageReturnAllowed(CanPauseToVillage);
+            view.SetResponseFeedback(null, string.Empty);
             view.reference.Present(trial.model, false, Quaternion.identity);
             view.candidate.Present(trial.model, !trial.structuralMatch, Quaternion.AngleAxis(trial.rotation, ToUnityAxis(trial.rotationAxis)));
             view.reference.gameObject.SetActive(false);
             view.candidate.gameObject.SetActive(false);
             view.SetInteraction(false);
-            view.portrait.Present(100 + trial.model.modelId, !resuming);
+            view.SetPresentationFrozen(false);
+            if (resuming)
+                view.SyncEnvironmentImmediate();
+            view.PresentActiveVillager(100 + trial.model.modelId, !resuming);
             StartCoroutine(Reveal(resuming));
         }
 
         IEnumerator Reveal(bool resuming)
         {
             while (ShowingTrial && (!ui.trial.portrait.HasArrived ||
+                (ui.trial.villagerQueue != null && ui.trial.villagerQueue.IsAdvancing) ||
                 !ObserveStableFrame(ReadTiming()) || !InputReleased()))
                 yield return null;
+            if (!ShowingTrial)
+                yield break;
+
+            // Freeze ALL decorative environmental and character motion STRICTLY BEFORE revealing
+            // the experimental stimuli, then hold a calm condition-independent stabilization beat.
+            IsStabilizingForReveal = true;
+            ui.trial.SetPresentationFrozen(true);
+            LastFreezeBeforeRevealTime = ReadTiming().Now;
+            if (preRevealStabilizationSeconds > 0f)
+            {
+                double stabilizeUntil = ReadTiming().Now + preRevealStabilizationSeconds;
+                while (ShowingTrial && ReadTiming().Now < stabilizeUntil)
+                {
+                    if (!ObserveStableFrame(ReadTiming()) || !InputReleased())
+                        stabilizeUntil = ReadTiming().Now + preRevealStabilizationSeconds;
+                    yield return null;
+                }
+            }
             if (!ShowingTrial)
                 yield break;
 
@@ -144,6 +182,7 @@ namespace MeuPequenoReino
                     trial.model.modelId, trial.structuralMatch, trial.rotation, AxisName(ToUnityAxis(trial.rotationAxis)),
                     ReadTiming().Now);
             }
+            LastStimulusRevealTime = ReadTiming().Now;
             ui.trial.reference.gameObject.SetActive(true);
             ui.trial.candidate.gameObject.SetActive(true);
             yield return AwaitResponseFrame();
@@ -197,7 +236,11 @@ namespace MeuPequenoReino
                     _ => false
                 };
                 if (active && State == TrialState.TRIAL_ACTIVE)
+                {
                     ResponseTimingOrigin = timing.Now;
+                    IsStabilizingForReveal = false;
+                    view.SetPresentationFrozen(true);
+                }
                 break;
             }
             RenderPipelineManager.endCameraRendering -= OnStimulusCameraRendered;
@@ -223,6 +266,7 @@ namespace MeuPequenoReino
             StopAllCoroutines();
             RenderPipelineManager.endCameraRendering -= OnStimulusCameraRendered;
             ResponseTimingOrigin = null;
+            IsStabilizingForReveal = false;
         }
 
         internal void CancelTrial()
@@ -230,7 +274,10 @@ namespace MeuPequenoReino
             CancelPresentation();
             machine = null;
             if (ui != null && ui.trial != null)
+            {
                 ui.trial.SetInteraction(false);
+                ui.trial.SetPresentationFrozen(false);
+            }
         }
 
         void OnDisable() => CancelTrial();
@@ -250,7 +297,9 @@ namespace MeuPequenoReino
                 return true;
 
             var input = EventSystem.current?.currentInputModule as InputSystemUIInputModule;
-            if (Mouse.current?.leftButton.isPressed == true || input?.submit?.action?.IsPressed() == true)
+            if (Mouse.current?.leftButton.isPressed == true ||
+                input?.submit?.action?.IsPressed() == true ||
+                UIKeyboardNavigator.IsAnyConfirmKeyPressed())
                 return false;
 
             waitForInputRelease = false;
@@ -296,6 +345,8 @@ namespace MeuPequenoReino
             CancelPresentation();
             var view = ui.trial;
             view.SetInteraction(false);
+            view.SetPresentationFrozen(true);
+            view.SetResponseFeedback(null, string.Empty);
             view.reference.gameObject.SetActive(false);
             view.candidate.gameObject.SetActive(false);
             telemetry.InterruptTrial(now);
@@ -332,7 +383,10 @@ namespace MeuPequenoReino
             if (!machine.TryReceiveResponse())
                 return;
             ResponseTimingOrigin = null;
+            waitForInputRelease = true;
             ui.trial.SetInteraction(false);
+            // Keep environmental clock paused during response feedback (advances only during villager transitions or village).
+            ui.trial.environment?.SetExternalFreeze(true);
             var definition = kingdom.buildings[session.CurrentBuilding];
             var trial = kingdom.GetTrial(session);
             bool correct = session.IsCorrect(serves);
@@ -347,21 +401,34 @@ namespace MeuPequenoReino
         {
             if (!correct)
             {
-                ui.trial.feedback.text = "Vamos observar mais uma vez.";
+                // Calm non-verbal retry symbol (neutral amber circular arrow), keeping internal diagnostic string only.
+                ui.trial.SetResponseFeedback(false, "Vamos observar mais uma vez.");
                 yield return new WaitForSecondsRealtime(1.2f);
                 if (!ShowingTrial)
                     yield break;
-                ui.trial.feedback.text = ObserveAgain;
+                ui.trial.SetResponseFeedback(null, string.Empty);
+                ui.trial.SetPresentationFrozen(true);
+                while (ShowingTrial && !InputReleased())
+                    yield return null;
+                if (!ShowingTrial)
+                    yield break;
                 activeElapsed = 0;
                 yield return AwaitResponseFrame();
                 yield break;
             }
 
-            ui.trial.feedback.text = structuralMatch ? "Isso! É a mesma peça, em outra posição." : "Isso! A peça espelhada é diferente.";
-            ui.trial.candidatePanel.color = structuralMatch ? new Color32(217, 232, 200, 255) : new Color32(231, 220, 194, 255);
+            // Positive calm green checkmark for BOTH correct acceptance (SERVE) and correct rejection (NAO_SERVE).
+            ui.trial.SetResponseFeedback(true, structuralMatch ? "Isso! É a mesma peça, em outra posição." : "Isso! A peça espelhada é diferente.");
+            ui.trial.portrait?.SetFrozen(false);
+            ui.trial.BeginActiveVillagerDeparture();
             int building = session.CurrentBuilding;
+            int piecesBefore = session.Pieces(building);
             var result = session.ApplyCorrectAnswer();
+            int piecesAfter = session.Pieces(building);
+            if (piecesAfter > piecesBefore)
+                ui.trial.ShowProgress(piecesAfter, kingdom.buildings[building].requiredPieces, animateLatest: true);
             yield return new WaitForSecondsRealtime(1.2f);
+            ui.trial.SetResponseFeedback(null, string.Empty);
             machine.TryFinishFeedback();
             if (result == AnswerResult.BuildingCompleted)
             {
@@ -376,6 +443,9 @@ namespace MeuPequenoReino
 
         public void Pause()
         {
+            // Functional restriction: village is strictly inaccessible during initial construction activity.
+            if (!CanPauseToVillage)
+                return;
             if (!TryGetActiveTime(out double now, out double elapsed))
                 return;
             if (!session.Pause())
@@ -384,6 +454,7 @@ namespace MeuPequenoReino
             activeElapsed = elapsed;
             ResponseTimingOrigin = null;
             ui.trial.SetInteraction(false);
+            ui.trial.SetPresentationFrozen(true);
             Debug.Log($"building={kingdom.buildings[session.CurrentBuilding].id} candidate_index={session.CandidateIndex} trial_status=PAUSED");
             telemetry.PauseTrial(now);
             paused?.Invoke();
