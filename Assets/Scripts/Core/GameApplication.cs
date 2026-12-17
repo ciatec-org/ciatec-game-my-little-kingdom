@@ -32,6 +32,10 @@ namespace MeuPequenoReino
             ui.menu.startButton.onClick.AddListener(StartTutorial);
             ui.observatory.backButton.onClick.AddListener(ReturnToVillage);
             ui.village.actionButton.onClick.AddListener(VillageAction);
+            if (ui.village.restartButton != null)
+                ui.village.restartButton.onClick.AddListener(RestartFromVillage);
+            if (ui.village.constructionDialog != null)
+                ui.village.constructionDialog.Initialize(ConfirmSelectedBuilding, CancelSelectedBuilding);
             tutorial.Initialize(ui, definition.firstBuilding.trials[0].model, () => StartBuilding(definition.IndexOf(definition.firstBuilding)));
             ui.menu.startButton.interactable = false;
             if (!SceneManager.GetSceneByName(definition.villageScene).isLoaded)
@@ -46,6 +50,7 @@ namespace MeuPequenoReino
             village.Initialize(Session, definition);
             village.Selected = SelectBuilding;
             village.gameObject.SetActive(false);
+            ui.village.BindVillage(village);
             ui.menu.ShowScenery(village);
             Village = village;
             ui.menu.startButton.interactable = true;
@@ -68,7 +73,7 @@ namespace MeuPequenoReino
             if (Village.Busy || trials.Busy || !Session.StartBuilding(index))
                 return;
             OpenTelemetry();
-            selected = -1;
+            CloseConstructionDialog();
             Village.gameObject.SetActive(false);
             trials.Present(false);
         }
@@ -80,7 +85,7 @@ namespace MeuPequenoReino
 
         IEnumerator ShowConstruction(int index)
         {
-            selected = -1;
+            CloseConstructionDialog();
             Session.Screen = GameScreen.BuildingComplete;
             Village.gameObject.SetActive(true);
             Village.Refresh();
@@ -96,7 +101,7 @@ namespace MeuPequenoReino
         public void ShowVillage()
         {
             Session.Screen = Session.Complete ? GameScreen.FinalVillage : GameScreen.Village;
-            selected = -1;
+            CloseConstructionDialog();
             Village.gameObject.SetActive(true);
             Village.Refresh();
             ui.Show(Session.Screen);
@@ -111,6 +116,7 @@ namespace MeuPequenoReino
             {
                 if (building.definition.opensObservatory)
                 {
+                    CloseConstructionDialog();
                     Session.Screen = GameScreen.Observatory;
                     Village.gameObject.SetActive(false);
                     ui.Show(Session.Screen);
@@ -121,10 +127,51 @@ namespace MeuPequenoReino
 
             if (Session.Paused)
                 return;
-            selected = building.Index;
+
+            bool unlocked = Session.IsUnlocked(building.Index);
+            selected = unlocked ? building.Index : -1;
             foreach (var b in Village.buildings)
                 b.SetSelected(b == building);
+
+            if (ui.village.constructionDialog != null)
+            {
+                if (Village.cameraDrag != null)
+                    Village.cameraDrag.InputBlocked = true;
+                if (unlocked)
+                    ui.village.constructionDialog.ShowAvailable(building.definition);
+                else
+                    ui.village.constructionDialog.ShowLocked(building.definition, Session, definition);
+            }
             RefreshHUD();
+        }
+
+        void ConfirmSelectedBuilding()
+        {
+            if (Village == null || Village.Busy || Session.Paused || selected < 0 || !Session.IsUnlocked(selected))
+                return;
+            int target = selected;
+            CloseConstructionDialog();
+            StartBuilding(target);
+        }
+
+        void CancelSelectedBuilding()
+        {
+            CloseConstructionDialog();
+            RefreshHUD();
+        }
+
+        void CloseConstructionDialog()
+        {
+            selected = -1;
+            if (ui != null && ui.village != null && ui.village.constructionDialog != null)
+                ui.village.constructionDialog.Hide();
+            if (Village != null)
+            {
+                if (Village.cameraDrag != null)
+                    Village.cameraDrag.InputBlocked = false;
+                foreach (var b in Village.buildings)
+                    b.SetSelected(false);
+            }
         }
 
         void ReturnToVillage()
@@ -136,16 +183,17 @@ namespace MeuPequenoReino
         {
             if (Village.Busy)
                 return;
-            if (Session.Complete)
+            if (Session.Paused)
             {
-                Restart();
+                CloseConstructionDialog();
+                Village.gameObject.SetActive(false);
+                trials.Resume();
                 return;
             }
 
-            if (Session.Paused)
+            if (Session.Complete)
             {
-                Village.gameObject.SetActive(false);
-                trials.Resume();
+                Restart();
                 return;
             }
 
@@ -153,37 +201,16 @@ namespace MeuPequenoReino
                 StartBuilding(selected);
         }
 
+        void RestartFromVillage()
+        {
+            if (Village.Busy || !Session.Complete)
+                return;
+            Restart();
+        }
+
         void RefreshHUD()
         {
-            var hud = ui.village;
-            hud.heading.text = $"MEU PEQUENO REINO   {Session.CompletedBuildings}/{definition.buildings.Length}";
-            hud.actionButton.gameObject.SetActive(true);
-            if (Session.Screen == GameScreen.BuildingComplete)
-            {
-                hud.message.text = "CONSTRUINDO...";
-                hud.actionButton.gameObject.SetActive(false);
-            }
-            else if (Session.Complete)
-            {
-                hud.message.text = "REINO CONCLUÍDO!";
-                hud.actionLabel.text = "REINICIAR";
-            }
-            else if (Session.Paused)
-            {
-                var b = definition.buildings[Session.CurrentBuilding];
-                hud.message.text = $"{b.displayName}   {Session.Pieces(Session.CurrentBuilding)}/{b.requiredPieces}";
-                hud.actionLabel.text = "RETOMAR";
-            }
-            else if (selected >= 0)
-            {
-                hud.message.text = definition.buildings[selected].displayName;
-                hud.actionLabel.text = "INICIAR";
-            }
-            else
-            {
-                hud.message.text = "ESCOLHA UMA CONSTRUÇÃO";
-                hud.actionButton.gameObject.SetActive(false);
-            }
+            ui.village.Refresh(Session, Village != null && Village.Busy);
         }
 
         public void Restart()
@@ -191,12 +218,10 @@ namespace MeuPequenoReino
             StopAllCoroutines();
             EndTelemetry();
             StartSession();
-            selected = -1;
+            CloseConstructionDialog();
             Village.ResetView();
             Village.Initialize(Session, definition);
             Village.gameObject.SetActive(false);
-            foreach (var b in Village.buildings)
-                b.SetSelected(false);
             ui.Show(GameScreen.Menu);
             ui.menu.ShowScenery(Village);
         }

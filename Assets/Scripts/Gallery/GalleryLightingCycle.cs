@@ -62,6 +62,7 @@ namespace MeuPequenoReino.Gallery
 
         private float ActiveCycleSeconds => menuLighting ? MenuCycleSeconds : Mathf.Max(1f, cycleSeconds);
         public float NightFactor => sampledLook.NightFactor;
+        public float CyclePosition { get; private set; } = .25f;
 
         public void UseInGame() => previewControls = false;
 
@@ -74,7 +75,9 @@ namespace MeuPequenoReino.Gallery
             observedPeriod = selectedPeriod = Period.Afternoon;
             cycleOrigin = menu ? now : gameplayStartedAt;
             blendStartedAt = now - Mathf.Max(.05f, manualBlendSeconds);
-            Apply(AtCyclePosition((now - cycleOrigin) / observedDuration + .25));
+            double pos = (now - cycleOrigin) / observedDuration + .25;
+            CyclePosition = (float)(pos - Math.Floor(pos));
+            Apply(AtCyclePosition(pos));
         }
 
         private readonly struct Look
@@ -153,6 +156,7 @@ namespace MeuPequenoReino.Gallery
             blendStartedAt = now - Mathf.Max(.05f, manualBlendSeconds);
             nextSample = now;
             sampledLook = Preset(selectedPeriod);
+            CyclePosition = (int)selectedPeriod * .25f;
             blendFrom = sampledLook;
             Apply(sampledLook);
         }
@@ -289,8 +293,12 @@ namespace MeuPequenoReino.Gallery
                 observedDuration = duration;
             }
 
+            double goalPos = automatic
+                ? (now - cycleOrigin) / duration + (int)selectedPeriod * .25
+                : (int)selectedPeriod * .25;
+            CyclePosition = (float)(goalPos - Math.Floor(goalPos));
             var goal = automatic
-                ? AtCyclePosition((now - cycleOrigin) / duration + (int)selectedPeriod * .25)
+                ? AtCyclePosition(goalPos)
                 : Preset(selectedPeriod);
             float weight = Ease((float)((now - blendStartedAt) / Mathf.Max(.05f, manualBlendSeconds)));
             Apply(Look.Blend(blendFrom, goal, weight));
@@ -309,6 +317,7 @@ namespace MeuPequenoReino.Gallery
         {
             if (ambientSprites == null)
                 CacheScenery();
+            CyclePosition = normalizedPosition - Mathf.Floor(normalizedPosition);
             Apply(AtCyclePosition(normalizedPosition));
         }
 

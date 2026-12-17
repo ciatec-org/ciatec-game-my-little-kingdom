@@ -17,6 +17,7 @@ namespace MeuPequenoReino
         public bool Busy { get; private set; }
         public VillagePrototype Composition { get; private set; }
         public VillageAuthoringLayout Layout { get; private set; }
+        public GalleryLightingCycle Lighting => lighting;
         public Action<VillageBuilding> Selected;
 
         KingdomDefinition definition;
@@ -128,7 +129,7 @@ namespace MeuPequenoReino
 
         public void Select(VillageBuilding building)
         {
-            if (Busy || cameraDrag.DraggedThisGesture || building.IsCastle || !Session.IsUnlocked(building.Index))
+            if (Busy || cameraDrag.DraggedThisGesture || cameraDrag.InputBlocked || building.IsCastle)
                 return;
             if (Session.Paused && !building.Built)
                 return;
@@ -172,6 +173,16 @@ namespace MeuPequenoReino
             if (revealingArt != null)
                 revealingArt.localScale = revealingScale;
             revealingArt = null;
+        }
+
+        public void RecenterView()
+        {
+            if (Busy || Layout == null)
+                return;
+            viewCenter = Layout.PresentationCenter;
+            viewSize = 8.4f;
+            if (cameraDrag != null && cameraDrag.enabled)
+                cameraDrag.SetView(viewCenter, viewSize);
         }
 
         public void ResetView()

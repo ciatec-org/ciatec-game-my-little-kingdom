@@ -16,11 +16,16 @@ namespace MeuPequenoReino
         public Button button;
         public Image labelBackground;
         public Text label;
+        public Image plotIcon;
+        public Image padlockBadge;
+        public VillageBuildingArtCatalog artCatalog;
         GameSession session;
         KingdomDefinition kingdom;
         Action<VillageBuilding> selected;
         [SerializeField] string lotId;
         bool bound;
+        bool isSelected;
+        Sprite markerPlateSprite;
         public string LotId => lotId;
         public bool IsCastle => definition == null;
         public int Index => IsCastle ? -1 : kingdom.IndexOf(definition);
@@ -38,24 +43,52 @@ namespace MeuPequenoReino
             if (completedArt == null || !isBridge && plotArt == null)
                 throw new InvalidOperationException($"Arte incompleta para o lote {lotId}.");
 
-            Vector3 anchor = placement.PositionInStage(false);
-            if (placement.HasEntrance)
-                anchor = layout.Point(placement.Entrance(layout, false));
+            Vector3 anchor;
             if (isBridge)
             {
-                var roads = layout.Navigation(false);
-                var deck = placement.Deck(layout).ToArray();
-                var bank = deck.SelectMany(cell => VillageAuthoringLayout.Steps.Select(step => cell + step))
-                    .Where(cell => !deck.Contains(cell) && roads.ContainsKey(cell) && layout.IsGround(cell))
-                    .OrderBy(cell => ((Vector2)cell - layout.Town.center).sqrMagnitude)
-                    .Select(cell => (Vector2Int?)cell)
-                    .FirstOrDefault();
-                if (bank.HasValue)
-                    anchor = layout.Point(bank.Value);
+                anchor = ComputeBridgeCenter(layout, placement);
             }
+            else
+            {
+                anchor = ComputeLotCenter(layout, placement);
+            }
+
             transform.position = anchor;
             foreach (var canvas in GetComponentsInChildren<Canvas>(true))
                 canvas.worldCamera = camera;
+        }
+
+        static Vector3 ComputeBridgeCenter(VillageAuthoringLayout layout, VillagePlacement placement)
+        {
+            var deck = placement.Deck(layout).ToArray();
+            if (deck.Length == 0)
+                return placement.PositionInStage(false);
+
+            var waterCells = deck.Where(layout.IsWater).ToArray();
+            var sample = waterCells.Length > 0 ? waterCells : deck;
+            Vector3 sum = Vector3.zero;
+            for (int i = 0; i < sample.Length; i++)
+                sum += layout.Point(sample[i]);
+            return sum / sample.Length;
+        }
+
+        static Vector3 ComputeLotCenter(VillageAuthoringLayout layout, VillagePlacement placement)
+        {
+            var fp = placement.Footprint(layout, false);
+            if (fp.width <= 0 || fp.height <= 0)
+                return placement.PositionInStage(false);
+
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            for (int y = fp.yMin; y < fp.yMax; y++)
+            {
+                for (int x = fp.xMin; x < fp.xMax; x++)
+                {
+                    sum += layout.Point(new Vector2Int(x, y));
+                    count++;
+                }
+            }
+            return count > 0 ? sum / count : placement.PositionInStage(false);
         }
 
         public void Initialize(GameSession gameSession, KingdomDefinition kingdomDefinition, Action<VillageBuilding> onSelected)
@@ -63,6 +96,8 @@ namespace MeuPequenoReino
             session = gameSession;
             kingdom = kingdomDefinition;
             selected = onSelected;
+            if (labelBackground != null && markerPlateSprite == null)
+                markerPlateSprite = labelBackground.sprite;
             if (!bound && button != null)
             {
                 button.onClick.AddListener(Click);
@@ -78,16 +113,92 @@ namespace MeuPequenoReino
             completedArt.SetActive(built);
             if (plotArt != null)
                 plotArt.SetActive(!built);
-            string status = IsCastle ? "PRONTO" : !session.IsUnlocked(Index) ? "CONSTRUA A " + definition.prerequisite.displayName.ToUpperInvariant() : built ? (definition.opensObservatory ? "ABRIR" : "PRONTO") : session.CurrentBuilding == Index ? $"EM ANDAMENTO {session.Pieces(Index)}/{definition.requiredPieces}" : "DISPONÍVEL";
-            label.text = (IsCastle ? "CASTELO" : definition.displayName) + "\n" + status;
-            bool allowed = !IsCastle && !busy && session.IsUnlocked(Index) && (built ? definition.opensObservatory : !session.Paused);
+
+            bool unlocked = !IsCastle && session.IsUnlocked(Index);
+            bool showVisualMarker = !IsCastle && !built;
+            bool keepInvisibleHitbox = !IsCastle && built && definition.opensObservatory;
+
+            if (button != null)
+                button.gameObject.SetActive(showVisualMarker || keepInvisibleHitbox);
+
+            // Never display text labels on world-space construction markers.
+            if (label != null)
+            {
+                label.text = "";
+                label.gameObject.SetActive(false);
+            }
+
+            if (plotIcon != null)
+            {
+                if (showVisualMarker && artCatalog != null)
+                {
+                    artCatalog.TryGet(definition, out var icon, out var silhouette);
+                    plotIcon.sprite = silhouette != null ? silhouette : icon;
+                    plotIcon.color = Color.black;
+                    plotIcon.preserveAspect = true;
+                    plotIcon.enabled = plotIcon.sprite != null;
+                    plotIcon.gameObject.SetActive(true);
+                }
+                else
+                {
+                    plotIcon.enabled = false;
+                    plotIcon.gameObject.SetActive(false);
+                }
+            }
+
+            if (padlockBadge != null)
+                padlockBadge.gameObject.SetActive(showVisualMarker && !unlocked);
+
+            if (labelBackground != null)
+            {
+                if (showVisualMarker)
+                {
+                    if (markerPlateSprite != null)
+                        labelBackground.sprite = markerPlateSprite;
+                    labelBackground.enabled = true;
+                }
+                else if (keepInvisibleHitbox)
+                {
+                    // Completed Observatory remains clickable on the building itself with zero visible marker/plate/label.
+                    labelBackground.sprite = null;
+                    labelBackground.color = new Color(1f, 1f, 1f, 0f);
+                    labelBackground.enabled = true;
+                }
+                else
+                {
+                    labelBackground.enabled = false;
+                }
+            }
+
+            // Both available and locked unfinished plots are selectable (locked plots open the dependency dialog without confirmation).
+            bool allowed = (showVisualMarker || keepInvisibleHitbox) && !busy && (built ? definition.opensObservatory : !session.Paused);
             if (button != null)
                 button.interactable = allowed;
+
+            if (showVisualMarker)
+                ApplySignColor(isSelected, unlocked, built);
         }
 
         public void SetSelected(bool selected)
         {
-            labelBackground.color = selected ? new Color32(75, 99, 144, 255) : new Color32(39, 54, 50, 232);
+            isSelected = selected;
+            bool built = session != null && kingdom != null && Built;
+            if (built || IsCastle)
+                return;
+            bool unlocked = session != null && kingdom != null && session.IsUnlocked(Index);
+            ApplySignColor(isSelected, unlocked, false);
+        }
+
+        void ApplySignColor(bool selected, bool unlocked, bool built)
+        {
+            if (labelBackground == null || built)
+                return;
+            if (selected)
+                labelBackground.color = new Color32(255, 244, 198, 255);
+            else if (!unlocked)
+                labelBackground.color = new Color32(210, 204, 192, 232);
+            else
+                labelBackground.color = new Color32(255, 255, 255, 240);
         }
     }
 }
