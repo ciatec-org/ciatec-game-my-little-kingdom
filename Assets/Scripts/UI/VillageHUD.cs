@@ -1,12 +1,147 @@
+using System;
+using MeuPequenoReino.Core;
+using MeuPequenoReino.Gallery;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MeuPequenoReino
 {
+    /// <summary>
+    /// Redesigned medieval pixel-art HUD for the playable village.
+    /// Separates visual presentation from gameplay progression, scoring, telemetry, and camera simulation.
+    /// </summary>
     public sealed class VillageHUD : MonoBehaviour
     {
-        public Text heading, message;
+        [Header("Controles principais do HUD")]
+        public Button settingsButton;
+        public VillageDayNightClock dayNightClock;
+        public VillagePopulationPresenter population;
+        public Button greatBookButton;
+        public Button zoomInButton;
+        public Button zoomOutButton;
+        public Button recenterButton;
+
+        [Header("Retorno ao desafio e conclusão")]
+        // Kept named actionButton so existing telemetry/playmode resume entry points remain wired cleanly.
         public Button actionButton;
+        public Button restartButton;
         public Text actionLabel;
+
+        [Header("Diálogo central de seleção")]
+        public VillageConstructionDialog constructionDialog;
+
+        [Header("Cursores da vila")]
+        public VillageCursorController cursorController;
+
+        // Legacy optional references kept null-safe for clean migration without breaking scene deserialization.
+        [HideInInspector] public Text heading;
+        [HideInInspector] public Text message;
+
+        private VillageWorld boundVillage;
+        private bool cameraButtonsWired;
+
+        public bool IsDialogOpen => constructionDialog != null && constructionDialog.IsOpen;
+
+        public void BindVillage(VillageWorld village)
+        {
+            boundVillage = village;
+            if (dayNightClock != null && village != null)
+                dayNightClock.Bind(village.Lighting);
+
+            if (!cameraButtonsWired)
+            {
+                if (zoomInButton != null)
+                    zoomInButton.onClick.AddListener(ZoomIn);
+                if (zoomOutButton != null)
+                    zoomOutButton.onClick.AddListener(ZoomOut);
+                if (recenterButton != null)
+                    recenterButton.onClick.AddListener(RecenterCamera);
+                cameraButtonsWired = true;
+            }
+
+            // Unavailable future features remain explicitly disabled until their screens are implemented.
+            if (settingsButton != null)
+                settingsButton.interactable = false;
+            if (greatBookButton != null)
+                greatBookButton.interactable = false;
+        }
+
+        public void Refresh(GameSession session, bool busy)
+        {
+            if (session == null)
+                return;
+
+            if (population != null)
+                population.Refresh(session.TotalPoints);
+
+            if (dayNightClock != null && boundVillage != null)
+                dayNightClock.Bind(boundVillage.Lighting);
+
+            // Return-to-trial button is visible ONLY when an existing trial can be resumed.
+            bool canResume = session.Paused && !busy && session.Screen != GameScreen.BuildingComplete;
+            if (actionButton != null)
+            {
+                actionButton.gameObject.SetActive(canResume);
+                actionButton.interactable = canResume;
+            }
+
+            // Restart control is visible ONLY on the completed FinalVillage screen.
+            bool canRestart = session.Complete && !busy && session.Screen == GameScreen.FinalVillage;
+            if (restartButton != null)
+            {
+                restartButton.gameObject.SetActive(canRestart);
+                restartButton.interactable = canRestart;
+            }
+
+            if (actionLabel != null)
+                actionLabel.text = canRestart ? "REINICIAR" : "";
+
+            // Unavailable future features stay explicitly disabled.
+            if (settingsButton != null)
+                settingsButton.interactable = false;
+            if (greatBookButton != null)
+                greatBookButton.interactable = false;
+
+            RefreshCameraButtons(busy);
+        }
+
+        private void LateUpdate()
+        {
+            if (boundVillage == null)
+                return;
+            RefreshCameraButtons(boundVillage.Busy);
+        }
+
+        private void RefreshCameraButtons(bool busy)
+        {
+            bool blocked = busy || IsDialogOpen || boundVillage == null || boundVillage.cameraDrag == null;
+            if (zoomInButton != null)
+                zoomInButton.interactable = !blocked && boundVillage.cameraDrag.CanZoomIn;
+            if (zoomOutButton != null)
+                zoomOutButton.interactable = !blocked && boundVillage.cameraDrag.CanZoomOut;
+            if (recenterButton != null)
+                recenterButton.interactable = !blocked;
+        }
+
+        private void ZoomIn()
+        {
+            if (boundVillage == null || boundVillage.Busy || IsDialogOpen || boundVillage.cameraDrag == null)
+                return;
+            boundVillage.cameraDrag.ZoomByStep(1.5f);
+        }
+
+        private void ZoomOut()
+        {
+            if (boundVillage == null || boundVillage.Busy || IsDialogOpen || boundVillage.cameraDrag == null)
+                return;
+            boundVillage.cameraDrag.ZoomByStep(-1.5f);
+        }
+
+        private void RecenterCamera()
+        {
+            if (boundVillage == null || boundVillage.Busy || IsDialogOpen)
+                return;
+            boundVillage.RecenterView();
+        }
     }
 }

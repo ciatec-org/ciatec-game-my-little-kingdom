@@ -237,9 +237,21 @@ public static class VillageInteractionChecks
             else if (stage == 10 && elapsed > .35)
             {
                 var bridge = world.buildings.First(b => b.isBridge);
-                Check(app.ui.village.actionButton.gameObject.activeInHierarchy && app.ui.village.message.text == bridge.definition.displayName, "Mouse click selects a construction through its world-space UI");
+                var dialog = app.ui.village.constructionDialog;
+                Check(dialog != null && dialog.IsOpen && !dialog.IsLockedView && dialog.DisplayedBuilding == bridge.definition,
+                    "Mouse click selects a construction and opens confirmation dialog");
+                Check(world.cameraDrag.InputBlocked && (EventSystem.current == null || EventSystem.current.sendNavigationEvents),
+                    "Confirmation dialog blocks village camera input and enables dialog keyboard navigation");
+                Check(VillagePopulationPresenter.ConvertScoreToPopulation(0) == 0 &&
+                    VillagePopulationPresenter.ConvertScoreToPopulation(99) == 0 &&
+                    VillagePopulationPresenter.ConvertScoreToPopulation(100) == 1 &&
+                    VillagePopulationPresenter.ConvertScoreToPopulation(299) == 2,
+                    "Provisional population conversion rounds down at 100 points per inhabitant");
+                Check(app.ui.village.dayNightClock != null &&
+                    Mathf.Abs(app.ui.village.dayNightClock.SynchronizedCyclePosition - world.Lighting.CyclePosition) < 0.02f,
+                    "Visual day/night clock stays synchronized with GalleryLightingCycle");
                 Canvas.ForceUpdateCanvases();
-                var buttonRect = (RectTransform)app.ui.village.actionButton.transform;
+                var buttonRect = (RectTransform)dialog.confirmButton.transform;
                 start = RectTransformUtility.WorldToScreenPoint(null, buttonRect.TransformPoint(buttonRect.rect.center));
                 State(start, false);
                 Stage(11);
@@ -257,7 +269,7 @@ public static class VillageInteractionChecks
             else if (stage == 13 && elapsed > .35)
             {
                 var bridge = world.buildings.First(b => b.isBridge);
-                Check(app.Session.Screen == GameScreen.Trial && app.Session.CurrentBuilding == app.definition.IndexOf(bridge.definition), "Mouse click on HUD starts selected construction");
+                Check(app.Session.Screen == GameScreen.Trial && app.Session.CurrentBuilding == app.definition.IndexOf(bridge.definition), "Mouse click on confirmation dialog starts selected construction");
                 Check(EventSystem.current == null || EventSystem.current.sendNavigationEvents,
                     "Entering trial restores UI navigation events without conflict");
                 File.AppendAllText("Migration/interaction-validation.txt", "COMPLETE — input and village interactions passed\n");
