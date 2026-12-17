@@ -7,8 +7,8 @@ namespace MeuPequenoReino
 {
     /// <summary>
     /// True persistent-identity FIFO continuous narrative villager queue using a bounded, reusable object pool.
-    /// Every villager keeps its exact VillagerAppearance (skin, hair, shirt, trousers) from doorway entrance
-    /// through each single-file waiting slot up to the counter and departure. Strictly decoupled from
+    /// Every villager keeps its exact VillagerAppearance (skin, face variant, eyes, hair, garment) from doorway
+    /// entrance through each single-file waiting slot up to the counter and departure. Strictly decoupled from
     /// remaining stimuli, CandidateIndex, modelId, expected answers, score or streak.
     /// </summary>
     public sealed class TrialVillagerQueueView : MonoBehaviour
@@ -19,26 +19,40 @@ namespace MeuPequenoReino
             public RectTransform root;
             public Image[] upperLayers;
             public Image lowerBodyLayer;
+
+            [Header("Camadas modulares 48x64 (Protótipo A)")]
+            public Image bodyLayer;
+            public Image faceLayer;
+            public Image garmentLayer;
+            public Image hairLayer;
+
             public Vector2 restAnchoredPosition;
             public float restScale = 0.8f;
+
+            [NonSerialized]
+            internal VillagerLayerRenderer modularRenderer;
         }
 
+        [Header("Catálogo modular 48x64 (Protótipo A)")]
+        public VillagerCatalog modularCatalog;
+
+        [Header("Fallback legado (preservado para testes sintéticos)")]
         public PortraitLibrary library;
         public Sprite[] lowerBodyFrames;
         public QueueSlot[] slots = Array.Empty<QueueSlot>();
 
         [Header("Fila em fila única com profundidade e entrada pela porta")]
-        public Color nearQueueTint = new Color(0.58f, 0.54f, 0.58f, 1f);
-        public Color farQueueTint = new Color(0.30f, 0.28f, 0.34f, 0.98f);
-        public Vector2 doorwaySpawnPosition = new Vector2(-292f, 134f);
-        public float doorwaySpawnScale = 0.60f;
+        public Color nearQueueTint = new Color(0.68f, 0.64f, 0.66f, 1f);
+        public Color farQueueTint = new Color(0.38f, 0.35f, 0.40f, 0.98f);
+        public Vector2 doorwaySpawnPosition = new Vector2(-248f, 124f);
+        public float doorwaySpawnScale = 0.62f;
         public float advanceDuration = 1.08f;
 
         private readonly List<VillagerAppearance> waitingIdentities = new();
         private VillagerAppearance activeIdentity;
-        private int nextIdentityCounter;
+        private VillagerAppearanceGenerator appearanceGenerator;
         private int sessionSalt = 419;
-        private System.Random appearanceRng;
+        private bool hasExplicitSalt;
         private bool sessionInitialized;
         private bool pendingPromotion;
         private bool frozen;
@@ -53,6 +67,25 @@ namespace MeuPequenoReino
         public bool IsAdvancing => advancing;
         public bool HasPendingPromotion => pendingPromotion;
         public Color FrontWaitingTint => nearQueueTint;
+        public bool UsesModularCatalog => modularCatalog != null && modularCatalog.IsValid;
+        public int SessionSeedUsed => appearanceGenerator != null ? appearanceGenerator.SeedUsed : sessionSalt;
+
+        public int TotalActiveModularMaterials
+        {
+            get
+            {
+                int total = 0;
+                if (slots != null)
+                {
+                    for (int i = 0; i < slots.Length; i++)
+                    {
+                        if (slots[i]?.modularRenderer != null)
+                            total += slots[i].modularRenderer.ActiveMaterialCount;
+                    }
+                }
+                return total;
+            }
+        }
 
         public VillagerAppearance GetWaitingIdentity(int slotIndex)
         {
@@ -65,21 +98,36 @@ namespace MeuPequenoReino
         public int GetWaitingSlotSeed(int slotIndex) => GetWaitingIdentity(slotIndex).IdentityId;
 
         /// <summary>
-        /// Resets the bounded continuous FIFO queue for a new session with an independent narrative salt.
+        /// Resets the bounded continuous FIFO queue for a new gameplay session with a fresh isolated per-session seed.
         /// </summary>
-        public void ResetForNewSession(int salt = 419)
+        public void ResetForNewSession()
+        {
+            hasExplicitSalt = false;
+            ResetForNewSessionInternal(VillagerAppearanceGenerator.CreateSessionSeed());
+        }
+
+        /// <summary>
+        /// Resets the bounded continuous FIFO queue with an explicit deterministic salt (used by reproducible tests).
+        /// </summary>
+        public void ResetForNewSession(int salt)
+        {
+            hasExplicitSalt = true;
+            ResetForNewSessionInternal(salt);
+        }
+
+        private void ResetForNewSessionInternal(int salt)
         {
             sessionSalt = salt;
-            appearanceRng = new System.Random(unchecked(sessionSalt * 48611 + 97));
-            nextIdentityCounter = 0;
+            EnsureGenerator();
+            appearanceGenerator.Reset(salt);
             waitingIdentities.Clear();
 
-            activeIdentity = GenerateDistinctAppearance(default);
+            activeIdentity = appearanceGenerator.NextAppearance(default);
             VillagerAppearance prev = activeIdentity;
             int capacity = slots != null ? slots.Length : 0;
             for (int i = 0; i < capacity; i++)
             {
-                var next = GenerateDistinctAppearance(prev);
+                var next = appearanceGenerator.NextAppearance(prev);
                 waitingIdentities.Add(next);
                 prev = next;
             }
@@ -117,7 +165,9 @@ namespace MeuPequenoReino
 
             source.EnsureInitializedInternal();
             sessionSalt = source.sessionSalt;
-            nextIdentityCounter = source.nextIdentityCounter;
+            hasExplicitSalt = source.hasExplicitSalt;
+            EnsureGenerator();
+            appearanceGenerator.CopyStateFrom(source.appearanceGenerator);
             activeIdentity = source.activeIdentity;
             waitingIdentities.Clear();
 
@@ -128,7 +178,7 @@ namespace MeuPequenoReino
             while (waitingIdentities.Count < capacity)
             {
                 var prev = waitingIdentities.Count > 0 ? waitingIdentities[waitingIdentities.Count - 1] : activeIdentity;
-                waitingIdentities.Add(GenerateDistinctAppearance(prev));
+                waitingIdentities.Add(appearanceGenerator.NextAppearance(prev));
             }
 
             sessionInitialized = true;
@@ -178,7 +228,6 @@ namespace MeuPequenoReino
                 if (slot == null || slot.root == null)
                     continue;
 
-                // The last waiting slot enters during Phase C when the first villager approaches the counter.
                 if (i + 1 >= count || slots[i + 1] == null)
                 {
                     slot.root.gameObject.SetActive(false);
@@ -246,6 +295,7 @@ namespace MeuPequenoReino
                 return activeIdentity;
 
             pendingPromotion = false;
+            EnsureGenerator();
             if (waitingIdentities.Count > 0)
             {
                 activeIdentity = waitingIdentities[0];
@@ -255,11 +305,11 @@ namespace MeuPequenoReino
                 VillagerAppearance tailPrev = waitingIdentities.Count >= 2
                     ? waitingIdentities[waitingIdentities.Count - 2]
                     : activeIdentity;
-                waitingIdentities[waitingIdentities.Count - 1] = GenerateDistinctAppearance(tailPrev);
+                waitingIdentities[waitingIdentities.Count - 1] = appearanceGenerator.NextAppearance(tailPrev);
             }
             else
             {
-                activeIdentity = GenerateDistinctAppearance(activeIdentity);
+                activeIdentity = appearanceGenerator.NextAppearance(activeIdentity);
             }
 
             advancing = true;
@@ -294,35 +344,58 @@ namespace MeuPequenoReino
             }
         }
 
+        private void EnsureGenerator()
+        {
+            if (appearanceGenerator != null)
+                return;
+
+            int skinCount = UsesModularCatalog ? modularCatalog.SkinCount : 6;
+            int faceCount = UsesModularCatalog ? modularCatalog.FaceVariantCount : 3;
+            int eyeCount = UsesModularCatalog ? modularCatalog.EyeColorCount : 5;
+            int hairStyleCount = UsesModularCatalog ? modularCatalog.HairStyleCount : 9;
+            int hairColorCount = UsesModularCatalog ? modularCatalog.HairColorCount : 7;
+            int garmentStyleCount = UsesModularCatalog ? modularCatalog.GarmentStyleCount : 5;
+            int garmentColorCount = UsesModularCatalog ? modularCatalog.GarmentColorCount : 6;
+
+            appearanceGenerator = new VillagerAppearanceGenerator(
+                skinCount,
+                faceCount,
+                eyeCount,
+                hairStyleCount,
+                hairColorCount,
+                garmentStyleCount,
+                garmentColorCount,
+                hasExplicitSalt ? sessionSalt : (int?)null);
+        }
+
         private void EnsureInitializedInternal()
         {
             if (!sessionInitialized || (slots != null && waitingIdentities.Count != slots.Length))
-                ResetForNewSession(sessionSalt);
-        }
-
-        private VillagerAppearance GenerateDistinctAppearance(VillagerAppearance avoid)
-        {
-            if (appearanceRng == null)
-                appearanceRng = new System.Random(unchecked(sessionSalt * 48611 + 97));
-
-            nextIdentityCounter++;
-            int skin = 0, shirt = 11, hair = 21, lower = 0;
-            for (int attempt = 0; attempt < 6; attempt++)
             {
-                skin = appearanceRng.Next(11);
-                shirt = 11 + appearanceRng.Next(10);
-                hair = 21 + appearanceRng.Next(28);
-                lower = appearanceRng.Next(3);
-                // Keep adjacent villagers easily distinguishable at a glance.
-                if (avoid.IdentityId == 0 || (hair != avoid.HairRow && shirt != avoid.ShirtRow))
-                    break;
+                if (hasExplicitSalt)
+                    ResetForNewSessionInternal(sessionSalt);
+                else
+                    ResetForNewSession();
             }
-            return new VillagerAppearance(nextIdentityCounter, skin, shirt, hair, lower);
         }
 
         private void OnEnable()
         {
             EnsurePopulated();
+        }
+
+        private void OnDestroy()
+        {
+            if (slots == null)
+                return;
+            for (int i = 0; i < slots.Length; i++)
+            {
+                if (slots[i]?.modularRenderer != null)
+                {
+                    slots[i].modularRenderer.Dispose();
+                    slots[i].modularRenderer = null;
+                }
+            }
         }
 
         private void Update()
@@ -334,7 +407,8 @@ namespace MeuPequenoReino
             float duration = Mathf.Max(0.2f, advanceDuration);
             float t = Mathf.Clamp01(advanceElapsed / duration);
             float eased = t * t * (3f - 2f * t);
-            int walkFrame = t >= 1f ? 0 : 1 + Mathf.FloorToInt(advanceElapsed / 0.135f) % 6;
+            int cycleLen = UsesModularCatalog ? 4 : 6;
+            int walkFrame = t >= 1f ? 0 : 1 + Mathf.FloorToInt(advanceElapsed / 0.15f) % cycleLen;
 
             ApplyQueueVisuals(eased, walkFrame);
 
@@ -400,6 +474,25 @@ namespace MeuPequenoReino
 
         private void ApplyVillagerPose(QueueSlot slot, VillagerAppearance appearance, Color tint, int frame)
         {
+            if (UsesModularCatalog && slot.bodyLayer != null)
+            {
+                slot.modularRenderer ??= new VillagerLayerRenderer();
+                slot.modularRenderer.Apply(
+                    modularCatalog,
+                    slot.bodyLayer,
+                    slot.faceLayer,
+                    slot.garmentLayer,
+                    slot.hairLayer,
+                    appearance,
+                    frame,
+                    tint,
+                    visible: true);
+
+                if (slot.lowerBodyLayer != null)
+                    slot.lowerBodyLayer.enabled = false;
+                return;
+            }
+
             if (library == null || library.rows == null || library.rows.Length < 49)
                 return;
 

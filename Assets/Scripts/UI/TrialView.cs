@@ -338,7 +338,10 @@ namespace MeuPequenoReino
         public void SyncEnvironmentImmediate() =>
             environment?.SyncImmediateToAuthoritative();
 
-        public void ResetVillagerQueueForSession(int salt = 419) =>
+        public void ResetVillagerQueueForSession() =>
+            villagerQueue?.ResetForNewSession();
+
+        public void ResetVillagerQueueForSession(int salt) =>
             villagerQueue?.ResetForNewSession(salt);
 
         /// <summary>

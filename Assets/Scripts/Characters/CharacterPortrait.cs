@@ -9,6 +9,13 @@ namespace MeuPequenoReino
         public RectTransform figure;
         public Image[] layers;
 
+        [Header("Catálogo modular 48x64 (Protótipo A — oficina e tutorial)")]
+        public VillagerCatalog modularCatalog;
+        public Image bodyLayer;
+        public Image faceLayer;
+        public Image garmentLayer;
+        public Image hairLayer;
+
         [Header("Extensão opcional de corpo inteiro e percurso no piso")]
         public Image lowerBodyLayer;
         public Sprite[] lowerBodyFrames;
@@ -37,17 +44,38 @@ namespace MeuPequenoReino
         Color appliedTint = Color.white;
         VillagerAppearance currentAppearance;
         bool hasAppearance;
+        VillagerLayerRenderer modularRenderer;
 
         public PortraitLifecycleState LifecycleState => lifecycleState;
         public bool HasArrived => lifecycleState != PortraitLifecycleState.Arriving;
         public bool IsDeparting => lifecycleState == PortraitLifecycleState.Departing;
         public bool IsDepartedHidden => lifecycleState == PortraitLifecycleState.DepartedHidden;
-        public bool IsVisuallyVisible => appliedTint.a > 0.001f && layers != null && layers.Length > 0 && layers[0] != null && layers[0].enabled;
+        public bool UsesModularCatalog => modularCatalog != null && modularCatalog.IsValid && bodyLayer != null;
+        public int ActiveModularMaterialCount => modularRenderer != null ? modularRenderer.ActiveMaterialCount : 0;
+
+        public bool IsVisuallyVisible
+        {
+            get
+            {
+                if (appliedTint.a <= 0.001f)
+                    return false;
+                if (UsesModularCatalog)
+                    return bodyLayer != null && bodyLayer.enabled;
+                return layers != null && layers.Length > 0 && layers[0] != null && layers[0].enabled;
+            }
+        }
+
         public float CurrentAlpha => appliedTint.a;
         public Vector2 CurrentAnchoredPosition => figure != null ? figure.anchoredPosition : Vector2.zero;
         public int CurrentSeed => currentAppearance.IdentityId;
         public VillagerAppearance CurrentAppearance => currentAppearance;
         public bool HasAppearance => hasAppearance;
+
+        void OnDestroy()
+        {
+            modularRenderer?.Dispose();
+            modularRenderer = null;
+        }
 
         public void SetFrozen(bool isFrozen)
         {
@@ -170,7 +198,11 @@ namespace MeuPequenoReino
 
         void Tick(float delta)
         {
-            if (figure == null || library == null || !hasAppearance)
+            if (figure == null || !hasAppearance)
+                return;
+
+            bool useModular = UsesModularCatalog;
+            if (!useModular && library == null)
                 return;
 
             if (lifecycleState == PortraitLifecycleState.Hidden || lifecycleState == PortraitLifecycleState.DepartedHidden)
@@ -192,7 +224,8 @@ namespace MeuPequenoReino
                 figure.anchoredPosition = Vector2.Lerp(arrivalEndPosition, arrivalEndPosition + departureOffset, dt);
                 float alpha = Mathf.Lerp(1f, 0f, Mathf.InverseLerp(0.45f, 1f, dt));
                 ApplyTintAndAlpha(Color.white, alpha);
-                int depFrame = linear >= 1f ? 0 : 1 + Mathf.FloorToInt(elapsed / .12f) % 6;
+                int cycleLen = useModular ? 4 : 6;
+                int depFrame = linear >= 1f ? 0 : 1 + Mathf.FloorToInt(elapsed / .14f) % cycleLen;
                 ApplyFrame(depFrame);
                 if (linear >= 1f)
                 {
@@ -225,12 +258,32 @@ namespace MeuPequenoReino
             if (arriving && linearArrive >= 1f)
                 lifecycleState = PortraitLifecycleState.AtCounter;
 
-            int frame = lifecycleState == PortraitLifecycleState.AtCounter ? 0 : 1 + Mathf.FloorToInt(elapsed / .135f) % 6;
+            int walkCycleLen = useModular ? 4 : 6;
+            int frame = lifecycleState == PortraitLifecycleState.AtCounter ? 0 : 1 + Mathf.FloorToInt(elapsed / .15f) % walkCycleLen;
             ApplyFrame(frame);
         }
 
         void SetLayersVisible(bool visible)
         {
+            if (UsesModularCatalog)
+            {
+                if (modularRenderer != null)
+                {
+                    modularRenderer.SetTintAndVisibility(bodyLayer, faceLayer, garmentLayer, hairLayer, appliedTint, visible);
+                }
+                else
+                {
+                    if (bodyLayer != null) bodyLayer.enabled = visible;
+                    if (faceLayer != null) faceLayer.enabled = visible;
+                    if (garmentLayer != null) garmentLayer.enabled = visible;
+                    if (hairLayer != null) hairLayer.enabled = visible && hairLayer.sprite != null;
+                }
+
+                if (lowerBodyLayer != null)
+                    lowerBodyLayer.enabled = false;
+                return;
+            }
+
             if (layers != null)
             {
                 for (int i = 0; i < layers.Length; i++)
@@ -253,6 +306,25 @@ namespace MeuPequenoReino
                 return;
             lastFrame = frame;
 
+            if (UsesModularCatalog)
+            {
+                modularRenderer ??= new VillagerLayerRenderer();
+                modularRenderer.Apply(
+                    modularCatalog,
+                    bodyLayer,
+                    faceLayer,
+                    garmentLayer,
+                    hairLayer,
+                    currentAppearance,
+                    frame,
+                    appliedTint,
+                    visible: true);
+
+                if (lowerBodyLayer != null)
+                    lowerBodyLayer.enabled = false;
+                return;
+            }
+
             int[] rows = { currentAppearance.SkinRow, currentAppearance.ShirtRow, currentAppearance.HairRow };
             if (library != null && library.rows != null && library.rows.Length >= 49)
             {
@@ -272,10 +344,32 @@ namespace MeuPequenoReino
         void ApplyTintAndAlpha(Color tint, float alpha)
         {
             appliedTint = new Color(tint.r, tint.g, tint.b, alpha);
-            for (int i = 0; i < layers.Length; i++)
+
+            if (UsesModularCatalog)
             {
-                if (layers[i] == null) continue;
-                layers[i].color = appliedTint;
+                bool visible = lifecycleState != PortraitLifecycleState.Hidden &&
+                               lifecycleState != PortraitLifecycleState.DepartedHidden;
+                if (modularRenderer != null)
+                    modularRenderer.SetTintAndVisibility(bodyLayer, faceLayer, garmentLayer, hairLayer, appliedTint, visible);
+                else
+                {
+                    if (bodyLayer != null) bodyLayer.color = appliedTint;
+                    if (faceLayer != null) faceLayer.color = appliedTint;
+                    if (garmentLayer != null) garmentLayer.color = appliedTint;
+                    if (hairLayer != null) hairLayer.color = appliedTint;
+                }
+                if (lowerBodyLayer != null)
+                    lowerBodyLayer.enabled = false;
+                return;
+            }
+
+            if (layers != null)
+            {
+                for (int i = 0; i < layers.Length; i++)
+                {
+                    if (layers[i] == null) continue;
+                    layers[i].color = appliedTint;
+                }
             }
             if (lowerBodyLayer != null)
                 lowerBodyLayer.color = appliedTint;
