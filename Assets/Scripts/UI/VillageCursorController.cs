@@ -19,9 +19,35 @@ namespace MeuPequenoReino
         private EventSystem pointerEvents;
         private Texture2D appliedCursor;
 
+        private static Object activeCursorOwner;
+        private static Texture2D currentCursorTexture;
+
+        public static Object ActiveCursorOwner => activeCursorOwner;
+        public static Texture2D CurrentCursorTexture => currentCursorTexture;
+
         public Texture2D ArrowCursor => arrowCursor;
         public Texture2D HandCursor => handCursor;
         public bool ShowingHandCursor => appliedCursor != null && appliedCursor == handCursor;
+
+        public static void ApplyOwnedCursor(Object owner, Texture2D cursor, Vector2 hotspot)
+        {
+            if (owner == null)
+                return;
+            if (activeCursorOwner == owner && currentCursorTexture == cursor)
+                return;
+            activeCursorOwner = owner;
+            currentCursorTexture = cursor;
+            Cursor.SetCursor(cursor, cursor != null ? hotspot : Vector2.zero, CursorMode.Auto);
+        }
+
+        public static void ReleaseOwnedCursor(Object owner)
+        {
+            if (activeCursorOwner != owner)
+                return;
+            activeCursorOwner = null;
+            currentCursorTexture = null;
+            Cursor.SetCursor(null, Vector2.zero, CursorMode.Auto);
+        }
 
         private void OnEnable() => UpdateCursor(arrowCursor);
 
@@ -62,13 +88,15 @@ namespace MeuPequenoReino
 
         private void UpdateCursor(Texture2D cursor)
         {
-            if (appliedCursor == cursor)
-                return;
             appliedCursor = cursor;
-            Vector2 hotspot = cursor != null && cursor == handCursor
-                ? new Vector2(11, 2)
-                : cursor != null ? new Vector2(3, 2) : Vector2.zero;
-            Cursor.SetCursor(cursor, hotspot, CursorMode.Auto);
+            if (cursor == null)
+            {
+                ReleaseOwnedCursor(this);
+                return;
+            }
+
+            Vector2 hotspot = cursor == handCursor ? new Vector2(11, 2) : new Vector2(3, 2);
+            ApplyOwnedCursor(this, cursor, hotspot);
         }
 
         private void OnDisable()
