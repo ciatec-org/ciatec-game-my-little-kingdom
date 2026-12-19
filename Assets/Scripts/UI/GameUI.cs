@@ -17,6 +17,13 @@ namespace MeuPequenoReino
         public TrialView trial;
         public VillageHUD village;
         public ObservatoryView observatory;
+        public SettingsView settings;
+        public ActionConfirmationDialog confirmation;
+        public SecondaryUIIconCatalog secondaryIcons;
+
+        public bool IsSecondaryModalOpen =>
+            (settings != null && settings.IsOpen) ||
+            (confirmation != null && confirmation.IsOpen);
 
         void Awake()
         {
@@ -40,6 +47,15 @@ namespace MeuPequenoReino
             bool showTrial = screen == GameScreen.Trial;
             bool map = screen == GameScreen.Village || screen == GameScreen.FinalVillage || screen == GameScreen.BuildingComplete;
             bool showObservatory = screen == GameScreen.Observatory;
+
+            if (confirmation != null && confirmation.IsOpen)
+                confirmation.Hide(notifyCancel: false);
+            if (settings != null && settings.IsOpen)
+                settings.Close(notifyCallback: false);
+            if (menu != null)
+                menu.InputBlocked = false;
+            if (!map && village != null && village.completionBanner != null && village.completionBanner.IsVisible)
+                village.completionBanner.Hide();
 
             // Deactivate outgoing screens before activating the incoming screen so OnDisable()
             // cleanup (such as releasing the golden cursor) never overwrites the incoming screen's OnEnable().

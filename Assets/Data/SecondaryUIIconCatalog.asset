@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22981e99a47b94a489f3d0865832db23, type: 3}
+  m_Name: SecondaryUIIconCatalog
+  m_EditorClassIdentifier: Game::MeuPequenoReino.SecondaryUIIconCatalog
+  parchmentPanelSprite: {fileID: 21300000, guid: a27a902e9bda01543ac359156421b6d9, type: 3}
+  confirmPlateSprite: {fileID: 21300000, guid: fede3cfef7ea3cf47aef45f7a8a965a8, type: 3}
+  cancelPlateSprite: {fileID: 21300000, guid: d2d3ad8399357a345a662e566f96941a, type: 3}
+  squarePlateSprite: {fileID: 21300000, guid: 260f4224bda3e9a4793fd61e8d21a0b3, type: 3}
+  keyboardFocusSprite: {fileID: 21300000, guid: a4e1c917896e5d9498420e980b25de3c, type: 3}
+  settingsGearSprite: {fileID: 21300000, guid: feab87eca83db474199c99a6b6d1317f, type: 3}
+  checkmarkSprite: {fileID: 21300000, guid: 034a74b8be512274eae7cf68ba2113c3, type: 3}
+  cancelCrossSprite: {fileID: 21300000, guid: 994299c03fa7a994ea94375efddd7277, type: 3}
+  minusSprite: {fileID: 21300000, guid: 6cf7e3280adee6643a69256b000e4233, type: 3}
+  plusSprite: {fileID: 21300000, guid: bf0efe556341ccb468171306bf180b7a, type: 3}
+  horizontalArrowSprite: {fileID: 21300000, guid: 9f9268f58c0dfc945994f55bb608ec65, type: 3}
+  orbEmptySprite: {fileID: 21300000, guid: 084dcc0b4cddc754e9d1f5ed16a55e4c, type: 3}
+  orbFilledSprite: {fileID: 21300000, guid: f6b5f6122c305234088027d7cf890a10, type: 3}
+  musicOnSprite: {fileID: 21300000, guid: 85e821b9a1266a44dbbe5ec348157051, type: 3}
+  musicMutedSprite: {fileID: 21300000, guid: 85e821b9a1266a44dbbe5ec348157051, type: 3}
+  sfxOnSprite: {fileID: 21300000, guid: 10836959088a6a248b265d27ca7d3843, type: 3}
+  sfxMutedSprite: {fileID: 21300000, guid: 10836959088a6a248b265d27ca7d3843, type: 3}
+  fullscreenSprite: {fileID: 21300000, guid: 996905cffdb8f4c47a4764fb6464b0c1, type: 3}
+  windowedSprite: {fileID: 21300000, guid: 996905cffdb8f4c47a4764fb6464b0c1, type: 3}
+  reducedMotionOnSprite: {fileID: 3833056301260409762, guid: 4d637c3043c60ab4f88e855fb69426c9, type: 3}
+  reducedMotionOffSprite: {fileID: 3833056301260409762, guid: 4d637c3043c60ab4f88e855fb69426c9, type: 3}
+  returnHomeSprite: {fileID: 21300000, guid: c2f0dd591b4d9324b9eee6dcc61d1109, type: 3}
+  restartSprite: {fileID: 21300000, guid: ddb1e9f129e4ac04e8f25e5e3e4e31f6, type: 3}
+  exitDoorSprite: {fileID: 21300000, guid: cf3e25f1f7803d5428325413a0c72c3d, type: 3}
+  kingdomCelebrationEmblemSprite: {fileID: 21300000, guid: c2f0dd591b4d9324b9eee6dcc61d1109, type: 3}

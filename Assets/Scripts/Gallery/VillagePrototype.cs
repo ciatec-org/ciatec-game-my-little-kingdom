@@ -115,6 +115,7 @@ namespace MeuPequenoReino.Gallery
         private bool usedByGame;
         private bool menuView;
         private float lastMenuAspect;
+        private bool sampledPatrolsOnce;
 
         public System.Collections.Generic.IReadOnlyList<Patrol> Patrols => patrols;
 
@@ -339,11 +340,14 @@ namespace MeuPequenoReino.Gallery
 
             nextPatrolSample = now + 1.0 / 30.0;
             float nightFactor = lighting != null ? lighting.NightFactor : 0f;
+            bool pauseAmbientPatrols = usedByGame && GamePreferences.ReducedMotion && sampledPatrolsOnce;
             foreach (var patrol in patrols)
             {
-                patrol.Sample(now - startedAt);
+                if (!pauseAmbientPatrols)
+                    patrol.Sample(now - startedAt);
                 patrol.ApplyNightVisibility(nightFactor);
             }
+            sampledPatrolsOnce = true;
         }
 
         private void HandleView()

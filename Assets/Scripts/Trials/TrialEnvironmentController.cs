@@ -188,7 +188,11 @@ namespace MeuPequenoReino
 
             IsFrozen = false;
             float dt = Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.05f);
-            visualAnimClock += dt;
+            bool reducedMotion = GamePreferences.ReducedMotion;
+            float decorativeDt = reducedMotion ? 0f : dt;
+            visualAnimClock += decorativeDt;
+            if (reducedMotion)
+                CancelShootingStar();
 
             if (lightingSource != null)
             {
@@ -196,7 +200,7 @@ namespace MeuPequenoReino
                 DisplayedCyclePosition = Wrap01(lightingSource.SampleCurrentCyclePosition());
             }
 
-            ApplyVisuals(DisplayedCyclePosition, visualAnimClock, dt);
+            ApplyVisuals(DisplayedCyclePosition, visualAnimClock, decorativeDt);
         }
 
         private void ApplyVisuals(float cycle, float animTime, float deltaTime)
@@ -309,7 +313,7 @@ namespace MeuPequenoReino
 
             bool trialPermits = trialController == null ||
                 (!trialController.IsMeasuring && !trialController.IsStabilizingForReveal && trialController.AllowsEnvironmentalAdvance);
-            if (!allowShootingStars || IsFrozen || !trialPermits || nightWeight < 0.72f)
+            if (!allowShootingStars || GamePreferences.ReducedMotion || IsFrozen || !trialPermits || nightWeight < 0.72f)
             {
                 CancelShootingStar();
                 return;

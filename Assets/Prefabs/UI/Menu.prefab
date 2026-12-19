@@ -972,7 +972,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 0
+  m_Interactable: 1
   m_TargetGraphic: {fileID: 7513384470433609914}
   m_OnClick:
     m_PersistentCalls:
@@ -1305,6 +1305,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MenuView
   startButton: {fileID: 4350450287681268678}
+  settingsButton: {fileID: 5558317124796126416}
   quitButton: {fileID: 6650006164703337545}
   ciatecLink: {fileID: 1778444901134302547}
   arrowCursor: {fileID: 2800000, guid: b42a5bc1306b2ed4e81374f9b6b1ec5e, type: 3}

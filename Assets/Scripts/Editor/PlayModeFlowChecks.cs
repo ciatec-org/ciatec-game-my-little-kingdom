@@ -251,6 +251,7 @@ public static class PlayModeFlowChecks
                     if (session.Complete)
                     {
                         Check(session.CompletedBuildings == 5 && ui.village.restartButton != null && ui.village.restartButton.gameObject.activeInHierarchy && ui.village.actionLabel.text == "REINICIAR", "All five buildings complete and restart available");
+                        Check(ui.village.completionBanner != null && ui.village.completionBanner.IsVisible, "Kingdom completion banner appears on FinalVillage without forcing restart");
                         Check(!ui.village.actionButton.gameObject.activeInHierarchy, "Return-to-trial button hidden when no trial is paused");
                         var patrols = app.Village.Composition.Patrols.Where(p => p.actor != null && p.actor.gameObject.activeInHierarchy);
                         Check(patrols.Any(p => p.animal) && patrols.Any(p => !p.animal), "Village contains authored residents and animals");
@@ -259,7 +260,13 @@ public static class PlayModeFlowChecks
                         camera.Focus(new Vector2(10000, 10000));
                         Check(camera.transform.position.x < 30 && camera.transform.position.y < 30, "Camera drag bounds clamp navigation");
                         ui.village.restartButton.onClick.Invoke();
-                        Check(!app.Session.Complete && !app.Session.InitialTutorialHouseBuilt && app.Session.CurrentBuilding == -1 && ui.menu.gameObject.activeInHierarchy, "Restart clears session including first house and returns to menu");
+                        Check(ui.confirmation != null && ui.confirmation.IsOpen, "Restart button opens unified confirmation dialog");
+                        ui.confirmation.cancelButton.onClick.Invoke();
+                        Check(!ui.confirmation.IsOpen && app.Session.Complete && app.Session.Screen == GameScreen.FinalVillage, "Cancelling restart confirmation preserves completed kingdom");
+                        ui.village.restartButton.onClick.Invoke();
+                        Check(ui.confirmation.IsOpen, "Restart confirmation reopens cleanly");
+                        ui.confirmation.confirmButton.onClick.Invoke();
+                        Check(!app.Session.Complete && !app.Session.InitialTutorialHouseBuilt && app.Session.CurrentBuilding == -1 && ui.menu.gameObject.activeInHierarchy, "Restart confirmation clears session including first house and returns to menu");
                         ui.menu.startButton.onClick.Invoke();
                         Stage(8);
                         return;

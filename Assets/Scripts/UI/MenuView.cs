@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -9,6 +10,7 @@ namespace MeuPequenoReino
     public sealed class MenuView : MonoBehaviour, IMoveHandler
     {
         public Button startButton;
+        public Button settingsButton;
         public Button quitButton;
         [SerializeField] Button ciatecLink;
         [SerializeField] Texture2D arrowCursor;
@@ -25,8 +27,10 @@ namespace MeuPequenoReino
         MoveDirection lastHandledMoveDir = MoveDirection.None;
         bool waitForConfirmRelease;
 
+        public Action OnQuitRequested;
+        public bool InputBlocked { get; set; }
         public Button CiatecLink => ciatecLink;
-        public bool IsAcceptingConfirmInput => !waitForConfirmRelease;
+        public bool IsAcceptingConfirmInput => !waitForConfirmRelease && !InputBlocked;
 
         public Texture2D ArrowCursor => arrowCursor;
         public Texture2D HandCursor => handCursor;
@@ -52,7 +56,7 @@ namespace MeuPequenoReino
                 var btn = allButtons[i];
                 if (btn == null)
                     continue;
-                bool implemented = btn == startButton || btn == quitButton || btn == ciatecLink;
+                bool implemented = btn == startButton || btn == settingsButton || btn == quitButton || btn == ciatecLink;
                 if (!implemented)
                 {
                     btn.interactable = false;
@@ -97,10 +101,30 @@ namespace MeuPequenoReino
             return availableButtons;
         }
 
+        public void FocusAction(Button target)
+        {
+            waitForConfirmRelease = UIKeyboardNavigator.IsAnyConfirmKeyPressed();
+            var events = EventSystem.current;
+            if (events == null || !gameObject.activeInHierarchy)
+                return;
+            events.sendNavigationEvents = true;
+            RefreshAvailableButtons();
+            if (target != null && IsAvailableAction(target))
+            {
+                if (events.currentSelectedGameObject == target.gameObject)
+                    events.SetSelectedGameObject(null);
+                target.Select();
+                lastSelectedAvailable = target;
+                return;
+            }
+            SelectDefaultAction(forceReselect: true);
+        }
+
         void RefreshAvailableButtons()
         {
             availableButtons.Clear();
             TryAddAvailable(startButton);
+            TryAddAvailable(settingsButton);
             TryAddAvailable(quitButton);
             TryAddAvailable(ciatecLink);
         }
@@ -115,7 +139,7 @@ namespace MeuPequenoReino
         {
             if (btn == null || !btn.IsActive() || !btn.IsInteractable())
                 return false;
-            return btn == startButton || btn == quitButton || btn == ciatecLink;
+            return btn == startButton || btn == settingsButton || btn == quitButton || btn == ciatecLink;
         }
 
         void LateUpdate()
@@ -146,9 +170,14 @@ namespace MeuPequenoReino
                     : null;
                 pointerHits.Clear();
 
-                bool actionable = IsAvailableAction(hovered);
+                bool actionable = InputBlocked
+                    ? (hovered != null && hovered.IsActive() && hovered.IsInteractable())
+                    : IsAvailableAction(hovered);
                 UpdateCursor(actionable && handCursor != null ? handCursor : arrowCursor);
             }
+
+            if (InputBlocked)
+                return;
 
             // Keyboard accessibility for all genuinely available menu actions.
             RefreshAvailableButtons();
@@ -192,7 +221,7 @@ namespace MeuPequenoReino
 
         bool HandleKeyboardMove(MoveDirection direction)
         {
-            if (direction == MoveDirection.None)
+            if (InputBlocked || direction == MoveDirection.None)
                 return false;
             if (direction == lastHandledMoveDir && (Time.frameCount - lastHandledMoveFrame) <= 1)
                 return true;
@@ -270,17 +299,24 @@ namespace MeuPequenoReino
 
         void HandleOpenCiatecClicked()
         {
-            if (waitForConfirmRelease)
+            if (waitForConfirmRelease || InputBlocked)
                 return;
             OpenCiatec();
         }
 
         void HandleQuitClicked()
         {
-            if (waitForConfirmRelease)
+            if (waitForConfirmRelease || InputBlocked)
                 return;
+            if (OnQuitRequested != null)
+            {
+                OnQuitRequested.Invoke();
+                return;
+            }
             Quit();
         }
+
+        public static void ExecuteApplicationQuit() => Quit();
 
         static void OpenCiatec() => Application.OpenURL("https://github.com/ciatec-org/");
 
