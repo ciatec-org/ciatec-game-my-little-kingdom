@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86533820172b08c4b9a6729ba2237e4b, type: 3}
+  m_Name: SM11_AsymCross7
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ShepardMetzlerE3Item
+  shapeId: SM11_AsymCross7
+  displayName: "SM11 \u2014 Cruz Assim\xE9trica 3D (7 cubos)"
+  structuralCategory: Ramificado 7 cubos
+  geometryDescription: Estrutura ramificada aberta de 7 cubos com tres bracos de
+    comprimentos distintos em X, Y e Z.
+  cells:
+  - {x: 0, y: 0, z: 0}
+  - {x: 1, y: 0, z: 0}
+  - {x: 2, y: 0, z: 0}
+  - {x: 1, y: 1, z: 0}
+  - {x: 1, y: 2, z: 0}
+  - {x: 1, y: 0, z: 1}
+  - {x: 2, y: 0, z: 1}
+  cubeCount: 7
+  directionChanges: 4
+  maxBranchDegree: 4
+  maxSegmentLength: 3
+  boundingBoxSize: {x: 3, y: 3, z: 2}
+  isExactChiral: 1
+  properSymmetryOrder: 1
+  canonicalSignature: 0,0,0;0,0,1;0,0,2;0,1,1;0,1,2;1,0,1;2,0,1
+  mirrorCanonicalSignature: 0,0,0;0,0,1;0,0,2;0,1,0;0,1,1;1,0,1;2,0,1
+  referenceMesh: {fileID: 4300000, guid: 01d4e01418a65a443a96227fda56169a, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 550a7900ba24aa24492e5290e5040586, type: 2}
+  prefab: {fileID: 7289861969815877280, guid: 0fd5d7fe40cfe41458927227b18e3d18, type: 3}
+  framingRadius: 2.37
+  meshCorrespondencePassed: 1
+  maxMeshVertexDeviation: 0
+  acceptablePosesBaseline: 4
+  acceptablePosesRecommended: 4
+  totalEvaluatedPoses: 30
+  meanMinCubeVisibilityRecommended: 0.4008257
+  highlightedPoses:
+  - label: "Aceitavel (MATCH Y 90\xB0)"
+    isMirrored: 0
+    axis: {x: 0, y: 1, z: 0}
+    angleDeg: 90
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.8183908
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.8524395
+    effectiveDisparityDeg: 90
+    flags: 0
+    summary: OK (criterios provisorios atendidos)
+  - label: "Ambigua/Oclusa (NON_MATCH X 90\xB0)"
+    isMirrored: 1
+    axis: {x: 1, y: 0, z: 0}
+    angleDeg: 90
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 1
+    minCubeVisibleRatio: 0
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.8637335
+    effectiveDisparityDeg: 90
+    flags: 33
+    summary: Cubo oculto (1) | Silhueta similar ao espelho (IoU=0,86)

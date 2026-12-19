@@ -1,0 +1,69 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86533820172b08c4b9a6729ba2237e4b, type: 3}
+  m_Name: SM03_StepS5
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ShepardMetzlerE3Item
+  shapeId: SM03_StepS5
+  displayName: "SM03 \u2014 Degrau S Espacial (5 cubos)"
+  structuralCategory: Cadeia 5 cubos
+  geometryDescription: Cadeia ortogonal em S tridimensional com tres mudancas de
+    direcao e boa abertura espacial.
+  cells:
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 1, z: 0}
+  - {x: 1, y: 1, z: 0}
+  - {x: 1, y: 1, z: 1}
+  - {x: 2, y: 1, z: 1}
+  cubeCount: 5
+  directionChanges: 3
+  maxBranchDegree: 2
+  maxSegmentLength: 2
+  boundingBoxSize: {x: 3, y: 2, z: 2}
+  isExactChiral: 1
+  properSymmetryOrder: 1
+  canonicalSignature: 0,0,0;0,0,1;0,1,0;1,0,1;1,0,2
+  mirrorCanonicalSignature: 0,0,0;0,0,1;0,1,0;1,1,0;1,2,0
+  referenceMesh: {fileID: 4300000, guid: a0fc1ccc69b20d54090ee2b25d925326, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 58eff23816db05741a5db0469e6a2b40, type: 2}
+  prefab: {fileID: 2117446580660573507, guid: 8517446e7a9fcad439a4b9917da5529f, type: 3}
+  framingRadius: 2.094745
+  meshCorrespondencePassed: 1
+  maxMeshVertexDeviation: 0
+  acceptablePosesBaseline: 21
+  acceptablePosesRecommended: 20
+  totalEvaluatedPoses: 30
+  meanMinCubeVisibilityRecommended: 0.63189995
+  highlightedPoses:
+  - label: "Aceitavel (MATCH Y 90\xB0)"
+    isMirrored: 0
+    axis: {x: 0, y: 1, z: 0}
+    angleDeg: 90
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.99346405
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.46975088
+    effectiveDisparityDeg: 90
+    flags: 0
+    summary: OK (criterios provisorios atendidos)
+  - label: "Ambigua/Oclusa (NON_MATCH Z 225\xB0)"
+    isMirrored: 1
+    axis: {x: 0, y: 0, z: 1}
+    angleDeg: 225
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 1
+    minCubeVisibleRatio: 0
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.4028369
+    effectiveDisparityDeg: 134.99998
+    flags: 3
+    summary: Cubo oculto (1) | Oclusao severa (min=0%)

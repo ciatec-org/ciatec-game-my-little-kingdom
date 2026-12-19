@@ -242,12 +242,19 @@ namespace MeuPequenoReino
 
         public void ShowGuidedThoughtBubble(TrialModel model, bool mirrored, Quaternion initialPose, float initialAlpha = 1f)
         {
-            if (thoughtBubbleRoot == null || thoughtBubbleCandidate == null || model == null)
+            if (model == null)
+                return;
+            ShowGuidedThoughtBubble(mirrored ? model.mirroredMesh : model.referenceMesh, model.framingRadius, initialPose, initialAlpha);
+        }
+
+        public void ShowGuidedThoughtBubble(Mesh candidateMesh, float framingRadius, Quaternion initialPose, float initialAlpha = 1f)
+        {
+            if (thoughtBubbleRoot == null || thoughtBubbleCandidate == null || candidateMesh == null)
                 return;
 
             thoughtBubbleRoot.SetActive(true);
             thoughtBubbleCandidate.gameObject.SetActive(true);
-            thoughtBubbleCandidate.Present(model, mirrored, initialPose);
+            thoughtBubbleCandidate.Present(candidateMesh, framingRadius, initialPose);
             if (thoughtBubbleReference != null)
                 thoughtBubbleReference.gameObject.SetActive(false);
             if (thoughtBubbleReferenceGroup != null)
@@ -274,11 +281,18 @@ namespace MeuPequenoReino
         /// </summary>
         public void PrepareGuidedThoughtComparisonReference(TrialModel referenceModel)
         {
-            if (thoughtBubbleReference == null || referenceModel == null)
+            if (referenceModel == null)
+                return;
+            PrepareGuidedThoughtComparisonReference(referenceModel.referenceMesh, referenceModel.framingRadius, Quaternion.identity);
+        }
+
+        public void PrepareGuidedThoughtComparisonReference(Mesh referenceMesh, float framingRadius, Quaternion referencePose)
+        {
+            if (thoughtBubbleReference == null || referenceMesh == null)
                 return;
 
             thoughtBubbleReference.gameObject.SetActive(true);
-            thoughtBubbleReference.Present(referenceModel, mirrored: false, Quaternion.identity);
+            thoughtBubbleReference.Present(referenceMesh, framingRadius, referencePose);
             if (thoughtBubbleReferenceGroup != null)
                 thoughtBubbleReferenceGroup.alpha = 0f;
         }

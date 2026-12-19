@@ -3,7 +3,10 @@ using UnityEngine.UI;
 
 namespace MeuPequenoReino
 {
-    /// <summary>Displays baked mesh assets through an isolated orthographic camera.</summary>
+    /// <summary>
+    /// Displays baked mesh assets through an isolated standardized orthographic camera.
+    /// Uses the E3-E4 approved projection: Euler(26, -34, 0) and framingFill = 0.90.
+    /// </summary>
     public sealed class ModelPresentation : MonoBehaviour
     {
         public RawImage surface;
@@ -13,7 +16,11 @@ namespace MeuPequenoReino
         public MeshRenderer meshRenderer;
         RenderTexture target;
         static int nextStage;
-        static readonly Quaternion View = Quaternion.Euler(22, -34, 0);
+
+        // Approved E3-E4 standardized camera orientation & framing fill (uniform across all stimuli & conditions)
+        public static readonly Quaternion StandardizedView = Quaternion.Euler(26f, -34f, 0f);
+        public const float StandardizedFramingFill = 0.90f;
+
         void Awake()
         {
             rig.SetParent(null, false);
@@ -29,14 +36,22 @@ namespace MeuPequenoReino
 
         public void Present(TrialModel model, bool mirrored, Quaternion rotation)
         {
-            meshFilter.sharedMesh = mirrored ? model.mirroredMesh : model.referenceMesh;
-            modelCamera.orthographicSize = model.framingRadius / .91f;
+            if (model == null)
+                return;
+            Present(mirrored ? model.mirroredMesh : model.referenceMesh, model.framingRadius, rotation);
+        }
+
+        public void Present(Mesh mesh, float framingRadius, Quaternion rotation)
+        {
+            meshFilter.sharedMesh = mesh;
+            modelCamera.orthographic = true;
+            modelCamera.orthographicSize = Mathf.Max(0.5f, framingRadius) / StandardizedFramingFill;
             SetPose(rotation);
         }
 
         public void SetPose(Quaternion rotation)
         {
-            meshFilter.transform.localRotation = View * rotation;
+            meshFilter.transform.localRotation = StandardizedView * rotation;
         }
 
         void OnEnable()

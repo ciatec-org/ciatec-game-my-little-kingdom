@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ecd461cf6360ca499f6d4e6187a881f, type: 3}
+  m_Name: D01_TriBeamJunction
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ExperimentalStimulusItem
+  shapeId: D01_TriBeamJunction
+  displayName: "D01 \u2014 Jun\xE7\xE3o Prism\xE1tica"
+  family: 3
+  isAppearanceVariantOnly: 0
+  variantSourceId: 
+  geometryDescription: "Viga retangular, prisma triangular transversal e coluna hexagonal
+    deslocada em tr\xEAs eixos."
+  componentCount: 3
+  gridCells: []
+  referenceMesh: {fileID: 4300000, guid: d1b9325dac7e3cb4fad51b34614c1bed, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 1bc8d8095be2222438a462d52c0599ef, type: 2}
+  prefab: {fileID: 8228570020907459773, guid: 2da8069430527814f84fd5aab1f8f9e2, type: 3}
+  framingRadius: 1.6885514
+  validationStatus: 2
+  properSymmetryCount: 1
+  minInertiaGapRatio: 0.119343214
+  minMirrorHausdorffNormalized: 0.2870761
+  minCrossShapeHausdorffNormalized: 0.25957718
+  nearestShapeId: C01_CarvedRampCorner
+  minSilhouetteFillRatio: 0.6251583
+  maxSilhouetteFillRatio: 0.7532153
+  occlusionRiskNote: "Boa legibilidade espacial nas 6 poses de refer\xEAncia (densidade
+    projetada m\xE1x. 3,9)."
+  silhouetteAmbiguityNote: "Silhueta est\xE1vel e proporcional nas poses avaliadas
+    (fill 0,63\u20130,75)."
+  experimentalCaveat: "Prot\xF3tipo experimental E1-E2; n\xE3o validado psicometricamente
+    nem integrado ao cat\xE1logo jog\xE1vel."

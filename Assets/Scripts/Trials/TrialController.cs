@@ -3,6 +3,7 @@ using System.Collections;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using MeuPequenoReino.Core;
+using MeuPequenoReino.StimulusBank;
 using MeuPequenoReino.Telemetry;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -21,6 +22,7 @@ namespace MeuPequenoReino
         KingdomDefinition kingdom;
         GameUI ui;
         TrialTelemetrySession telemetry;
+        ResolvedTrialSpec[][] resolvedTrials;
         Action paused;
         Action<int> finished;
         static readonly WaitForEndOfFrame EndOfFrame = new();
@@ -85,13 +87,14 @@ namespace MeuPequenoReino
         }
 
         public void Initialize(GameSession gameSession, KingdomDefinition kingdomDefinition, GameUI gameUI, Action onPause, Action<int> onFinished,
-            TrialTelemetrySession trialTelemetry)
+            TrialTelemetrySession trialTelemetry, ResolvedTrialSpec[][] sessionResolvedTrials = null)
         {
             CancelPresentation();
             session = gameSession;
             kingdom = kingdomDefinition;
             ui = gameUI;
             telemetry = trialTelemetry;
+            resolvedTrials = sessionResolvedTrials;
             paused = onPause;
             finished = onFinished;
             machine = null;
@@ -123,12 +126,27 @@ namespace MeuPequenoReino
             activeElapsed = 0;
         }
 
+        bool TryGetActiveResolvedSpec(out ResolvedTrialSpec spec)
+        {
+            if (resolvedTrials != null && session != null &&
+                session.CurrentBuilding >= 0 && session.CurrentBuilding < resolvedTrials.Length)
+            {
+                var arr = resolvedTrials[session.CurrentBuilding];
+                if (arr != null && session.CandidateIndex >= 0 && session.CandidateIndex < arr.Length && arr[session.CandidateIndex].IsValid)
+                {
+                    spec = arr[session.CandidateIndex];
+                    return true;
+                }
+            }
+            spec = default;
+            return false;
+        }
+
         void ShowPresentation(bool resuming)
         {
             session.Screen = GameScreen.Trial;
             ui.Show(GameScreen.Trial);
             var definition = kingdom.buildings[session.CurrentBuilding];
-            var trial = kingdom.GetTrial(session);
             var view = ui.trial;
             if (view.buildingName != null)
                 view.buildingName.text = definition.displayName;
@@ -136,15 +154,30 @@ namespace MeuPequenoReino
             view.candidatePanel.color = new Color32(241, 230, 200, 255);
             view.SetVillageReturnAllowed(CanPauseToVillage);
             view.SetResponseFeedback(null, string.Empty);
-            view.reference.Present(trial.model, false, Quaternion.identity);
-            view.candidate.Present(trial.model, !trial.structuralMatch, Quaternion.AngleAxis(trial.rotation, ToUnityAxis(trial.rotationAxis)));
+
+            int villagerSeedId;
+            if (TryGetActiveResolvedSpec(out var spec))
+            {
+                view.reference.Present(spec.ReferenceMesh, spec.FramingRadius, spec.ReferenceInitialRotation);
+                view.candidate.Present(spec.CandidateMesh, spec.FramingRadius, spec.CandidateRotation);
+                villagerSeedId = 100 + spec.LegacyModelIndex;
+            }
+            else
+            {
+                var trial = kingdom.GetTrial(session);
+                view.reference.Present(trial.EffectiveReferenceMesh, trial.EffectiveFramingRadius, trial.EffectiveReferenceRotation);
+                view.candidate.Present(trial.structuralMatch ? trial.EffectiveReferenceMesh : trial.EffectiveMirroredMesh,
+                    trial.EffectiveFramingRadius, trial.EffectiveCandidateRotation);
+                villagerSeedId = 100 + trial.EffectiveModelId;
+            }
+
             view.reference.gameObject.SetActive(false);
             view.candidate.gameObject.SetActive(false);
             view.SetInteraction(false);
             view.SetPresentationFrozen(false);
             if (resuming)
                 view.SyncEnvironmentImmediate();
-            view.PresentActiveVillager(100 + trial.model.modelId, !resuming);
+            view.PresentActiveVillager(villagerSeedId, !resuming);
             StartCoroutine(Reveal(resuming));
         }
 
@@ -177,10 +210,26 @@ namespace MeuPequenoReino
 
             if (!resuming)
             {
-                var trial = kingdom.GetTrial(session);
-                telemetry.BeginTrial(kingdom.buildings[session.CurrentBuilding].id, session.CandidateIndex,
-                    trial.model.modelId, trial.structuralMatch, trial.rotation, AxisName(ToUnityAxis(trial.rotationAxis)),
-                    ReadTiming().Now);
+                if (TryGetActiveResolvedSpec(out var spec))
+                {
+                    telemetry.BeginTrial(kingdom.buildings[session.CurrentBuilding].id, session.CandidateIndex,
+                        spec.LegacyModelIndex, spec.StructuralMatch, spec.NominalAngleDeg, spec.RotationAxisLabel,
+                        ReadTiming().Now,
+                        spec.CatalogVersion, spec.StimulusId, spec.PresentationConfigId,
+                        spec.ReferencePresetIndex, spec.EffectiveDisparityDeg, spec.ProvisionalComplexityLevel);
+                }
+                else
+                {
+                    var trial = kingdom.GetTrial(session);
+                    float effDeg = trial.effectiveDisparityDeg > 0.1f
+                        ? trial.effectiveDisparityDeg
+                        : Quaternion.Angle(Quaternion.identity, Quaternion.AngleAxis(trial.rotation, ToUnityAxis(trial.rotationAxis)));
+                    telemetry.BeginTrial(kingdom.buildings[session.CurrentBuilding].id, session.CandidateIndex,
+                        trial.EffectiveModelId, trial.structuralMatch, trial.rotation, AxisName(ToUnityAxis(trial.rotationAxis)),
+                        ReadTiming().Now,
+                        trial.catalogVersion, trial.stimulusId, trial.presentationConfigId,
+                        trial.referencePresetIndex, effDeg, trial.provisionalComplexityLevel);
+                }
             }
             LastStimulusRevealTime = ReadTiming().Now;
             ui.trial.reference.gameObject.SetActive(true);
@@ -388,13 +437,30 @@ namespace MeuPequenoReino
             // Keep environmental clock paused during response feedback (advances only during villager transitions or village).
             ui.trial.environment?.SetExternalFreeze(true);
             var definition = kingdom.buildings[session.CurrentBuilding];
-            var trial = kingdom.GetTrial(session);
-            bool correct = session.IsCorrect(serves);
-            var score = session.ScoreAcceptedAnswer(correct);
-            machine.TryBeginFeedback(correct);
-            Debug.Log($"building={definition.id} candidate_index={session.CandidateIndex} model_id={trial.model.modelId} " + $"stimulus=3D rotation={trial.rotation} axis={ToUnityAxis(trial.rotationAxis)} candidate_condition={(trial.structuralMatch ? "MATCH" : "MIRRORED")} " + $"structural_match={trial.structuralMatch} response={(serves ? "SERVE" : "NAO_SERVE")} correct={correct} accepted_pieces={session.Pieces(session.CurrentBuilding)} reaction_time={rt.ToString("F3", CultureInfo.InvariantCulture)}");
-            StartCoroutine(Resolve(correct, trial.structuralMatch));
-            telemetry.RecordAttempt(serves, correct, rt, score);
+            bool structuralMatch;
+            if (TryGetActiveResolvedSpec(out var spec))
+            {
+                structuralMatch = spec.StructuralMatch;
+                bool correct = session.IsCorrect(serves);
+                var score = session.ScoreAcceptedAnswer(correct);
+                machine.TryBeginFeedback(correct);
+                Debug.Log($"building={definition.id} candidate_index={session.CandidateIndex} model_id={spec.LegacyModelIndex} stimulus_id={spec.StimulusId} config_id={spec.PresentationConfigId} " +
+                    $"stimulus=3D rotation={spec.NominalAngleDeg} effective_disparity={spec.EffectiveDisparityDeg} axis={spec.RotationAxis} candidate_condition={(structuralMatch ? "MATCH" : "MIRRORED")} " +
+                    $"structural_match={structuralMatch} response={(serves ? "SERVE" : "NAO_SERVE")} correct={correct} accepted_pieces={session.Pieces(session.CurrentBuilding)} reaction_time={rt.ToString("F3", CultureInfo.InvariantCulture)}");
+                StartCoroutine(Resolve(correct, structuralMatch));
+                telemetry.RecordAttempt(serves, correct, rt, score);
+            }
+            else
+            {
+                var trial = kingdom.GetTrial(session);
+                structuralMatch = trial.structuralMatch;
+                bool correct = session.IsCorrect(serves);
+                var score = session.ScoreAcceptedAnswer(correct);
+                machine.TryBeginFeedback(correct);
+                Debug.Log($"building={definition.id} candidate_index={session.CandidateIndex} model_id={trial.EffectiveModelId} " + $"stimulus=3D rotation={trial.rotation} axis={ToUnityAxis(trial.rotationAxis)} candidate_condition={(structuralMatch ? "MATCH" : "MIRRORED")} " + $"structural_match={structuralMatch} response={(serves ? "SERVE" : "NAO_SERVE")} correct={correct} accepted_pieces={session.Pieces(session.CurrentBuilding)} reaction_time={rt.ToString("F3", CultureInfo.InvariantCulture)}");
+                StartCoroutine(Resolve(correct, structuralMatch));
+                telemetry.RecordAttempt(serves, correct, rt, score);
+            }
         }
 
         IEnumerator Resolve(bool correct, bool structuralMatch)

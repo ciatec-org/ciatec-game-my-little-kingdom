@@ -420,6 +420,23 @@ public static class TrialTelemetryChecks
     static void CheckStimulus(GameApplication app, TelemetryTrialRecord record, int index)
     {
         var session = app.Session;
+        if (app.SessionResolvedTrials != null)
+        {
+            var spec = app.SessionResolvedTrials[session.CurrentBuilding][session.CandidateIndex];
+            Check(Guid.TryParseExact(record.trial_id, "N", out _) && record.trial_index == index &&
+                record.building_id == app.definition.buildings[session.CurrentBuilding].id &&
+                record.candidate_index == session.CandidateIndex &&
+                record.model_id == spec.LegacyModelIndex && record.rotation_angle_degrees == spec.NominalAngleDeg &&
+                record.rotation_axis == spec.RotationAxisLabel && record.condition == (spec.StructuralMatch ? "rotated" : "mirrored_rotated") &&
+                record.expected_answer == (session.IsCorrect(true) ? "SERVE" : "NAO_SERVE") &&
+                record.stimulus_id == spec.StimulusId && record.presentation_config_id == spec.PresentationConfigId &&
+                record.stimulus_catalog_version == spec.CatalogVersion &&
+                Mathf.Abs(record.effective_disparity_degrees - spec.EffectiveDisparityDeg) < 0.5f &&
+                record.provisional_complexity_level == spec.ProvisionalComplexityLevel,
+                $"Trial {index} corresponde à configuração real do banco E4/E5.");
+            return;
+        }
+
         var stimulus = app.definition.GetTrial(session);
         var coordinates = stimulus.rotationAxis;
         var rotationAxis = new Vector3(coordinates.x, coordinates.y, coordinates.z);
@@ -427,7 +444,7 @@ public static class TrialTelemetryChecks
         Check(Guid.TryParseExact(record.trial_id, "N", out _) && record.trial_index == index &&
             record.building_id == app.definition.buildings[session.CurrentBuilding].id &&
             record.candidate_index == session.CandidateIndex &&
-            record.model_id == stimulus.model.modelId && record.rotation_angle_degrees == stimulus.rotation &&
+            record.model_id == stimulus.EffectiveModelId && record.rotation_angle_degrees == stimulus.rotation &&
             record.rotation_axis == axis && record.condition == (stimulus.structuralMatch ? "rotated" : "mirrored_rotated") &&
             record.expected_answer == (session.IsCorrect(true) ? "SERVE" : "NAO_SERVE"),
             $"Trial {index} corresponde à configuração real.");

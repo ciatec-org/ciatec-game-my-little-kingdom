@@ -27,6 +27,13 @@ namespace MeuPequenoReino.Telemetry
         public float rotation_angle_degrees;
         public string rotation_axis;
         public string expected_answer;
+        // Additive backward-compatible provenance fields for E4/E5 stimulus bank reconstruction (schema_version remains "1.0")
+        public string stimulus_catalog_version = string.Empty;
+        public string stimulus_id = string.Empty;
+        public string presentation_config_id = string.Empty;
+        public int reference_orientation_preset;
+        public float effective_disparity_degrees;
+        public int provisional_complexity_level;
         public List<TelemetryAttemptRecord> attempts = new List<TelemetryAttemptRecord>();
         public long paused_duration_ms;
         public string status;

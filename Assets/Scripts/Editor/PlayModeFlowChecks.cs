@@ -194,7 +194,13 @@ public static class PlayModeFlowChecks
                     if (app.trials.Busy)
                         return;
                     var trial = definition.GetTrial(session);
-                    Check(ui.trial.reference.meshFilter.sharedMesh == trial.model.referenceMesh && ui.trial.candidate.meshFilter.sharedMesh == (trial.structuralMatch ? trial.model.referenceMesh : trial.model.mirroredMesh), "Displayed meshes match stimulus " + trial.model.modelId);
+                    Mesh expRef = app.SessionResolvedTrials != null
+                        ? app.SessionResolvedTrials[session.CurrentBuilding][session.CandidateIndex].ReferenceMesh
+                        : trial.EffectiveReferenceMesh;
+                    Mesh expCand = app.SessionResolvedTrials != null
+                        ? app.SessionResolvedTrials[session.CurrentBuilding][session.CandidateIndex].CandidateMesh
+                        : (trial.structuralMatch ? trial.EffectiveReferenceMesh : trial.EffectiveMirroredMesh);
+                    Check(ui.trial.reference.meshFilter.sharedMesh == expRef && ui.trial.candidate.meshFilter.sharedMesh == expCand, "Displayed meshes match stimulus " + trial.EffectiveModelId);
                     if (!SessionState.GetBool("MPRSmokeRendered", false))
                     {
                         CaptureModel(ui.trial.reference, "Migration/model-reference.png");

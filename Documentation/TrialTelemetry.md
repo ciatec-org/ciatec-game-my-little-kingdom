@@ -36,6 +36,12 @@ Cada gravação escreve um temporário exclusivo na mesma pasta, fecha e publica
 | Trial | `rotation_angle_degrees` | Número. Rotação nominal em graus, lida da definição do estímulo. |
 | Trial | `rotation_axis` | Texto. `X`, `Y` ou `Z` para o eixo positivo configurado. Um eixo fora do esquema produz aviso no Console e campo vazio. |
 | Trial | `expected_answer` | Texto. `SERVE` ou `NAO_SERVE` conforme o gabarito da definição. |
+| Trial | `stimulus_catalog_version` | Texto (aditivo E5). Versão do banco de estímulos (ex.: `e4-bank-1.0.0`); vazio em arquivos anteriores. |
+| Trial | `stimulus_id` | Texto (aditivo E5). Identificador canônico estável da geometria (`SM_C07_E277F4`). |
+| Trial | `presentation_config_id` | Texto (aditivo E5). Identificador único da configuração validada (`SM_C07_E277F4_NON_MATCH_Y_045_R0`). |
+| Trial | `reference_orientation_preset` | Inteiro (aditivo E5). Índice `0..3` da orientação inicial neutra da referência (`R0..R3`). |
+| Trial | `effective_disparity_degrees` | Número (aditivo E5). Disparidade geodésica principal em $SO(3)$ (ex.: `135` para rotação nominal `225`). |
+| Trial | `provisional_complexity_level` | Inteiro (aditivo E5). Nível estrutural provisório (`1..5`, engenharia — não calibrado psicometricamente). |
 | Trial | `attempts` | Array de respostas aceitas, em ordem. |
 | Trial | `paused_duration_ms` | Inteiro. Tempo de pausa explícita acumulado nessa ocorrência, em milissegundos. |
 | Trial | `status` | Texto. `in_progress` na revelação, `completed` no acerto ou `interrupted` no encerramento detectado de um trial ativo. |

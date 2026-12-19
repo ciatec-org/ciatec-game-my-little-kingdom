@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ecd461cf6360ca499f6d4e6187a881f, type: 3}
+  m_Name: E02_ChiralZigzag
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ExperimentalStimulusItem
+  shapeId: E02_ChiralZigzag
+  displayName: "E02 \u2014 Zigue-Zague Espacial"
+  family: 4
+  isAppearanceVariantOnly: 0
+  variantSourceId: 
+  geometryDescription: "Quatro esferas iguais ligadas por tr\xEAs hastes cil\xEDndricas
+    n\xE3o coplanares de comprimentos assim\xE9tricos."
+  componentCount: 7
+  gridCells: []
+  referenceMesh: {fileID: 4300000, guid: 917da6c83e775b74b9df5e2f409db9b9, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 93995617d03d5bf4f87e738df9f59305, type: 2}
+  prefab: {fileID: 1295782071364354717, guid: 532e561d5c0785c48bff2488123770c5, type: 3}
+  framingRadius: 1.9009224
+  validationStatus: 2
+  properSymmetryCount: 1
+  minInertiaGapRatio: 0.021552268
+  minMirrorHausdorffNormalized: 0.457228
+  minCrossShapeHausdorffNormalized: 0.2766468
+  nearestShapeId: C02_SculptedKeystone
+  minSilhouetteFillRatio: 0.55894196
+  maxSilhouetteFillRatio: 0.7595539
+  occlusionRiskNote: "Boa legibilidade espacial nas 6 poses de refer\xEAncia (densidade
+    projetada m\xE1x. 4,6)."
+  silhouetteAmbiguityNote: "Silhueta est\xE1vel e proporcional nas poses avaliadas
+    (fill 0,56\u20130,76)."
+  experimentalCaveat: "Prot\xF3tipo experimental E1-E2; n\xE3o validado psicometricamente
+    nem integrado ao cat\xE1logo jog\xE1vel."

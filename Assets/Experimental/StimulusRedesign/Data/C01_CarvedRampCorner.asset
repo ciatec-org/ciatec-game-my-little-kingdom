@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ecd461cf6360ca499f6d4e6187a881f, type: 3}
+  m_Name: C01_CarvedRampCorner
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ExperimentalStimulusItem
+  shapeId: C01_CarvedRampCorner
+  displayName: "C01 \u2014 Canto Esculpido"
+  family: 2
+  isAppearanceVariantOnly: 0
+  variantSourceId: 
+  geometryDescription: "S\xF3lido esculpido com plinto arredondado, ala inclinada
+    em rampa e torre deslocada (geometria independente)."
+  componentCount: 3
+  gridCells: []
+  referenceMesh: {fileID: 4300000, guid: 7cc5cf9d6a218ed4fbd75a252e08f9e6, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 2a701559994d16f4c9b4f55844305a3a, type: 2}
+  prefab: {fileID: 1924923566634569164, guid: 931a33c44305c494bb860eaedcb2d4fd, type: 3}
+  framingRadius: 1.6815081
+  validationStatus: 2
+  properSymmetryCount: 1
+  minInertiaGapRatio: 0.08993477
+  minMirrorHausdorffNormalized: 0.31765768
+  minCrossShapeHausdorffNormalized: 0.21523766
+  nearestShapeId: C06_CarvedSaddle
+  minSilhouetteFillRatio: 0.6434159
+  maxSilhouetteFillRatio: 0.7475262
+  occlusionRiskNote: "Boa legibilidade espacial nas 6 poses de refer\xEAncia (densidade
+    projetada m\xE1x. 3,5)."
+  silhouetteAmbiguityNote: "Silhueta est\xE1vel e proporcional nas poses avaliadas
+    (fill 0,64\u20130,75)."
+  experimentalCaveat: "Prot\xF3tipo experimental E1-E2; n\xE3o validado psicometricamente
+    nem integrado ao cat\xE1logo jog\xE1vel."

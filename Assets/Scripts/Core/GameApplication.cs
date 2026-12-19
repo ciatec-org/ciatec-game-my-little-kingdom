@@ -1,6 +1,7 @@
 using System.Collections;
 using MeuPequenoReino.Core;
 using MeuPequenoReino.Gallery;
+using MeuPequenoReino.StimulusBank;
 using MeuPequenoReino.Telemetry;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -17,6 +18,8 @@ namespace MeuPequenoReino
         public ScoringConfig scoringConfig;
         public GameSession Session { get; private set; }
         public VillageWorld Village { get; private set; }
+        public ResolvedTrialSpec[][] SessionResolvedTrials { get; private set; }
+        public ResolvedTrialSpec[] SessionTutorialCases { get; private set; }
 
         int selected = -1;
         bool initialized;
@@ -36,7 +39,7 @@ namespace MeuPequenoReino
                 ui.village.restartButton.onClick.AddListener(RestartFromVillage);
             if (ui.village.constructionDialog != null)
                 ui.village.constructionDialog.Initialize(ConfirmSelectedBuilding, CancelSelectedBuilding);
-            tutorial.Initialize(ui, definition, () => StartBuilding(definition.IndexOf(definition.firstBuilding)));
+            tutorial.Initialize(ui, definition, () => StartBuilding(definition.IndexOf(definition.firstBuilding)), SessionTutorialCases);
             ui.menu.startButton.interactable = false;
             if (!SceneManager.GetSceneByName(definition.villageScene).isLoaded)
                 yield return SceneManager.LoadSceneAsync(definition.villageScene, LoadSceneMode.Additive);
@@ -235,11 +238,17 @@ namespace MeuPequenoReino
 
         void StartSession()
         {
-            Session = definition.CreateSession(scoringConfig != null ? scoringConfig.CreateRules() : ScoringRules.Default);
+            SessionResolvedTrials = definition.ResolveSessionTrials(out var tutCases);
+            SessionTutorialCases = tutCases;
+            Session = definition.CreateSession(
+                scoringConfig != null ? scoringConfig.CreateRules() : ScoringRules.Default,
+                SessionResolvedTrials);
             telemetry = null;
             if (ui != null && ui.trial != null)
                 ui.trial.ResetVillagerQueueForSession();
-            trials.Initialize(Session, definition, ui, ShowVillage, FinishBuilding, null);
+            if (initialized && tutorial != null && SessionTutorialCases != null && SessionTutorialCases.Length > 0)
+                tutorial.ApplyResolvedTutorialCases(SessionTutorialCases);
+            trials.Initialize(Session, definition, ui, ShowVillage, FinishBuilding, null, SessionResolvedTrials);
         }
 
         void OpenTelemetry()
@@ -247,7 +256,7 @@ namespace MeuPequenoReino
             if (telemetry != null)
                 return;
             telemetry = new TrialTelemetrySession(Application.version, Application.persistentDataPath);
-            trials.Initialize(Session, definition, ui, ShowVillage, FinishBuilding, telemetry);
+            trials.Initialize(Session, definition, ui, ShowVillage, FinishBuilding, telemetry, SessionResolvedTrials);
         }
 
         void EndTelemetry()

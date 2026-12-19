@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using MeuPequenoReino.Core;
+using MeuPequenoReino.StimulusBank;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -56,16 +57,49 @@ namespace MeuPequenoReino
         public readonly struct DemoCase
         {
             public readonly TrialModel Model;
+            public readonly Mesh ReferenceMesh;
+            public readonly Mesh MirroredMesh;
+            public readonly float FramingRadius;
+            public readonly Quaternion ReferenceInitialPose;
+            public readonly string StimulusId;
+            public readonly string ConfigId;
             public readonly bool IsMatch;
             public readonly float RotationDegrees;
             public readonly Vector3 RotationAxis;
 
+            public Mesh EffectiveReferenceMesh => ReferenceMesh != null ? ReferenceMesh : (Model != null ? Model.referenceMesh : null);
+            public Mesh EffectiveCandidateMesh => IsMatch ? EffectiveReferenceMesh : (MirroredMesh != null ? MirroredMesh : (Model != null ? Model.mirroredMesh : null));
+            public float EffectiveFramingRadius => FramingRadius > 0.1f ? FramingRadius : (Model != null ? Model.framingRadius : 1f);
+            public Quaternion InitialCandidatePose => Quaternion.AngleAxis(RotationDegrees, RotationAxis) * ReferenceInitialPose;
+            public Quaternion PoseAtAngle(float angleDeg) => Quaternion.AngleAxis(angleDeg, RotationAxis) * ReferenceInitialPose;
+            public bool HasGeometry => EffectiveReferenceMesh != null && EffectiveCandidateMesh != null;
+
             public DemoCase(TrialModel model, bool isMatch, float rotationDegrees, Vector3 rotationAxis)
             {
                 Model = model;
+                ReferenceMesh = model != null ? model.referenceMesh : null;
+                MirroredMesh = model != null ? model.mirroredMesh : null;
+                FramingRadius = model != null ? model.framingRadius : 1f;
+                ReferenceInitialPose = Quaternion.identity;
+                StimulusId = string.Empty;
+                ConfigId = string.Empty;
                 IsMatch = isMatch;
                 RotationDegrees = rotationDegrees;
                 RotationAxis = rotationAxis;
+            }
+
+            public DemoCase(ResolvedTrialSpec spec)
+            {
+                Model = null;
+                ReferenceMesh = spec.ReferenceMesh;
+                MirroredMesh = spec.MirroredMesh;
+                FramingRadius = spec.FramingRadius;
+                ReferenceInitialPose = spec.ReferenceInitialRotation;
+                StimulusId = spec.StimulusId;
+                ConfigId = spec.PresentationConfigId;
+                IsMatch = spec.StructuralMatch;
+                RotationDegrees = spec.NominalAngleDeg;
+                RotationAxis = spec.RotationAxis;
             }
         }
 
@@ -135,15 +169,54 @@ namespace MeuPequenoReino
         public int IndependentPracticeWrongAttempts { get; private set; }
 
         public DemoCase GetPassiveCase(int index) => passiveCases[index];
+        public DemoCase GuidedCompatibleCase => guidedCompatibleCase;
+        public DemoCase GuidedIncompatibleCase => guidedIncompatibleCase;
+        public DemoCase IndependentPracticeCase => independentPracticeCase;
 
         /// <summary>
-        /// Initializes tutorial using distinct validated chiral models from KingdomDefinition.
+        /// Initializes tutorial using validated low-complexity E4 TRAIN configurations from KingdomDefinition's
+        /// StimulusBank when available, falling back to TrialModel pool for isolated unit/smoke tests.
         /// </summary>
-        public void Initialize(GameUI gameUI, KingdomDefinition kingdom, Action onCompleted)
+        public void Initialize(GameUI gameUI, KingdomDefinition kingdom, Action onCompleted, ResolvedTrialSpec[] preResolvedCases = null)
         {
+            if (preResolvedCases != null && preResolvedCases.Length >= 9)
+            {
+                InitializeWithResolvedCases(gameUI, preResolvedCases, onCompleted);
+                return;
+            }
+
+            if (kingdom != null && kingdom.UsesStimulusBank)
+            {
+                var selector = new DeterministicStimulusSelector();
+                var resolved = selector.SelectTutorialCases(kingdom.stimulusBank, kingdom.stimulusSelectionSeed, new HashSet<string>(StringComparer.Ordinal));
+                InitializeWithResolvedCases(gameUI, resolved, onCompleted);
+                return;
+            }
+
             var models = CollectDistinctModels(kingdom);
             var primary = models.Count > 0 ? models[0] : (kingdom != null && kingdom.firstBuilding != null && kingdom.firstBuilding.trials.Length > 0 ? kingdom.firstBuilding.trials[0].model : null);
             InitializeInternal(gameUI, primary, models, onCompleted);
+        }
+
+        public void ApplyResolvedTutorialCases(ResolvedTrialSpec[] cases)
+        {
+            if (cases == null || cases.Length < 9)
+                return;
+            passiveCases.Clear();
+            for (int i = 0; i < 6; i++)
+                passiveCases.Add(new DemoCase(cases[i]));
+            guidedCompatibleCase = new DemoCase(cases[6]);
+            guidedIncompatibleCase = new DemoCase(cases[7]);
+            independentPracticeCase = new DemoCase(cases[8]);
+        }
+
+        private void InitializeWithResolvedCases(GameUI gameUI, ResolvedTrialSpec[] cases, Action onCompleted)
+        {
+            ui = gameUI;
+            fallbackModel = null;
+            completed = onCompleted;
+            ApplyResolvedTutorialCases(cases);
+            BindButtonsOnce();
         }
 
         /// <summary>
@@ -164,7 +237,11 @@ namespace MeuPequenoReino
             completed = onCompleted;
 
             BuildTutorialCases(availableModels, primaryModel);
+            BindButtonsOnce();
+        }
 
+        private void BindButtonsOnce()
+        {
             if (bound)
                 return;
             bound = true;
@@ -448,9 +525,8 @@ namespace MeuPequenoReino
             if (passiveCases.Count > 0 && view.reference != null && view.candidate != null)
             {
                 var firstDemo = passiveCases[0];
-                Quaternion initialPose = Quaternion.AngleAxis(firstDemo.RotationDegrees, firstDemo.RotationAxis);
-                view.reference.Present(firstDemo.Model, false, Quaternion.identity);
-                view.candidate.Present(firstDemo.Model, !firstDemo.IsMatch, initialPose);
+                view.reference.Present(firstDemo.EffectiveReferenceMesh, firstDemo.EffectiveFramingRadius, firstDemo.ReferenceInitialPose);
+                view.candidate.Present(firstDemo.EffectiveCandidateMesh, firstDemo.EffectiveFramingRadius, firstDemo.InitialCandidatePose);
             }
 
             view.SetStimuliRevealAlpha(0f, true);
@@ -550,13 +626,12 @@ namespace MeuPequenoReino
 
                 CurrentPassiveDemoIndex = index;
                 var demo = passiveCases[index];
-                Quaternion initialPose = Quaternion.AngleAxis(demo.RotationDegrees, demo.RotationAxis);
 
                 view.ShowResultSymbol(null);
                 if (!firstCaseAlreadyPresented || index != 0)
                 {
-                    view.reference.Present(demo.Model, false, Quaternion.identity);
-                    view.candidate.Present(demo.Model, !demo.IsMatch, initialPose);
+                    view.reference.Present(demo.EffectiveReferenceMesh, demo.EffectiveFramingRadius, demo.ReferenceInitialPose);
+                    view.candidate.Present(demo.EffectiveCandidateMesh, demo.EffectiveFramingRadius, demo.InitialCandidatePose);
                 }
                 firstCaseAlreadyPresented = false;
                 if (view.environment != null)
@@ -589,7 +664,7 @@ namespace MeuPequenoReino
                     elapsed += Time.unscaledDeltaTime;
                     float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / rotDuration));
                     float angle = Mathf.Lerp(demo.RotationDegrees, 0f, t);
-                    view.candidate.SetPose(Quaternion.AngleAxis(angle, demo.RotationAxis));
+                    view.candidate.SetPose(demo.PoseAtAngle(angle));
                     yield return null;
                 }
                 if (interrupted)
@@ -597,7 +672,7 @@ namespace MeuPequenoReino
                     yield return WaitUntilFocusedAgain();
                     continue;
                 }
-                view.candidate.SetPose(Quaternion.identity);
+                view.candidate.SetPose(demo.ReferenceInitialPose);
 
                 // 3. Final observation
                 yield return WaitFocusedUnscaled(passiveFinalObservationSeconds, () => interrupted = true);
@@ -697,9 +772,8 @@ namespace MeuPequenoReino
             if (view.servesButton == null || view.rejectsButton == null)
             {
                 CurrentStage = Stage.IndependentPractice;
-                view.reference.Present(independentPracticeCase.Model, false, Quaternion.identity);
-                view.candidate.Present(independentPracticeCase.Model, !independentPracticeCase.IsMatch,
-                    Quaternion.AngleAxis(independentPracticeCase.RotationDegrees, independentPracticeCase.RotationAxis));
+                view.reference.Present(independentPracticeCase.EffectiveReferenceMesh, independentPracticeCase.EffectiveFramingRadius, independentPracticeCase.ReferenceInitialPose);
+                view.candidate.Present(independentPracticeCase.EffectiveCandidateMesh, independentPracticeCase.EffectiveFramingRadius, independentPracticeCase.InitialCandidatePose);
                 return;
             }
 
@@ -730,7 +804,7 @@ namespace MeuPequenoReino
 
         private IEnumerator RunSingleGuidedExercise(TutorialView view, DemoCase demo, bool expectedServes)
         {
-            Quaternion initialPose = Quaternion.AngleAxis(demo.RotationDegrees, demo.RotationAxis);
+            Quaternion initialPose = demo.InitialCandidatePose;
             LastGuidedInitialPose = initialPose;
             waitingForGuidedClick = false;
             guidedClickSatisfied = false;
@@ -741,8 +815,8 @@ namespace MeuPequenoReino
             if (view.candidatePanel != null)
                 view.candidatePanel.color = new Color32(241, 230, 200, 255);
 
-            view.reference.Present(demo.Model, false, Quaternion.identity);
-            view.candidate.Present(demo.Model, !demo.IsMatch, initialPose);
+            view.reference.Present(demo.EffectiveReferenceMesh, demo.EffectiveFramingRadius, demo.ReferenceInitialPose);
+            view.candidate.Present(demo.EffectiveCandidateMesh, demo.EffectiveFramingRadius, initialPose);
 
             RectTransform refRect = view.referenceFocusFrame != null ? view.referenceFocusFrame : view.reference.surface.rectTransform;
             RectTransform candRect = view.candidateFocusFrame != null ? view.candidateFocusFrame : view.candidate.surface.rectTransform;
@@ -761,11 +835,11 @@ namespace MeuPequenoReino
             yield return WaitUnscaled(guidedFocusSeconds);
 
             // PHASE B — Thought Bubble Appearance (anchored directly above PEÇA; exact candidate copy at initialPose)
-            bool useThoughtBubble = view.thoughtBubbleRoot != null && view.thoughtBubbleCandidate != null && demo.Model != null;
+            bool useThoughtBubble = view.thoughtBubbleRoot != null && view.thoughtBubbleCandidate != null && demo.HasGeometry;
             if (useThoughtBubble)
             {
                 CurrentGuidedStep = GuidedSubStep.ShowThoughtBubble;
-                view.ShowGuidedThoughtBubble(demo.Model, !demo.IsMatch, initialPose, initialAlpha: 0f);
+                view.ShowGuidedThoughtBubble(demo.EffectiveCandidateMesh, demo.EffectiveFramingRadius, initialPose, initialAlpha: 0f);
                 if (view.spotlight != null)
                 {
                     // Illuminate ONLY MODELO + PEÇA + ThoughtBubble (never doorway/window/villagers!).
@@ -805,15 +879,15 @@ namespace MeuPequenoReino
                 float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / rotDuration));
                 float angle = Mathf.Lerp(demo.RotationDegrees, 0f, t);
                 if (useThoughtBubble)
-                    view.SetGuidedThoughtBubblePose(Quaternion.AngleAxis(angle, demo.RotationAxis));
+                    view.SetGuidedThoughtBubblePose(demo.PoseAtAngle(angle));
                 else
-                    view.candidate.SetPose(Quaternion.AngleAxis(angle, demo.RotationAxis));
+                    view.candidate.SetPose(demo.PoseAtAngle(angle));
                 yield return null;
             }
             if (useThoughtBubble)
-                view.SetGuidedThoughtBubblePose(Quaternion.identity);
+                view.SetGuidedThoughtBubblePose(demo.ReferenceInitialPose);
             else
-                view.candidate.SetPose(Quaternion.identity);
+                view.candidate.SetPose(demo.ReferenceInitialPose);
             yield return WaitUnscaled(guidedAlignedHoldSeconds);
 
             // PHASE C — Mental Comparison (expand bubble horizontally, introduce exact imagined reference on the left
@@ -821,7 +895,7 @@ namespace MeuPequenoReino
             if (useThoughtBubble)
             {
                 CurrentGuidedStep = GuidedSubStep.ExpandForComparison;
-                view.PrepareGuidedThoughtComparisonReference(demo.Model);
+                view.PrepareGuidedThoughtComparisonReference(demo.EffectiveReferenceMesh, demo.EffectiveFramingRadius, demo.ReferenceInitialPose);
                 float expElapsed = 0f;
                 float expDur = Mathf.Max(0.05f, guidedExpandSeconds);
                 while (expElapsed < expDur)
@@ -922,9 +996,8 @@ namespace MeuPequenoReino
             if (view.candidatePanel != null)
                 view.candidatePanel.color = new Color32(241, 230, 200, 255);
 
-            Quaternion initialPose = Quaternion.AngleAxis(independentPracticeCase.RotationDegrees, independentPracticeCase.RotationAxis);
-            view.reference.Present(independentPracticeCase.Model, false, Quaternion.identity);
-            view.candidate.Present(independentPracticeCase.Model, !independentPracticeCase.IsMatch, initialPose);
+            view.reference.Present(independentPracticeCase.EffectiveReferenceMesh, independentPracticeCase.EffectiveFramingRadius, independentPracticeCase.ReferenceInitialPose);
+            view.candidate.Present(independentPracticeCase.EffectiveCandidateMesh, independentPracticeCase.EffectiveFramingRadius, independentPracticeCase.InitialCandidatePose);
             view.SetResponseButtons(rejectsEnabled: true, servesEnabled: true, guidedExclusiveTarget: null);
         }
 
