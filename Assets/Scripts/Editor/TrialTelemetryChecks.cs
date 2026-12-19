@@ -199,8 +199,7 @@ public static class TrialTelemetryChecks
                     app.scoringConfig.streak1To2 == 1f && app.scoringConfig.streak3To4 == 1.25f &&
                     app.scoringConfig.streak5To7 == 1.5f && app.scoringConfig.streak8Plus == 2f,
                     "Kingdom vincula o asset com os valores provisórios de pontuação.");
-                // Preserve voluntary pause/resume telemetry check on stimulus 0 in this isolated telemetry validator.
-                app.trials.restrictVillageBeforeFirstCompletion = false;
+                app.Village.revealDurationScale = 0.05f;
                 trialFocused = true;
                 trialTimeOffset = 0;
                 var window = new Vector2Int(Screen.width, Screen.height);
@@ -221,6 +220,12 @@ public static class TrialTelemetryChecks
                 break;
             case 1 when session.Screen == GameScreen.Tutorial:
                 AdvanceTutorial(app);
+                break;
+            case 1 when session.Screen == GameScreen.Village && !app.Village.Busy:
+                Check(session.InitialTutorialHouseBuilt && session.CompletedBuildings == 0 &&
+                    session.TotalPoints == 0 && session.Streak == 0 && Read(sessionFile).trials.Count == 0,
+                    "Primeira casa conclui o tutorial sem gravar trials, pontos ou sequência na telemetria.");
+                app.StartBuilding(0);
                 break;
             case 1 when ready:
                 var trial = Read(sessionFile).trials.Single();
@@ -328,6 +333,11 @@ public static class TrialTelemetryChecks
             case 10 when session.Screen == GameScreen.Tutorial:
                 AdvanceTutorial(app);
                 break;
+            case 10 when session.Screen == GameScreen.Village && !app.Village.Busy:
+                Check(session.InitialTutorialHouseBuilt && Read(sessionFile).trials.Count == 0,
+                    "Segunda execução conclui a primeira casa mantendo zero trials medidos antes da seleção.");
+                app.StartBuilding(0);
+                break;
             case 10 when ready:
                 var focused = Read(sessionFile).trials.Single();
                 trialId = focused.trial_id;
@@ -346,8 +356,6 @@ public static class TrialTelemetryChecks
             case 11 when now - entered >= .25:
                 Check(Read(sessionFile).trials.Count == 1 && !app.trials.ResponseTimingOrigin.HasValue,
                     "Enquanto fora de foco não há novo trial, nem origem do RT.");
-                // Preserve voluntary pause/resume telemetry check on stimulus 0 in this isolated telemetry validator.
-                app.trials.restrictVillageBeforeFirstCompletion = false;
                 trialFocused = true;
                 app.trials.OnApplicationFocus(true);
                 Advance(now);

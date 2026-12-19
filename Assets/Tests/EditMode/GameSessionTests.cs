@@ -102,5 +102,44 @@ namespace MeuPequenoReino.Tests
             Assert.That(session.CompletedBuildings, Is.EqualTo(2));
             Assert.That(session.Complete, Is.True);
         }
+
+        [Test]
+        public void InitialTutorialHouseCompletesIdempotentlyWithoutAffectingMeasuredProgress()
+        {
+            var session = new GameSession(new[]
+            {
+                new BuildingRules(1, null, new[] { true }),
+                new BuildingRules(1, null, new[] { true }),
+                new BuildingRules(1, 1, new[] { true })
+            });
+
+            Assert.That(session.InitialTutorialHouseBuilt, Is.False);
+            Assert.That(session.VillageUnlocked, Is.False);
+            Assert.That(session.CompletedBuildings, Is.Zero);
+            Assert.That(session.TotalPoints, Is.Zero);
+            Assert.That(session.Streak, Is.Zero);
+
+            Assert.That(session.TryCompleteInitialTutorialHouse(), Is.True);
+            Assert.That(session.InitialTutorialHouseBuilt, Is.True);
+            Assert.That(session.VillageUnlocked, Is.True);
+            Assert.That(session.CompletedBuildings, Is.Zero);
+            Assert.That(session.TotalPoints, Is.Zero);
+            Assert.That(session.Streak, Is.Zero);
+            Assert.That(session.Complete, Is.False);
+
+            // Idempotent repeat must never duplicate state, points, or building counts.
+            Assert.That(session.TryCompleteInitialTutorialHouse(), Is.False);
+            Assert.That(session.InitialTutorialHouseBuilt, Is.True);
+            Assert.That(session.CompletedBuildings, Is.Zero);
+            Assert.That(session.TotalPoints, Is.Zero);
+            Assert.That(session.Streak, Is.Zero);
+
+            // Prerequisite-free buildings remain available; dependent building stays locked until prerequisite is built.
+            Assert.That(session.IsUnlocked(0), Is.True);
+            Assert.That(session.IsUnlocked(1), Is.True);
+            Assert.That(session.IsUnlocked(2), Is.False);
+            Assert.That(session.StartBuilding(1), Is.True);
+            Assert.That(session.CurrentBuilding, Is.EqualTo(1));
+        }
     }
 }

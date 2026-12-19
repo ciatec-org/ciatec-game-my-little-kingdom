@@ -32,7 +32,7 @@ namespace MeuPequenoReino
         [SerializeField] internal TrialTimeoutConfig timeoutConfig;
         [Tooltip("Optional calm stabilization interval (seconds) applied strictly BEFORE experimental stimulus reveal so all decorative motion is frozen prior to visibility.")]
         [SerializeField, Min(0f)] internal float preRevealStabilizationSeconds = 0.15f;
-        [Tooltip("Blocks all access to the village (UI button, keyboard and Pause callback) until the initial construction activity is completed.")]
+        [Tooltip("Blocks all access to the village (UI button, keyboard and Pause callback) until village exploration is unlocked (initial tutorial house or first completed building).")]
         [SerializeField] internal bool restrictVillageBeforeFirstCompletion = true;
 
         bool bound, waitForInputRelease;
@@ -46,7 +46,7 @@ namespace MeuPequenoReino
         public double? ResponseTimingOrigin { get; private set; }
         public bool IsMeasuring => CanRespond;
         public bool IsStabilizingForReveal { get; private set; }
-        public bool CanPauseToVillage => !restrictVillageBeforeFirstCompletion || (session != null && session.CompletedBuildings > 0);
+        public bool CanPauseToVillage => !restrictVillageBeforeFirstCompletion || (session != null && session.VillageUnlocked);
         public bool AllowsEnvironmentalAdvance =>
             ShowingTrial && !session.Paused && State == TrialState.TRIAL_SETUP &&
             !IsMeasuring && !IsStabilizingForReveal &&

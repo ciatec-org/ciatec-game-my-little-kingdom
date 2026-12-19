@@ -39,7 +39,7 @@ namespace MeuPequenoReino
                 ui.village.restartButton.onClick.AddListener(RestartFromVillage);
             if (ui.village.constructionDialog != null)
                 ui.village.constructionDialog.Initialize(ConfirmSelectedBuilding, CancelSelectedBuilding);
-            tutorial.Initialize(ui, definition, () => StartBuilding(definition.IndexOf(definition.firstBuilding)), SessionTutorialCases);
+            tutorial.Initialize(ui, definition, CompleteTutorialAndConstructFirstHouse, SessionTutorialCases);
             ui.menu.startButton.interactable = false;
             if (!SceneManager.GetSceneByName(definition.villageScene).isLoaded)
                 yield return SceneManager.LoadSceneAsync(definition.villageScene, LoadSceneMode.Additive);
@@ -73,6 +73,38 @@ namespace MeuPequenoReino
             OpenTelemetry();
             Session.Screen = GameScreen.Tutorial;
             tutorial.Play();
+        }
+
+        void CompleteTutorialAndConstructFirstHouse()
+        {
+            if (Session == null)
+                return;
+            if (Session.TryCompleteInitialTutorialHouse())
+            {
+                StartCoroutine(ShowFirstHouseConstruction());
+                return;
+            }
+
+            // Idempotent guard: repeating the tutorial never duplicates the initial house, rewards, or progression.
+            ShowVillage();
+        }
+
+        IEnumerator ShowFirstHouseConstruction()
+        {
+            CloseConstructionDialog();
+            Session.Screen = GameScreen.BuildingComplete;
+            Village.PrepareFirstHouseReveal();
+            Village.gameObject.SetActive(true);
+            ui.Show(Session.Screen);
+            RefreshHUD();
+            Sprite feedbackIcon = ui != null && ui.village != null && ui.village.constructionDialog != null && ui.village.constructionDialog.confirmCheckIcon != null
+                ? ui.village.constructionDialog.confirmCheckIcon.sprite
+                : null;
+            yield return Village.RevealFirstHouse(feedbackIcon);
+            Session.Screen = Session.Complete ? GameScreen.FinalVillage : GameScreen.Village;
+            ui.Show(Session.Screen);
+            Village.Refresh();
+            RefreshHUD();
         }
 
         public void StartBuilding(int index)

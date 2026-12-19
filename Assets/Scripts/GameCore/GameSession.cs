@@ -36,6 +36,10 @@ namespace MeuPequenoReino.Core
         public double TotalPoints { get; private set; }
         public int CompletedBuildings { get; private set; }
         public bool Complete => CompletedBuildings == built.Length;
+        /// <summary>Whether the narrative introductory tutorial house has been constructed, separated from measured buildings and future residential slots.</summary>
+        public bool InitialTutorialHouseBuilt { get; private set; }
+        /// <summary>Whether village exploration is unlocked (after constructing the initial tutorial house or any building).</summary>
+        public bool VillageUnlocked => InitialTutorialHouseBuilt || CompletedBuildings > 0;
 
         public GameSession(BuildingRules[] buildings, ScoringRules scoring = null)
         {
@@ -51,6 +55,15 @@ namespace MeuPequenoReino.Core
 
         public bool IsBuilt(int index) => index >= 0 && index < built.Length && built[index];
         public int Pieces(int index) => pieces[index];
+
+        /// <summary>Idempotently constructs the initial tutorial house without awarding trial points, streaks, or measured building counts.</summary>
+        public bool TryCompleteInitialTutorialHouse()
+        {
+            if (InitialTutorialHouseBuilt)
+                return false;
+            InitialTutorialHouseBuilt = true;
+            return true;
+        }
         public bool IsUnlocked(int index)
         {
             if (index < 0 || index >= built.Length)

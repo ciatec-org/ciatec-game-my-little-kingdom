@@ -103,9 +103,10 @@ public static class PlayModeFlowChecks
                 Check(session.Screen == GameScreen.Menu && ui.menu.gameObject.activeInHierarchy, "Menu and application initialized");
                 Check(UnityEngine.Object.FindObjectsByType<GameApplication>(FindObjectsSortMode.None).Length == 1, "Single game application");
                 Check(app.Village.Composition.Completed && !app.Village.gameObject.activeSelf &&
-                    !app.Village.cameraDrag.enabled && session.CompletedBuildings == 0 &&
+                    !app.Village.cameraDrag.enabled && session.CompletedBuildings == 0 && !session.InitialTutorialHouseBuilt &&
                     app.Village.buildings.Single(b => b.isBridge).completedArt.activeInHierarchy,
                     "Menu uses the completed composition with no active gameplay interactions");
+                app.Village.revealDurationScale = 0.08f;
                 CaptureUI(app, "Migration/menu.png");
                 ui.menu.startButton.onClick.Invoke();
                 Stage(2);
@@ -153,16 +154,27 @@ public static class PlayModeFlowChecks
                     }
                     return;
                 }
-                if (session.Screen != GameScreen.Trial)
+                if (session.Screen != GameScreen.Village || app.Village.Busy)
                     return;
-                Check(ui.tutorialSecond.spotlight == null || !ui.tutorialSecond.spotlight.IsSpotlightVisible, "Spotlight disabled before experimental trial");
+                Check(ui.tutorialSecond.spotlight == null || !ui.tutorialSecond.spotlight.IsSpotlightVisible, "Spotlight disabled after tutorial");
+                Check(session.InitialTutorialHouseBuilt && app.Village.IsInitialTutorialHouseVisible, "Tutorial completion constructs and displays the first house");
+                Check(session.CompletedBuildings == 0 && session.TotalPoints == 0 && session.Streak == 0, "First house reward adds zero measured trials, points, or streaks");
+                Check(!session.TryCompleteInitialTutorialHouse(), "First house completion is idempotent");
+                Check(session.IsUnlocked(0) && session.IsUnlocked(1) && session.IsUnlocked(2) && session.IsUnlocked(3) && !session.IsUnlocked(4),
+                    "All prerequisite-free buildings are available on first village access while Mill stays locked by Bridge");
+                // Select a non-Observatory building first (Museu = index 1) to prove Observatory is no longer mandatory.
+                var firstChoice = app.Village.Find(definition.buildings[1]);
+                firstChoice.button.onClick.Invoke();
+                Check(ui.village.constructionDialog != null && ui.village.constructionDialog.IsOpen && ui.village.constructionDialog.confirmButton.interactable,
+                    "Player can choose non-Observatory building first from unlocked village");
+                ui.village.constructionDialog.confirmButton.onClick.Invoke();
                 Stage(4);
             }
             else if (stage == 4)
             {
                 if (app.trials.Busy || session.Screen != GameScreen.Trial)
                     return;
-                Check(session.CurrentBuilding == definition.IndexOf(definition.firstBuilding) && session.CandidateIndex == 0, "First building and first trial preserved");
+                Check(session.CurrentBuilding == 1 && session.CandidateIndex == 0, "Selected initial building and first trial started cleanly");
                 if (definition.GetTrial(session).structuralMatch)
                     ui.trial.rejectsButton.onClick.Invoke();
                 else
@@ -174,11 +186,11 @@ public static class PlayModeFlowChecks
                 if (app.trials.Busy)
                     return;
                 Check(session.CandidateIndex == 0 && session.Pieces(session.CurrentBuilding) == 0, "Incorrect response repeats stimulus without reward");
-                // Refinement 3 functional village lock: village MUST remain inaccessible during initial construction!
-                Check(!app.trials.CanPauseToVillage && !ui.trial.visitButton.gameObject.activeSelf, "Village return control hidden and blocked during initial construction");
-                app.trials.Pause();
-                Check(!session.Paused && session.Screen == GameScreen.Trial, "Direct Pause callback blocked during initial construction");
-                Stage(7);
+                Check(app.trials.CanPauseToVillage && ui.trial.visitButton.gameObject.activeSelf, "Village return control is available once the first house unlocks the village");
+                ui.trial.visitButton.onClick.Invoke();
+                Check(session.Paused && session.Screen == GameScreen.Village && ui.village.actionButton.gameObject.activeInHierarchy, "Pause to village works during first measured building");
+                ui.village.actionButton.onClick.Invoke();
+                Stage(6);
             }
             else if (stage == 6)
             {
@@ -209,7 +221,7 @@ public static class PlayModeFlowChecks
                         SessionState.SetBool("MPRSmokeRendered", true);
                     }
 
-                    if (session.CompletedBuildings > 0 && session.CandidateIndex == 0 && !SessionState.GetBool("MPRSmokePausedObservatory", false))
+                    if (session.IsBuilt(definition.IndexOf(definition.firstBuilding)) && session.CandidateIndex == 0 && !SessionState.GetBool("MPRSmokePausedObservatory", false))
                     {
                         int building = session.CurrentBuilding;
                         ui.trial.visitButton.onClick.Invoke();
@@ -247,13 +259,13 @@ public static class PlayModeFlowChecks
                         camera.Focus(new Vector2(10000, 10000));
                         Check(camera.transform.position.x < 30 && camera.transform.position.y < 30, "Camera drag bounds clamp navigation");
                         ui.village.restartButton.onClick.Invoke();
-                        Check(!app.Session.Complete && app.Session.CurrentBuilding == -1 && ui.menu.gameObject.activeInHierarchy, "Restart clears session and returns to menu");
+                        Check(!app.Session.Complete && !app.Session.InitialTutorialHouseBuilt && app.Session.CurrentBuilding == -1 && ui.menu.gameObject.activeInHierarchy, "Restart clears session including first house and returns to menu");
                         ui.menu.startButton.onClick.Invoke();
                         Stage(8);
                         return;
                     }
 
-                    if (!SessionState.GetBool("MPRSmokeVisitedObservatory", false))
+                    if (!SessionState.GetBool("MPRSmokeVisitedObservatory", false) && session.IsBuilt(definition.IndexOf(definition.firstBuilding)))
                     {
                         var observatory = app.Village.buildings.First(b => b.definition != null && b.definition.opensObservatory);
                         Check((observatory.plotIcon == null || !observatory.plotIcon.gameObject.activeInHierarchy) &&
@@ -293,10 +305,10 @@ public static class PlayModeFlowChecks
 
                     int[] order =
                     {
+                        1,
                         0,
                         3,
                         4,
-                        1,
                         2
                     };
                     int next = order.First(i => !app.Session.IsBuilt(i));
@@ -341,6 +353,14 @@ public static class PlayModeFlowChecks
                         else
                             ui.tutorialSecond.rejectsButton.onClick.Invoke();
                     }
+                    return;
+                }
+                if (session.Screen == GameScreen.Village && !app.Village.Busy)
+                {
+                    Check(session.InitialTutorialHouseBuilt && session.CompletedBuildings == 0, "Second run completes first house and reaches village cleanly");
+                    var secondRunBuilding = app.Village.Find(definition.buildings[0]);
+                    secondRunBuilding.button.onClick.Invoke();
+                    ui.village.constructionDialog.confirmButton.onClick.Invoke();
                     return;
                 }
                 if (app.trials.Busy || session.Screen != GameScreen.Trial)

@@ -10,6 +10,7 @@ namespace MeuPequenoReino
     public sealed class VillageWorld : MonoBehaviour
     {
         public const string CompositionScene = "VillageAuthoring";
+        public const string InitialTutorialHouseLotId = "g4-House";
 
         public VillageBuilding[] buildings;
         public VillageCameraDrag cameraDrag { get; private set; }
@@ -19,10 +20,18 @@ namespace MeuPequenoReino
         public VillageAuthoringLayout Layout { get; private set; }
         public GalleryLightingCycle Lighting => lighting;
         public Action<VillageBuilding> Selected;
+        public GameObject InitialTutorialHouseArt => initialTutorialHouseArt;
+        public bool IsInitialTutorialHouseVisible => initialTutorialHouseArt != null && initialTutorialHouseArt.activeInHierarchy;
+
+        internal float revealDurationScale = 1f;
 
         KingdomDefinition definition;
         GalleryLightingCycle lighting;
         VillageBuilding bridge;
+        GameObject initialTutorialHouseArt;
+        Vector3 initialTutorialHouseScale = Vector3.one;
+        bool deferInitialHouseVisualReveal;
+        GameObject activeFirstHouseFeedback;
         Vector2 viewCenter;
         float viewSize;
         double lightingStartedAt;
@@ -56,6 +65,12 @@ namespace MeuPequenoReino
                     bridge = building;
             }
 
+            if (placements.TryGetValue(InitialTutorialHouseLotId, out var initialHousePlacement))
+            {
+                initialTutorialHouseArt = initialHousePlacement.gameObject;
+                initialTutorialHouseScale = initialTutorialHouseArt.transform.localScale;
+            }
+
             ResetView();
         }
 
@@ -64,6 +79,8 @@ namespace MeuPequenoReino
             Session = session;
             definition = kingdom;
             lightingStartedAt = -1;
+            deferInitialHouseVisualReveal = false;
+            ClearFirstHouseFeedback();
             lighting?.ResetGameplayClock();
             bridgeOpen = bridge.BuiltFor(session, kingdom);
             foreach (var building in buildings)
@@ -97,6 +114,7 @@ namespace MeuPequenoReino
         {
             if (Composition == null)
                 return;
+            ClearFirstHouseFeedback();
             if (cameraDrag != null && cameraDrag.enabled)
             {
                 viewCenter = cameraDrag.transform.position;
@@ -110,8 +128,11 @@ namespace MeuPequenoReino
         public void ShowBackdrop()
         {
             showingBackdrop = true;
+            deferInitialHouseVisualReveal = false;
             Composition.gameObject.SetActive(true);
             bridge.completedArt.SetActive(true);
+            if (initialTutorialHouseArt != null)
+                initialTutorialHouseArt.SetActive(true);
             Composition.ShowGameStage(true, true);
             lighting.SetGameLighting(true, Time.unscaledTimeAsDouble);
         }
@@ -129,12 +150,24 @@ namespace MeuPequenoReino
         {
             foreach (var building in buildings)
                 building.Refresh(Busy);
+            if (initialTutorialHouseArt != null)
+            {
+                bool showInitialHouse = Session != null && Session.InitialTutorialHouseBuilt && !deferInitialHouseVisualReveal;
+                if (initialTutorialHouseArt.activeSelf != showInitialHouse)
+                    initialTutorialHouseArt.SetActive(showInitialHouse);
+            }
             if (bridgeOpen != bridge.Built)
             {
                 bridgeOpen = bridge.Built;
                 Composition.RefreshGameRoutes(bridgeOpen);
             }
             cameraDrag.Locked = Busy;
+        }
+
+        public void PrepareFirstHouseReveal()
+        {
+            Busy = true;
+            deferInitialHouseVisualReveal = true;
         }
 
         public void Select(VillageBuilding building)
@@ -178,8 +211,132 @@ namespace MeuPequenoReino
             Refresh();
         }
 
+        public IEnumerator RevealFirstHouse(Sprite positiveFeedbackSprite = null)
+        {
+            Busy = true;
+            deferInitialHouseVisualReveal = true;
+            Refresh();
+
+            if (initialTutorialHouseArt == null)
+            {
+                deferInitialHouseVisualReveal = false;
+                Busy = false;
+                Refresh();
+                yield break;
+            }
+
+            float scale = Mathf.Clamp(revealDurationScale, 0.02f, 1f);
+            Vector2 overviewCenter = Layout != null ? Layout.PresentationCenter : Vector2.zero;
+            const float overviewSize = 8.4f;
+            Vector2 houseFocus = (Vector2)initialTutorialHouseArt.transform.position + Vector2.up * 0.45f;
+            const float focusSize = 6.2f;
+
+            // Beat 1: Calm camera pan from village overview toward the initial house lot before construction appears.
+            float approachDuration = 0.40f * scale;
+            float elapsed = 0f;
+            while (elapsed < approachDuration)
+            {
+                elapsed += Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.05f);
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / approachDuration));
+                cameraDrag.SetView(Vector2.Lerp(overviewCenter, houseFocus, t * 0.65f), Mathf.Lerp(overviewSize, focusSize, t * 0.65f));
+                yield return null;
+            }
+
+            // Beat 2: Smooth construction reveal of the authored initial house while completing camera focus.
+            deferInitialHouseVisualReveal = false;
+            var art = initialTutorialHouseArt.transform;
+            revealingArt = art;
+            revealingScale = initialTutorialHouseScale;
+            art.localScale = revealingScale * 0.2f;
+            initialTutorialHouseArt.SetActive(true);
+
+            float buildDuration = 0.72f * scale;
+            elapsed = 0f;
+            while (elapsed < buildDuration)
+            {
+                elapsed += Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.05f);
+                float n = Mathf.Clamp01(elapsed / buildDuration);
+                float pop = n < 0.75f
+                    ? Mathf.Lerp(0.2f, 1.08f, n / 0.75f)
+                    : Mathf.Lerp(1.08f, 1f, (n - 0.75f) / 0.25f);
+                art.localScale = revealingScale * pop;
+                float camT = Mathf.SmoothStep(0f, 1f, n);
+                cameraDrag.SetView(Vector2.Lerp(overviewCenter, houseFocus, Mathf.Lerp(0.65f, 1f, camT)),
+                    Mathf.Lerp(overviewSize, focusSize, Mathf.Lerp(0.65f, 1f, camT)));
+                yield return null;
+            }
+            art.localScale = revealingScale;
+            cameraDrag.SetView(houseFocus, focusSize);
+
+            // Beat 3: Calm, minimalist positive feedback using the approved pixel-art green checkmark (no particles/text/flashing).
+            SpriteRenderer feedbackRenderer = null;
+            Vector3 feedbackStart = art.position + new Vector3(0f, 1.85f, 0f);
+            if (positiveFeedbackSprite != null)
+            {
+                activeFirstHouseFeedback = new GameObject("FirstHousePositiveFeedback");
+                activeFirstHouseFeedback.transform.SetParent(Composition != null ? Composition.transform : transform, true);
+                activeFirstHouseFeedback.transform.position = feedbackStart;
+                float spriteHeight = Mathf.Max(0.01f, positiveFeedbackSprite.bounds.size.y);
+                float normalizedScale = 0.85f / spriteHeight;
+                activeFirstHouseFeedback.transform.localScale = Vector3.one * normalizedScale;
+                feedbackRenderer = activeFirstHouseFeedback.AddComponent<SpriteRenderer>();
+                feedbackRenderer.sprite = positiveFeedbackSprite;
+                feedbackRenderer.sortingOrder = 5000;
+                feedbackRenderer.color = new Color(1f, 1f, 1f, 0f);
+            }
+
+            float holdDuration = 0.95f * scale;
+            elapsed = 0f;
+            while (elapsed < holdDuration)
+            {
+                elapsed += Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.05f);
+                float n = Mathf.Clamp01(elapsed / holdDuration);
+                if (feedbackRenderer != null)
+                {
+                    float alpha = n < 0.22f
+                        ? Mathf.SmoothStep(0f, 1f, n / 0.22f)
+                        : n > 0.72f
+                            ? Mathf.SmoothStep(1f, 0f, (n - 0.72f) / 0.28f)
+                            : 1f;
+                    feedbackRenderer.color = new Color(1f, 1f, 1f, alpha);
+                    activeFirstHouseFeedback.transform.position = feedbackStart + Vector3.up * (0.32f * Mathf.SmoothStep(0f, 1f, n));
+                }
+                yield return null;
+            }
+            ClearFirstHouseFeedback();
+
+            // Beat 4: Smooth return to comfortable village overview so all available constructions are clearly visible.
+            float returnDuration = 0.60f * scale;
+            elapsed = 0f;
+            while (elapsed < returnDuration)
+            {
+                elapsed += Mathf.Clamp(Time.unscaledDeltaTime, 0f, 0.05f);
+                float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / returnDuration));
+                cameraDrag.SetView(Vector2.Lerp(houseFocus, overviewCenter, t), Mathf.Lerp(focusSize, overviewSize, t));
+                yield return null;
+            }
+
+            viewCenter = overviewCenter;
+            viewSize = overviewSize;
+            cameraDrag.SetView(viewCenter, viewSize);
+            RestoreReveal();
+            Busy = false;
+            Refresh();
+        }
+
+        void ClearFirstHouseFeedback()
+        {
+            if (activeFirstHouseFeedback != null)
+            {
+                Destroy(activeFirstHouseFeedback);
+                activeFirstHouseFeedback = null;
+            }
+        }
+
         void RestoreReveal()
         {
+            deferInitialHouseVisualReveal = false;
+            ClearFirstHouseFeedback();
             if (revealingArt != null)
                 revealingArt.localScale = revealingScale;
             revealingArt = null;
