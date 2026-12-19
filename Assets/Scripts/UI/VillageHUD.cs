@@ -30,6 +30,9 @@ namespace MeuPequenoReino
         [Header("Diálogo central de seleção")]
         public VillageConstructionDialog constructionDialog;
 
+        [Header("Grande Livro de Projetos")]
+        public GreatBookView greatBookView;
+
         [Header("Cursores da vila")]
         public VillageCursorController cursorController;
 
@@ -41,6 +44,7 @@ namespace MeuPequenoReino
         private bool cameraButtonsWired;
 
         public bool IsDialogOpen => constructionDialog != null && constructionDialog.IsOpen;
+        public bool IsBookOpen => greatBookView != null && greatBookView.IsOpen;
 
         public void BindVillage(VillageWorld village)
         {
@@ -63,7 +67,7 @@ namespace MeuPequenoReino
             if (settingsButton != null)
                 settingsButton.interactable = false;
             if (greatBookButton != null)
-                greatBookButton.interactable = false;
+                greatBookButton.interactable = greatBookView != null;
         }
 
         public void Refresh(GameSession session, bool busy)
@@ -78,7 +82,7 @@ namespace MeuPequenoReino
                 dayNightClock.Bind(boundVillage.Lighting);
 
             // Return-to-trial button is visible ONLY when an existing trial can be resumed.
-            bool canResume = session.Paused && !busy && session.Screen != GameScreen.BuildingComplete;
+            bool canResume = session.Paused && !busy && !IsBookOpen && session.Screen != GameScreen.BuildingComplete;
             if (actionButton != null)
             {
                 actionButton.gameObject.SetActive(canResume);
@@ -86,7 +90,7 @@ namespace MeuPequenoReino
             }
 
             // Restart control is visible ONLY on the completed FinalVillage screen.
-            bool canRestart = session.Complete && !busy && session.Screen == GameScreen.FinalVillage;
+            bool canRestart = session.Complete && !busy && !IsBookOpen && session.Screen == GameScreen.FinalVillage;
             if (restartButton != null)
             {
                 restartButton.gameObject.SetActive(canRestart);
@@ -96,11 +100,11 @@ namespace MeuPequenoReino
             if (actionLabel != null)
                 actionLabel.text = canRestart ? "REINICIAR" : "";
 
-            // Unavailable future features stay explicitly disabled.
+            // Settings remains intentionally deferred; Great Book is active on playable village screens.
             if (settingsButton != null)
                 settingsButton.interactable = false;
             if (greatBookButton != null)
-                greatBookButton.interactable = false;
+                greatBookButton.interactable = greatBookView != null && !busy && !IsDialogOpen && !IsBookOpen && session.Screen != GameScreen.BuildingComplete;
 
             RefreshCameraButtons(busy);
         }
@@ -114,32 +118,34 @@ namespace MeuPequenoReino
 
         private void RefreshCameraButtons(bool busy)
         {
-            bool blocked = busy || IsDialogOpen || boundVillage == null || boundVillage.cameraDrag == null;
+            bool blocked = busy || IsDialogOpen || IsBookOpen || boundVillage == null || boundVillage.cameraDrag == null;
             if (zoomInButton != null)
                 zoomInButton.interactable = !blocked && boundVillage.cameraDrag.CanZoomIn;
             if (zoomOutButton != null)
                 zoomOutButton.interactable = !blocked && boundVillage.cameraDrag.CanZoomOut;
             if (recenterButton != null)
                 recenterButton.interactable = !blocked;
+            if (greatBookButton != null && boundVillage != null && boundVillage.Session != null)
+                greatBookButton.interactable = greatBookView != null && !busy && !IsDialogOpen && !IsBookOpen && boundVillage.Session.Screen != GameScreen.BuildingComplete;
         }
 
         private void ZoomIn()
         {
-            if (boundVillage == null || boundVillage.Busy || IsDialogOpen || boundVillage.cameraDrag == null)
+            if (boundVillage == null || boundVillage.Busy || IsDialogOpen || IsBookOpen || boundVillage.cameraDrag == null)
                 return;
             boundVillage.cameraDrag.ZoomByStep(1.5f);
         }
 
         private void ZoomOut()
         {
-            if (boundVillage == null || boundVillage.Busy || IsDialogOpen || boundVillage.cameraDrag == null)
+            if (boundVillage == null || boundVillage.Busy || IsDialogOpen || IsBookOpen || boundVillage.cameraDrag == null)
                 return;
             boundVillage.cameraDrag.ZoomByStep(-1.5f);
         }
 
         private void RecenterCamera()
         {
-            if (boundVillage == null || boundVillage.Busy || IsDialogOpen)
+            if (boundVillage == null || boundVillage.Busy || IsDialogOpen || IsBookOpen)
                 return;
             boundVillage.RecenterView();
         }

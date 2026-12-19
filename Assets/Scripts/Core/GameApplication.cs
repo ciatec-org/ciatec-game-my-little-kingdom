@@ -39,6 +39,10 @@ namespace MeuPequenoReino
                 ui.village.restartButton.onClick.AddListener(RestartFromVillage);
             if (ui.village.constructionDialog != null)
                 ui.village.constructionDialog.Initialize(ConfirmSelectedBuilding, CancelSelectedBuilding);
+            if (ui.village.greatBookButton != null)
+                ui.village.greatBookButton.onClick.AddListener(OpenGreatBook);
+            if (ui.village.greatBookView != null)
+                ui.village.greatBookView.Initialize(RequestStartFromBook, ResumeFromBook, OpenObservatoryFromBook, OnGreatBookClosed);
             tutorial.Initialize(ui, definition, CompleteTutorialAndConstructFirstHouse, SessionTutorialCases);
             ui.menu.startButton.interactable = false;
             if (!SceneManager.GetSceneByName(definition.villageScene).isLoaded)
@@ -205,6 +209,8 @@ namespace MeuPequenoReino
             selected = -1;
             if (ui != null && ui.village != null && ui.village.constructionDialog != null)
                 ui.village.constructionDialog.Hide();
+            if (ui != null && ui.village != null && ui.village.greatBookView != null && ui.village.greatBookView.IsOpen)
+                ui.village.greatBookView.Close(notifyCallback: false);
             if (Village != null)
             {
                 if (Village.cameraDrag != null)
@@ -212,6 +218,65 @@ namespace MeuPequenoReino
                 foreach (var b in Village.buildings)
                     b.SetSelected(false);
             }
+        }
+
+        public void OpenGreatBook()
+        {
+            if (Village == null || Village.Busy || Session == null || ui == null || ui.village == null || ui.village.greatBookView == null)
+                return;
+            if (Session.Screen != GameScreen.Village && Session.Screen != GameScreen.FinalVillage)
+                return;
+            if (ui.village.IsDialogOpen || ui.village.IsBookOpen)
+                return;
+
+            CloseConstructionDialog();
+            if (Village.cameraDrag != null)
+                Village.cameraDrag.InputBlocked = true;
+            ui.village.greatBookView.Open(Session, definition);
+            RefreshHUD();
+        }
+
+        void OnGreatBookClosed()
+        {
+            if (Village != null && Village.cameraDrag != null && (ui == null || ui.village == null || !ui.village.IsDialogOpen))
+                Village.cameraDrag.InputBlocked = false;
+            RefreshHUD();
+        }
+
+        void RequestStartFromBook(int buildingIndex)
+        {
+            if (Village == null || Village.Busy || Session == null || Session.Paused ||
+                definition == null || buildingIndex < 0 || buildingIndex >= definition.buildings.Length)
+                return;
+            var target = Village.Find(definition.buildings[buildingIndex]);
+            if (target == null || target.Built)
+                return;
+
+            if (ui.village.greatBookView != null && ui.village.greatBookView.IsOpen)
+                ui.village.greatBookView.Close(notifyCallback: false);
+            SelectBuilding(target);
+        }
+
+        void ResumeFromBook()
+        {
+            if (Village == null || Village.Busy || Session == null || !Session.Paused)
+                return;
+            CloseConstructionDialog();
+            Village.gameObject.SetActive(false);
+            trials.Resume();
+        }
+
+        void OpenObservatoryFromBook()
+        {
+            if (Village == null || Village.Busy || Session == null || Village.buildings == null)
+                return;
+            var observatory = System.Array.Find(Village.buildings, b => b != null && b.definition != null && b.definition.opensObservatory);
+            if (observatory == null || !observatory.Built)
+                return;
+            CloseConstructionDialog();
+            Session.Screen = GameScreen.Observatory;
+            Village.gameObject.SetActive(false);
+            ui.Show(Session.Screen);
         }
 
         void ReturnToVillage()
