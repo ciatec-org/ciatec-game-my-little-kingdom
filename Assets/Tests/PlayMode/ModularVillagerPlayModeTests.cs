@@ -303,7 +303,9 @@ namespace MeuPequenoReino.Tests.PlayMode
             // Departure -> DepartedHidden -> SetFrozen(true) must NEVER reappear
             portrait.PlayDeparture(0.22f);
             queue.MarkActiveDeparting();
-            yield return new WaitForSecondsRealtime(0.32f);
+            float depDeadline = Time.realtimeSinceStartup + 1.5f;
+            while (!portrait.IsDepartedHidden && Time.realtimeSinceStartup < depDeadline)
+                yield return null;
             Assert.IsTrue(portrait.IsDepartedHidden, "Departed villager must latch into DepartedHidden.");
             Assert.IsFalse(portrait.IsVisuallyVisible, "Departed villager must not be visible.");
             portrait.SetFrozen(true);

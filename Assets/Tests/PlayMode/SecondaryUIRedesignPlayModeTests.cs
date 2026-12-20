@@ -146,8 +146,7 @@ namespace MeuPequenoReino.Tests.PlayMode
             Assert.That(ui.menu.InputBlocked, Is.True, "Menu navigation must be blocked while Settings is open.");
 
             // Golden cursor remains owned by MenuView (never dropped to native cursor)
-            if (Application.isFocused)
-                Assert.That(VillageCursorController.CurrentCursorTexture, Is.Not.Null, "Golden cursor must remain active when Settings opens from Menu.");
+            Assert.That(VillageCursorController.CurrentCursorTexture, Is.Not.Null, "Golden cursor must remain active when Settings opens from Menu.");
 
             // 2. Adjust Music, SFX, two-state Display Mode arrows, and Reduced Motion
             int startMusic = GamePreferences.MusicSteps;
@@ -416,6 +415,22 @@ namespace MeuPequenoReino.Tests.PlayMode
 
             var app = Object.FindFirstObjectByType<GameApplication>();
             Assert.That(app, Is.Not.Null);
+            // Isolate automated UI/flow tests from OS window focus changes while keeping production safeguards intact.
+            app.tutorial.ReadFocused = () => true;
+            var screenSize = new Vector2Int(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
+            app.trials.ReadTiming = () => new TrialController.TimingSample(
+                Time.realtimeSinceStartupAsDouble,
+                Math.Min(Time.unscaledDeltaTime, 0.05f),
+                true,
+                screenSize);
+            if (app.ui.menu != null)
+                app.ui.menu.ReadFocused = () => true;
+            if (app.ui.village != null && app.ui.village.cursorController != null)
+                app.ui.village.cursorController.ReadFocused = () => true;
+            if (app.ui.trial != null && app.ui.trial.environment != null)
+                app.ui.trial.environment.ReadFocused = () => true;
+            if (app.Village != null && app.Village.Lighting != null)
+                app.Village.Lighting.ReadFocused = () => true;
             app.Village.revealDurationScale = 0.05f;
             onReady(app);
         }

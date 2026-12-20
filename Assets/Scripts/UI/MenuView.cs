@@ -142,10 +142,12 @@ namespace MeuPequenoReino
             return btn == startButton || btn == settingsButton || btn == quitButton || btn == ciatecLink;
         }
 
+        internal Func<bool> ReadFocused { get; set; } = () => Application.isFocused;
+
         void LateUpdate()
         {
             var events = EventSystem.current;
-            if (!Application.isFocused || events == null)
+            if (!ReadFocused() || events == null)
             {
                 UpdateCursor(null);
                 return;

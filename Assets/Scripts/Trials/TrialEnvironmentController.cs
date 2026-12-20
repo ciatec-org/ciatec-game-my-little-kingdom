@@ -164,6 +164,8 @@ namespace MeuPequenoReino
             CancelShootingStar();
         }
 
+        internal Func<bool> ReadFocused { get; set; } = () => Application.isFocused;
+
         private void LateUpdate()
         {
             if (previewActive)
@@ -174,7 +176,7 @@ namespace MeuPequenoReino
             // focus loss, or technical interruptions. Advance ONLY during permitted inter-villager transitions.
             bool trialBlocks = trialController != null &&
                 (trialController.IsMeasuring || trialController.IsStabilizingForReveal || !trialController.AllowsEnvironmentalAdvance);
-            bool shouldFreeze = externalFreeze || trialBlocks || !Application.isFocused;
+            bool shouldFreeze = externalFreeze || trialBlocks || !ReadFocused();
 
             if (lightingSource != null)
                 lightingSource.SetGameplayClockRunning(!shouldFreeze);

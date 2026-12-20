@@ -439,7 +439,7 @@ namespace MeuPequenoReino.Editor
             if (importer.filterMode != FilterMode.Point) { importer.filterMode = FilterMode.Point; dirty = true; }
             if (importer.textureCompression != TextureImporterCompression.Uncompressed) { importer.textureCompression = TextureImporterCompression.Uncompressed; dirty = true; }
             if (importer.wrapMode != TextureWrapMode.Clamp) { importer.wrapMode = TextureWrapMode.Clamp; dirty = true; }
-            if (!Mathf.Approximately(importer.spritePixelsToUnits, ppu)) { importer.spritePixelsToUnits = ppu; dirty = true; }
+            if (!Mathf.Approximately(importer.spritePixelsPerUnit, ppu)) { importer.spritePixelsPerUnit = ppu; dirty = true; }
             if (settings.spriteAlignment != (int)SpriteAlignment.Custom || (settings.spritePivot - pivot).sqrMagnitude > 0.0001f)
             {
                 settings.spriteAlignment = (int)SpriteAlignment.Custom;

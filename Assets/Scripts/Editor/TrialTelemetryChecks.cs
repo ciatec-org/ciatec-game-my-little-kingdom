@@ -200,6 +200,7 @@ public static class TrialTelemetryChecks
                     app.scoringConfig.streak5To7 == 1.5f && app.scoringConfig.streak8Plus == 2f,
                     "Kingdom vincula o asset com os valores provisórios de pontuação.");
                 app.Village.revealDurationScale = 0.05f;
+                app.tutorial.ReadFocused = () => true;
                 trialFocused = true;
                 trialTimeOffset = 0;
                 var window = new Vector2Int(Screen.width, Screen.height);

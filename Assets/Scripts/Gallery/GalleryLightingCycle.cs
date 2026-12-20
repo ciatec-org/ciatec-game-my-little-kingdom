@@ -103,12 +103,14 @@ namespace MeuPequenoReino.Gallery
             CyclePosition = GameplayInitialPhase;
         }
 
+        internal Func<bool> ReadFocused { get; set; } = () => Application.isFocused;
+
         /// <summary>
         /// Advances the pausable gameplay clock by deltaSeconds strictly when permitted and at most once per frame.
         /// </summary>
         public void TickGameplayClock(double deltaSeconds)
         {
-            if (!IsGameplayClockRunning || !Application.isFocused || deltaSeconds <= 0d)
+            if (!IsGameplayClockRunning || !ReadFocused() || deltaSeconds <= 0d)
                 return;
             int frame = Time.frameCount;
             if (frame == lastGameplayTickFrame)

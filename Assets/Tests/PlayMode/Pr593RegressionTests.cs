@@ -219,11 +219,14 @@ namespace MeuPequenoReino.Tests.PlayMode
         {
             loadedKingdom = true;
             yield return SceneManager.LoadSceneAsync("Kingdom", LoadSceneMode.Single);
-            yield return null;
-            yield return null;
-
             var app = Object.FindFirstObjectByType<GameApplication>(FindObjectsInactive.Include);
             Assert.IsNotNull(app);
+            if (app.ui != null && app.ui.menu != null)
+                app.ui.menu.ReadFocused = () => true;
+            if (app.ui != null && app.ui.village != null && app.ui.village.cursorController != null)
+                app.ui.village.cursorController.ReadFocused = () => true;
+            yield return null;
+            yield return null;
             yield return WaitForVillage(app);
             var menu = app.ui.menu;
             var villageHud = app.ui.village;

@@ -86,6 +86,7 @@ namespace MeuPequenoReino.Tests.PlayMode
             Assert.IsNotNull(app);
             yield return WaitForVillage(app);
 
+            app.tutorial.ReadFocused = () => true;
             app.tutorial.ApplyFastDurationsForTest(0.03f);
             app.Village.revealDurationScale = 0.08f;
 

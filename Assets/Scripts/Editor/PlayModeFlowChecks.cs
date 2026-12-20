@@ -107,6 +107,13 @@ public static class PlayModeFlowChecks
                     app.Village.buildings.Single(b => b.isBridge).completedArt.activeInHierarchy,
                     "Menu uses the completed composition with no active gameplay interactions");
                 app.Village.revealDurationScale = 0.08f;
+                app.tutorial.ReadFocused = () => true;
+                var screenSize = new Vector2Int(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
+                app.trials.ReadTiming = () => new TrialController.TimingSample(
+                    Time.realtimeSinceStartupAsDouble,
+                    Math.Min(Time.unscaledDeltaTime, 0.05f),
+                    true,
+                    screenSize);
                 CaptureUI(app, "Migration/menu.png");
                 ui.menu.startButton.onClick.Invoke();
                 Stage(2);

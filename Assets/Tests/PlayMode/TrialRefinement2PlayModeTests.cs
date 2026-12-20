@@ -221,12 +221,14 @@ namespace MeuPequenoReino.Tests
             var lightingGo = new GameObject("Lighting");
             lightingGo.transform.SetParent(root.transform, false);
             var lighting = lightingGo.AddComponent<GalleryLightingCycle>();
+            lighting.ReadFocused = () => true;
             lighting.ResetGameplayClock();
             lighting.StartGameplayClock(0d);
 
             var envGo = new GameObject("Env", typeof(RectTransform));
             envGo.transform.SetParent(root.transform, false);
             var env = envGo.AddComponent<TrialEnvironmentController>();
+            env.ReadFocused = () => true;
             env.skyBackdrop = new GameObject("Sky", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             env.skyBackdrop.transform.SetParent(envGo.transform, false);
             env.sunImage = new GameObject("Sun", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
@@ -584,6 +586,7 @@ namespace MeuPequenoReino.Tests
             var menuGo = new GameObject("Menu", typeof(RectTransform), typeof(MenuView));
             menuGo.transform.SetParent(root.transform, false);
             var menu = menuGo.GetComponent<MenuView>();
+            menu.ReadFocused = () => true;
             menu.startButton = CreateAccButton(menuGo.transform, "NovoJogo");
             var disabledContinue = CreateAccButton(menuGo.transform, "Continuar");
             var disabledSettings = CreateAccButton(menuGo.transform, "Configuracoes");

@@ -145,6 +145,13 @@ namespace MeuPequenoReino.Tests.PlayMode
             Assert.AreEqual(5, book.catalog.buildings.Length, "All 5 playable buildings must have original manuscript illustrations.");
 
             // Complete tutorial -> first house constructed -> enter village
+            app.tutorial.ReadFocused = () => true;
+            var screenSize = new Vector2Int(Mathf.Max(1, Screen.width), Mathf.Max(1, Screen.height));
+            app.trials.ReadTiming = () => new TrialController.TimingSample(
+                Time.realtimeSinceStartupAsDouble,
+                System.Math.Min(Time.unscaledDeltaTime, 0.05f),
+                true,
+                screenSize);
             app.tutorial.ApplyFastDurationsForTest(0.03f);
             app.Village.revealDurationScale = 0.05f;
             app.ui.menu.startButton.onClick.Invoke();
