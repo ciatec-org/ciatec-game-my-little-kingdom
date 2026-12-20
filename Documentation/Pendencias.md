@@ -15,6 +15,15 @@ consulte [TrialTelemetry.md](TrialTelemetry.md).
 | P14 — temporização científica | **Validação científica pendente.** A coleta mede tempo ativo pelo relógio real da Unity e registra a pausa acumulada no trial. Primeiro quadro visível, perda de foco e validade por tentativa exigem definição e validação próprias. |
 | P15 — salvamento do reino | **Requisito ainda não implementado.** O arquivo de telemetria registra a sessão. A persistência e a retomada do progresso do reino são trabalho separado. |
 
+### Atualização de estado em 20/12/2026 (Consolidação C6 — `SGDD v1.7-experimental` / `ABD v15-experimental`)
+
+As seções históricas abaixo (03/11/2026) permanecem preservadas para rastreabilidade. Após a conclusão do redesign experimental (`C1–C5`, checkpoint `7c7b61bb`), o estado atualizado das principais pendências é:
+
+- **P01 (Estímulos 3D):** banco Shepard–Metzler simplificado `e4-bank-1.0.0` integrado em produção (`266` identidades quirais, `5.264` configurações pareadas, material azul-ardósia com fronteiras nítidas; [StimulusBank-TechnicalReference.md](StimulusBank-TechnicalReference.md)). Validação psicométrica empírica permanece pendente.
+- **P02 (Repetição após erro):** política atual mantida no Core com todas as tentativas brutas gravadas em JSON 1.0; proposta futura de término na 1ª resposta + abstenção `"Não sei"` documentada em [SGDD-1-Gabriel.md](SGDD-1-Gabriel.md) §4.1 (pendente de aprovação e estudo empírico).
+- **P03, P04, P05 (Tilemaps, caminhada e fila de aldeões):** resolvidos tecnicamente na Vila autoral (`VillageAuthoring.unity`), nos aldeões modulares `48×64` com fila FIFO condition-blind (`TrialVillagerQueueView`, mitigando a correlação `modelId → aparência` de `LA-13`) e nos residentes da Vila `1,75×` + fauna autoral AN-01 (`6` espécies).
+- **P07, P08, P09, P14, P15 e licenciamento:** tutorial não verbal + Primeira Casa, Grande Livro (`GLP-01`) e Configurações (`UI-S01`) implementados; seleção determinística em `TRAIN` implementada; **permanecem pendentes** salvamento do reino por código (`P15`/`US-03.2`), painel do mediador (`US-04.3`), backend adaptativo via API (`P09`/`US-09.1`), produção de áudio/DUA completo, caracterização física do RT (`P14`), validação empírica e resolução formal das dependências legadas em [ThirdPartyAssets.md](ThirdPartyAssets.md).
+
 ## A. Resumo executivo
 
 O jogo possui um ciclo técnico de 50 estímulos em cinco construções, tutorial, vila, observatório, conclusão e reinício. A migração fornece cenas, prefabs, dados e geometria persistentes. Isso não equivale a uma experiência final de jogo nem a um instrumento de pesquisa validado.

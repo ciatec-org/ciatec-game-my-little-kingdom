@@ -31,7 +31,7 @@ Cada gravação escreve um temporário exclusivo na mesma pasta, fecha e publica
 | Trial | `candidate_index` | Inteiro. Posição do estímulo na sequência fixa da construção, a partir de 0, conforme `GameSession.CandidateIndex` na revelação. |
 | Trial | `started_at_utc` | Texto. Instante em UTC em que a telemetria abre a ocorrência, na revelação, antes de ativar os modelos. |
 | Trial | `ended_at_utc` | Texto. Instante em UTC em que a telemetria fecha a ocorrência por acerto ou interrupção detectada. String vazia (`""`) enquanto `in_progress`. |
-| Trial | `model_id` | Inteiro. ID do estímulo em `TrialModel.modelId`. |
+| Trial | `model_id` | Inteiro. Índice compatível da identidade no banco `e4-bank-1.0.0` (`LegacyModelIndex`, ou `TrialModel.modelId` em fallback legado). |
 | Trial | `condition` | Texto. `rotated` para a malha de referência rotacionada ou `mirrored_rotated` para a malha espelhada rotacionada. |
 | Trial | `rotation_angle_degrees` | Número. Rotação nominal em graus, lida da definição do estímulo. |
 | Trial | `rotation_axis` | Texto. `X`, `Y` ou `Z` para o eixo positivo configurado. Um eixo fora do esquema produz aviso no Console e campo vazio. |
