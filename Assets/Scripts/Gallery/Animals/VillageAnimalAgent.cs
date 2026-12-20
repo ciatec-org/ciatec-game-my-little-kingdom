@@ -17,6 +17,7 @@ namespace MeuPequenoReino.Gallery
         private readonly VillageAnimalSpeciesProfile profile;
         private readonly Transform root;
         private readonly SpriteRenderer bodyRenderer;
+        private readonly SpriteRenderer flightShadow;
         private readonly SortingGroup sortingGroup;
         private readonly Vector2Int homeCell;
         private readonly int zoneRadius;
@@ -38,7 +39,7 @@ namespace MeuPequenoReino.Gallery
         private float segmentDuration;
         private float activeMoveSpeed;
         private float animElapsed;
-        private bool facingRight = true;
+        private AnimalFacing facing = AnimalFacing.SouthEast;
         private float flightHeight;
         private int transitionCount;
 
@@ -48,6 +49,8 @@ namespace MeuPequenoReino.Gallery
         public Vector2Int HomeCell => homeCell;
         public Vector3 WorldPosition => worldPosition;
         public AnimalBehaviorState State => state;
+        public AnimalFacing Facing => facing;
+        public float FlightHeight => flightHeight;
         public int TransitionCount => transitionCount;
         public bool IsActive => root != null && root.gameObject.activeInHierarchy;
 
@@ -61,11 +64,12 @@ namespace MeuPequenoReino.Gallery
             int zoneRadius,
             bool restrictInside,
             bool restrictOutside,
-            System.Random rng)
+            System.Random rng, SpriteRenderer flightShadow = null)
         {
             this.profile = profile;
             this.root = root;
             this.bodyRenderer = bodyRenderer;
+            this.flightShadow = flightShadow;
             this.sortingGroup = sortingGroup;
             this.currentCell = spawnCell;
             this.homeCell = homeCell;
@@ -75,7 +79,7 @@ namespace MeuPequenoReino.Gallery
 
             speedMultiplier = 0.88f + (float)rng.NextDouble() * 0.26f;
             nightPhaseOffset = -0.22f + (float)rng.NextDouble() * 0.44f;
-            facingRight = rng.Next(2) == 0;
+            facing = rng.Next(2) == 0 ? AnimalFacing.SouthEast : AnimalFacing.SouthWest;
             worldPosition = root.position;
 
             // Desynchronize initial states so animals never move in unison
@@ -173,7 +177,7 @@ namespace MeuPequenoReino.Gallery
 
             worldPosition = candidatePos;
             float movedUnits = activeMoveSpeed * stepDt;
-            var frames = profile.ResolveFrames(state);
+            var frames = profile.ResolveFrames(state, facing);
             float frameStep = frames.Length > 1
                 ? movedUnits * profile.strideCyclesPerUnit * frames.Length
                 : stepDt * profile.ResolveBaseFps(state);
@@ -384,8 +388,7 @@ namespace MeuPequenoReino.Gallery
                 segmentDuration = Mathf.Max(0.45f, dist / Mathf.Max(0.25f, flySpeed));
                 segmentProgress = 0f;
                 flightHeight = 0f;
-                if (Mathf.Abs(segmentEnd.x - segmentStart.x) > 0.01f)
-                    facingRight = segmentEnd.x >= segmentStart.x;
+                facing = ResolveFacing(segmentEnd - segmentStart, facing);
 
                 state = AnimalBehaviorState.Fly;
                 transitionCount++;
@@ -401,8 +404,21 @@ namespace MeuPequenoReino.Gallery
             float dist = Vector3.Distance(segmentStart, segmentEnd);
             segmentDuration = Mathf.Max(0.1f, dist / Mathf.Max(0.05f, activeMoveSpeed));
             segmentProgress = 0f;
-            if (Mathf.Abs(segmentEnd.x - segmentStart.x) > 0.005f)
-                facingRight = segmentEnd.x >= segmentStart.x;
+            facing = ResolveFacing(segmentEnd - segmentStart, facing);
+        }
+
+        public static AnimalFacing ResolveFacing(Vector2 movement, AnimalFacing previous)
+        {
+            // Retain the previous axis near straight/zero displacements. Facing is
+            // evaluated only when a real segment begins, never from visual bobbing.
+            if (movement.sqrMagnitude < 0.000025f) return previous;
+            float tolerance = movement.magnitude * 0.12f;
+            bool right = previous is AnimalFacing.SouthEast or AnimalFacing.NorthEast;
+            bool north = previous is AnimalFacing.NorthEast or AnimalFacing.NorthWest;
+            if (Mathf.Abs(movement.x) > tolerance) right = movement.x > 0f;
+            if (Mathf.Abs(movement.y) > tolerance) north = movement.y > 0f;
+            if (north) return right ? AnimalFacing.NorthEast : AnimalFacing.NorthWest;
+            return right ? AnimalFacing.SouthEast : AnimalFacing.SouthWest;
         }
 
         private void EnterState(AnimalBehaviorState next, System.Random rng, float effectiveNight)
@@ -446,14 +462,20 @@ namespace MeuPequenoReino.Gallery
 
             if (bodyRenderer != null)
             {
-                var frames = profile.ResolveFrames(state);
-                if (state == AnimalBehaviorState.Fly && segmentProgress >= 0.82f &&
-                    profile.landingFrames != null && profile.landingFrames.Length > 0)
-                    frames = profile.landingFrames;
+                var frames = profile.ResolveFrames(state, facing);
+                if (state == AnimalBehaviorState.Fly && segmentProgress >= 0.82f)
+                {
+                    var landing = profile.ResolveLandingFrames(facing);
+                    if (landing is { Length: > 0 }) frames = landing;
+                }
                 if (frames.Length > 0)
                     bodyRenderer.sprite = frames[Mathf.FloorToInt(animElapsed) % frames.Length];
 
-                bodyRenderer.flipX = profile.spritesFaceRightByDefault ? !facingRight : facingRight;
+                bool facingRight = facing is AnimalFacing.SouthEast or AnimalFacing.NorthEast;
+                bool hasNorthArt = (facing is AnimalFacing.NorthEast or AnimalFacing.NorthWest) &&
+                    !ReferenceEquals(frames, profile.ResolveFrames(state)) &&
+                    !ReferenceEquals(frames, profile.landingFrames);
+                bodyRenderer.flipX = hasNorthArt || profile.spritesFaceRightByDefault ? !facingRight : facingRight;
                 bodyRenderer.color = profile.tint;
 
                 // Subtle organic posture cues when using placeholder sprites (resting slightly lower, pecking subtle dip, flight height)
@@ -469,14 +491,24 @@ namespace MeuPequenoReino.Gallery
                     postureY -= Mathf.Abs(Mathf.Sin(animElapsed * 0.9f)) * 0.02f;
                 }
 
-                bodyRenderer.transform.localPosition = new Vector3(profile.spriteOffset.x, profile.spriteOffset.y + postureY, 0f);
                 bodyRenderer.transform.localScale = new Vector3(profile.visualScale, scaleY, 1f);
+                float groundOffset = VillagePrototype.SpriteGroundOffset(bodyRenderer);
+                bodyRenderer.transform.localPosition = new Vector3(profile.spriteOffset.x, profile.spriteOffset.y + groundOffset + postureY, 0f);
+            }
+
+            if (flightShadow != null)
+            {
+                float height01 = Mathf.Clamp01(flightHeight / Mathf.Max(.01f, profile.flightApexHeight));
+                float fade = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.005f, .14f, flightHeight));
+                flightShadow.enabled = state == AnimalBehaviorState.Fly && fade > 0f;
+                flightShadow.color = new Color(.14f, .12f, .08f, Mathf.Lerp(.27f, .15f, height01) * fade);
+                flightShadow.transform.localScale = Vector3.one * Mathf.Lerp(.70f, 1.0f, height01);
             }
 
             if (sortingGroup != null)
             {
                 int baseOrder = VillagePrototype.GroundOrder(worldPosition.y);
-                sortingGroup.sortingOrder = state == AnimalBehaviorState.Fly ? baseOrder + 650 : baseOrder;
+                sortingGroup.sortingOrder = baseOrder;
             }
         }
     }

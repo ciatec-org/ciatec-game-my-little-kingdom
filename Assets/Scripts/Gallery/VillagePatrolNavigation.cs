@@ -9,6 +9,7 @@ namespace MeuPequenoReino.Gallery
         private readonly bool complete;
         private readonly Dictionary<Vector2Int, int> roads;
         private readonly HashSet<Vector2Int> occupied;
+        private readonly HashSet<Vector2Int> plazaObstacles = new();
 
         public VillagePatrolNavigation(VillageAuthoringLayout layout, bool complete, bool bridgeOpen = true)
         {
@@ -17,8 +18,14 @@ namespace MeuPequenoReino.Gallery
             roads = layout.Navigation(complete, bridgeOpen);
             occupied = layout.Occupied(complete);
             foreach (var placement in layout.Placements())
-                if (placement.Kind == VillagePlacement.Category.Bridge && placement.InStage(complete))
+            {
+                if (!placement.InStage(complete)) continue;
+                if (placement.Kind == VillagePlacement.Category.Bridge)
                     occupied.UnionWith(placement.Deck(layout));
+                else if (placement.Kind is VillagePlacement.Category.Infrastructure or VillagePlacement.Category.Decor)
+                    foreach (var cell in placement.Footprint(layout, complete).allPositionsWithin)
+                        plazaObstacles.Add(cell);
+            }
         }
 
         private bool AnimalCell(Vector2Int cell) =>
@@ -44,6 +51,123 @@ namespace MeuPequenoReino.Gallery
             var rural = layout.RoadCellAt(point, true);
             return (layout.RoadPoint(urban, complete) - point).sqrMagnitude <=
                 (layout.RoadPoint(rural, complete, true) - point).sqrMagnitude ? urban : rural;
+        }
+
+        // Use the same bidirectional road graph as daytime wandering. A building's
+        // authored door and approach are the only off-road cells an entering resident uses.
+        public Vector3[] FindShelter(Vector3 origin, IReadOnlyList<VillagePlacement> placements,
+            out VillagePlacement shelter)
+        {
+            var route = FindShelter(origin, placements, false, out shelter);
+            return route ?? FindShelter(origin, placements, true, out shelter);
+        }
+
+        private Vector3[] FindShelter(Vector3 origin, IReadOnlyList<VillagePlacement> placements,
+            bool allowOpenTownGround, out VillagePlacement shelter)
+        {
+            shelter = null;
+            var start = PatrolCell(origin, false);
+            if (!roads.ContainsKey(start)) return null;
+
+            var previous = new Dictionary<Vector2Int, Vector2Int> { [start] = start };
+            var distances = new Dictionary<Vector2Int, int> { [start] = 0 };
+            var queue = new Queue<Vector2Int>();
+            queue.Enqueue(start);
+            while (queue.Count > 0)
+            {
+                var current = queue.Dequeue();
+                foreach (var step in VillageAuthoringLayout.Steps)
+                {
+                    var next = current + step;
+                    if (!ShelterNeighbor(current, next, allowOpenTownGround) || !previous.TryAdd(next, current))
+                        continue;
+                    distances[next] = distances[current] + 1;
+                    queue.Enqueue(next);
+                }
+            }
+
+            Vector2Int bestApproach = default, bestDoor = default;
+            int bestDistance = int.MaxValue;
+            foreach (var placement in placements)
+            {
+                if (!IsAvailableShelter(placement)) continue;
+                var door = placement.Entrance(layout, complete);
+                var footprint = placement.Footprint(layout, complete);
+                if (!VillagePlacementRules.Entrance(footprint, door, out var approach) ||
+                    occupied.Contains(door) || occupied.Contains(approach) ||
+                    !layout.IsGround(door) || !layout.IsGround(approach))
+                    continue;
+
+                // Prefer the outside approach, so actors don't enter through a facade or stair.
+                if (!distances.TryGetValue(approach, out int distance))
+                {
+                    if (!distances.TryGetValue(door, out distance)) continue;
+                    approach = door;
+                }
+                if (distance >= bestDistance) continue;
+                bestDistance = distance;
+                bestApproach = approach;
+                bestDoor = door;
+                shelter = placement;
+            }
+
+            if (shelter == null) return null;
+            var reversed = new List<Vector3>();
+            var cell = bestApproach;
+            while (cell != start)
+            {
+                reversed.Add(ShelterPoint(cell));
+                cell = previous[cell];
+            }
+            reversed.Add(ShelterPoint(start));
+            reversed.Reverse();
+            if (shelter.ElevatedEntrancePointCount > 0)
+            {
+                // The artwork supplies the actual tread contacts and sill instead of extending
+                // a flat navigation cell behind a staircase.
+                for (int index = 0; index < shelter.ElevatedEntrancePointCount; index++)
+                    reversed.Add(shelter.ElevatedEntrancePoint(index));
+                return reversed.ToArray();
+            }
+            if (bestDoor != bestApproach)
+                reversed.Add(ShelterPoint(bestDoor));
+
+            // The entrance cell is outside the lot. Move only to its inner edge, and
+            // let the renderer retire there rather than traversing the building interior.
+            var area = shelter.Footprint(layout, complete);
+            var inside = new Vector2Int(Mathf.Clamp(bestDoor.x, area.xMin, area.xMax - 1),
+                Mathf.Clamp(bestDoor.y, area.yMin, area.yMax - 1));
+            var doorPoint = reversed[^1];
+            reversed.Add(doorPoint + (layout.Point(inside) - layout.Point(bestDoor)) * 0.45f);
+            return reversed.ToArray();
+        }
+
+        private bool WalkablePlaza(Vector2Int cell) =>
+            layout.IsPlaza(cell) && layout.IsGround(cell) && !occupied.Contains(cell) && !plazaObstacles.Contains(cell);
+
+        private bool ShelterNeighbor(Vector2Int from, Vector2Int to, bool allowOpenTownGround)
+        {
+            // A pedestrian can step off a paved road into the adjacent open square.
+            // Keep existing road masks authoritative when both sides are roads.
+            bool fromRoad = roads.ContainsKey(from);
+            bool toRoad = roads.ContainsKey(to);
+            if (fromRoad && toRoad) return Neighbor(from, to, false);
+            bool Walkable(Vector2Int cell) => WalkablePlaza(cell) ||
+                (allowOpenTownGround && layout.Town.Contains(cell) && layout.IsGround(cell) &&
+                    !occupied.Contains(cell) && !plazaObstacles.Contains(cell));
+            return (fromRoad || Walkable(from)) && (toRoad || Walkable(to));
+        }
+
+        private Vector3 ShelterPoint(Vector2Int cell) =>
+            roads.ContainsKey(cell) ? At(cell, false) : layout.Point(cell);
+
+        public bool IsAvailableShelter(VillagePlacement placement)
+        {
+            if (placement == null || !placement.HasEntrance || !placement.InStage(complete) ||
+                !placement.gameObject.activeInHierarchy || !placement.Solid)
+                return false;
+            return placement.Kind != VillagePlacement.Category.MandatoryLot ||
+                (placement.CompletedArt != null && placement.CompletedArt.activeInHierarchy);
         }
 
         public bool IsValid(Vector3[] route, bool animal)

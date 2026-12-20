@@ -20,7 +20,9 @@ public static class VillageInteractionChecks
     static Keyboard keyboard;
     static Vector2 start, drag;
     static Vector3 cameraStart;
-    static VillagePrototype.Patrol[] walkers, animals;
+    static VillagePrototype.Patrol[] walkers;
+    static Transform[] animalRoots;
+    static SpriteRenderer[] animalPictures;
     static Vector3[] walkerPositions;
     static float zoomStart;
     static Vector3[] animalPositions;
@@ -139,10 +141,21 @@ public static class VillageInteractionChecks
                 drag = start + new Vector2(120, 0);
                 var activePatrols = world.Composition.Patrols.Where(p => p.actor != null && p.actor.gameObject.activeInHierarchy).ToArray();
                 walkers = activePatrols.Where(p => !p.animal).ToArray();
-                animals = activePatrols.Where(p => p.animal).ToArray();
+                var ecosystem = world.Composition.AnimalEcosystem;
+                if (ecosystem != null && ecosystem.ReplaceLegacyAnimalPatrols)
+                {
+                    animalRoots = ecosystem.Agents.Where(a => a.IsActive).Select(a => a.Root).ToArray();
+                    animalPictures = animalRoots.Select(root => root.GetComponentInChildren<SpriteRenderer>()).ToArray();
+                }
+                else
+                {
+                    var animals = activePatrols.Where(p => p.animal).ToArray();
+                    animalRoots = animals.Select(a => a.actor).ToArray();
+                    animalPictures = animals.Select(a => a.picture).ToArray();
+                }
                 walkerPositions = walkers.Select(v => v.actor.position).ToArray();
-                animalPositions = animals.Select(a => a.actor.position).ToArray();
-                animalFrames = animals.Select(a => a.picture.sprite).ToArray();
+                animalPositions = animalRoots.Select(root => root.position).ToArray();
+                animalFrames = animalPictures.Select(picture => picture.sprite).ToArray();
                 State(start, true);
                 Stage(2);
             }
@@ -194,9 +207,9 @@ public static class VillageInteractionChecks
                 Check(world.cameraDrag.mapCamera.orthographicSize < zoomStart, "Synthetic wheel zooms the playable village");
                 Check(walkers.Where((v, i) => Vector3.Distance(v.actor.position, walkerPositions[i]) > .01f).Any(),
                     "Authored residents move in the player loop");
-                Check(animals.Where((a, i) => Vector3.Distance(a.actor.position, animalPositions[i]) > .01f).Any(),
+                Check(animalRoots.Where((root, i) => root != null && Vector3.Distance(root.position, animalPositions[i]) > .01f).Any(),
                     "Authored animals patrol their habitats");
-                Check(animals.Where((a, i) => a.picture.sprite != animalFrames[i]).Any(), "Animal animation frames advance");
+                Check(animalPictures.Where((picture, i) => picture != null && picture.sprite != animalFrames[i]).Any(), "Animal animation frames advance");
                 Check(EventSystem.current == null || !EventSystem.current.sendNavigationEvents,
                     "Village camera suspends UI navigation events while active");
                 world.cameraDrag.SetView(world.Layout.PresentationCenter, 6f);

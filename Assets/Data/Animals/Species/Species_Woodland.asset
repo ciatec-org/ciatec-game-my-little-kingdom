@@ -42,6 +42,21 @@ MonoBehaviour:
   - {fileID: 7239396846095672437, guid: fb52a974cf42f764fb9b0e366c5a22ca, type: 3}
   swimFrames: []
   flyFrames: []
+  northIdleFrames:
+  - {fileID: 7239396846095672437, guid: 0650fac95a064b28aff28a33ae1688d5, type: 3}
+  northWalkFrames:
+  - {fileID: 4734588620397581945, guid: 22fe144208874a00af8309a7cdde6004, type: 3}
+  - {fileID: 7239396846095672437, guid: 0650fac95a064b28aff28a33ae1688d5, type: 3}
+  - {fileID: -2413135836646864530, guid: 4bfda75f744e4dc3a3ab06637485e8bf, type: 3}
+  - {fileID: 7239396846095672437, guid: 0650fac95a064b28aff28a33ae1688d5, type: 3}
+  northGrazeOrPeckFrames:
+  - {fileID: -2471158810012993083, guid: f39b1c695f7849fab529cd3baabdd3bc, type: 3}
+  - {fileID: 7239396846095672437, guid: 0650fac95a064b28aff28a33ae1688d5, type: 3}
+  northRestFrames:
+  - {fileID: 7239396846095672437, guid: 0650fac95a064b28aff28a33ae1688d5, type: 3}
+  northSwimFrames: []
+  northFlyFrames: []
+  northLandingFrames: []
   idleFps: 2.5
   walkFps: 5.5
   actionFps: 2.4

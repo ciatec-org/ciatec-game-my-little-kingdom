@@ -82,14 +82,33 @@ namespace MeuPequenoReino.Tests.PlayMode
             // Every active rendered animal must use verified authorial art and ZERO ground shadows
             foreach (var ag in eco.Agents)
             {
+                var profile = ag.Profile;
+                foreach (AnimalBehaviorState state in Enum.GetValues(typeof(AnimalBehaviorState)))
+                {
+                    if (state == AnimalBehaviorState.Fly && !profile.canFly ||
+                        state == AnimalBehaviorState.Swim && !profile.preferWater)
+                        continue;
+                    var south = profile.ResolveFrames(state, AnimalFacing.SouthEast);
+                    var north = profile.ResolveFrames(state, AnimalFacing.NorthEast);
+                    Assert.That(north.Length, Is.EqualTo(south.Length));
+                    Assert.That(north.All(sprite => sprite != null));
+                    Assert.That(north.Intersect(south), Is.Empty,
+                        $"Northward {state} of {profile.displayName} requires distinct authored art.");
+                }
+                if (profile.canFly)
+                {
+                    Assert.That(profile.northLandingFrames.Length, Is.EqualTo(profile.landingFrames.Length));
+                    Assert.That(profile.northLandingFrames.All(sprite => sprite != null));
+                }
                 Assert.That(ag.Profile.isAuthorialArt, Is.True,
                     $"Active animal {ag.Profile.displayName} must use original authorial sprites (no legacy third-party placeholders in gameplay).");
-                Assert.That(ag.Root.Find("Shadow"), Is.Null,
-                    $"Animal {ag.Profile.displayName} must have no ground shadow child.");
-                Assert.That(ag.Root.GetComponentInChildren<SpriteRenderer>().sprite, Is.Not.Null, "Every active animal must render an imported sprite.");
-                Assert.That(ag.Root.GetComponentsInChildren<SpriteRenderer>(true).Length, Is.EqualTo(1),
-                    $"Animal {ag.Profile.displayName} must render only its body sprite with zero replacement shadow.");
-            }
+                bool canCastShadow = profile.kind == AnimalSpeciesKind.Bird && profile.canFly;
+                var shadow = ag.Root.Find("Shadow");
+                Assert.That(shadow != null, Is.EqualTo(canCastShadow));
+                if (canCastShadow) Assert.That(shadow.GetComponent<SpriteRenderer>().enabled, Is.False);
+                Assert.That(ag.Root.Find("Sprite").GetComponent<SpriteRenderer>().sprite, Is.Not.Null);
+                Assert.That(ag.Root.GetComponentsInChildren<SpriteRenderer>(true).Length, Is.EqualTo(canCastShadow ? 2 : 1));
+                            }
 
             // Verify internal perimeter allows Chicken/Bird and STRICTLY excludes Cow/Sheep/Duck/Woodland
             var grid = eco.ActiveGrid;
@@ -117,10 +136,14 @@ namespace MeuPequenoReino.Tests.PlayMode
                     }
                     if (ag.Profile.kind == AnimalSpeciesKind.Bird)
                     {
+                        var shadow = ag.Root.Find("Shadow").GetComponent<SpriteRenderer>();
+                        Assert.That(shadow.enabled, Is.EqualTo(ag.State == AnimalBehaviorState.Fly && ag.FlightHeight > .005f));
+                        Assert.That(shadow.transform.position, Is.EqualTo(ag.Root.position));
+                        Assert.That(shadow.color.a, Is.InRange(0f, .27f));
                         if (ag.State == AnimalBehaviorState.Fly)
                             {
                             flyingBirds.Add(ag);
-                            witnessedLandingPose |= ag.Profile.landingFrames.Contains(ag.Root.GetComponentInChildren<SpriteRenderer>().sprite);
+                            witnessedLandingPose |= ag.Profile.ResolveLandingFrames(ag.Facing).Contains(ag.Root.Find("Sprite").GetComponent<SpriteRenderer>().sprite);
                         }
                         else if (flyingBirds.Contains(ag))
                         {
@@ -265,6 +288,92 @@ namespace MeuPequenoReino.Tests.PlayMode
             foreach (var r in menuResidents)
                 Assert.That(r.picture.transform.localScale.x, Is.EqualTo(0.88f * configuredMult).Within(0.01f),
                     "Villager scale must remain identical between Main Menu and Playable Village.");
+        }
+
+        [TestCase(1f, 0.5f, AnimalFacing.NorthEast)]
+        [TestCase(-1f, 0.5f, AnimalFacing.NorthWest)]
+        [TestCase(1f, -0.5f, AnimalFacing.SouthEast)]
+        [TestCase(-1f, -0.5f, AnimalFacing.SouthWest)]
+        public void AnimalFacing_TracksMovementAndRetainsDirectionWhileIdle(float x, float y, AnimalFacing expected)
+        {
+            var facing = VillageAnimalAgent.ResolveFacing(new Vector2(x, y), AnimalFacing.SouthEast);
+            Assert.AreEqual(expected, facing);
+            Assert.AreEqual(facing, VillageAnimalAgent.ResolveFacing(Vector2.zero, facing));
+            Assert.AreEqual(facing, VillageAnimalAgent.ResolveFacing(new Vector2(-x, -y) * 0.0001f, facing));
+        }
+
+        [UnityTest]
+        public IEnumerator Residents_EnterAvailableBuildingsAndEmergeThroughSameAccess()
+        {
+            GameApplication app = null;
+            yield return BootKingdom(a => app = a);
+            var proto = app.Village.Composition;
+            var layout = app.Village.Layout;
+
+            CheckCirculation(true, true);
+            app.Session.TryCompleteInitialTutorialHouse();
+            app.ShowVillage();
+            yield return null;
+            CheckCirculation(false, false);
+
+            void CheckCirculation(bool complete, bool bridgeOpen)
+            {
+                var navigation = new VillagePatrolNavigation(layout, complete, bridgeOpen);
+                var placements = layout.Placements();
+                var residents = proto.Patrols.Where(p => !p.animal && p.actor != null &&
+                    p.actor.gameObject.activeInHierarchy).ToArray();
+                var castle = placements.Single(p => p.StableId == "g4-CastleLandmark");
+                Assert.That(castle.ElevatedEntrancePointCount, Is.GreaterThanOrEqualTo(3));
+                for (int point = 1; point < castle.ElevatedEntrancePointCount; point++)
+                    Assert.Greater(castle.ElevatedEntrancePoint(point).y, castle.ElevatedEntrancePoint(point - 1).y);
+                var roads = layout.Navigation(complete);
+                void AssertRoadChain(int from, int to, int v)
+                {
+                    for (int u = from; u < to; u++)
+                    {
+                        Assert.That(roads[new Vector2Int(u, v)] & 1, Is.EqualTo(1));
+                        Assert.That(roads[new Vector2Int(u + 1, v)] & 4, Is.EqualTo(4));
+                    }
+                }
+                AssertRoadChain(-5, 2, 12);
+                AssertRoadChain(complete ? 3 : -2, 9, -4);
+                Assert.IsFalse(roads.ContainsKey(new Vector2Int(9, -5)));
+                Assert.IsFalse(roads.ContainsKey(new Vector2Int(9, -6)));
+                var originalRenderers = residents.Select(p => p.picture).ToArray();
+                var randomBefore = UnityEngine.Random.state;
+                const float dt = 0.05f;
+
+                for (int i = 0; i < 3000; i++)
+                    foreach (var resident in residents)
+                    {
+                        var previous = resident.actor.position;
+                        resident.Sample(dt, i * dt, 1f, navigation, placements);
+                        Assert.LessOrEqual(Vector3.Distance(previous, resident.actor.position), resident.speed * dt + 0.002f);
+                        if (!resident.picture.enabled)
+                        {
+                            Assert.IsTrue(resident.IsInsideBuilding);
+                            Assert.IsTrue(navigation.IsAvailableShelter(resident.Shelter));
+                            if (resident.Shelter == castle)
+                                Assert.AreEqual(castle.ElevatedEntrancePoint(castle.ElevatedEntrancePointCount - 1), resident.actor.position);
+                        }
+                    }
+
+                int indoors = residents.Count(p => p.IsInsideBuilding);
+                Assert.Greater(indoors, residents.Length / 2, "Most residents should reach an available shelter.");
+                Assert.Less(indoors, residents.Length, "Some residents should remain in circulation.");
+
+                for (int i = 0; i < 3000; i++)
+                    foreach (var resident in residents)
+                    {
+                        var previous = resident.actor.position;
+                        resident.Sample(dt, (i + 3000) * dt, 0f, navigation, placements);
+                        Assert.LessOrEqual(Vector3.Distance(previous, resident.actor.position), resident.speed * dt + 0.002f);
+                    }
+
+                Assert.IsTrue(residents.All(p => !p.IsInsideBuilding && p.picture.enabled));
+                CollectionAssert.AreEqual(originalRenderers, residents.Select(p => p.picture).ToArray());
+                Assert.AreEqual(randomBefore, UnityEngine.Random.state);
+            }
         }
 
         [Test]

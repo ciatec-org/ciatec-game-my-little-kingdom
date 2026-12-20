@@ -74,15 +74,15 @@ namespace MeuPequenoReino.Editor
             catalog.orbEmptySprite = LoadSprite($"{TrialArtRoot}/TrialProgressEmpty.png");
             catalog.orbFilledSprite = LoadSprite($"{TrialArtRoot}/TrialProgressFilled.png");
 
-            catalog.musicOnSprite = LoadSprite($"{HudArtRoot}/ClockSun.png");
-            catalog.musicMutedSprite = catalog.musicOnSprite;
-            catalog.sfxOnSprite = LoadSprite($"{HudArtRoot}/ClockMoon.png");
-            catalog.sfxMutedSprite = catalog.sfxOnSprite;
+            catalog.musicOnSprite = LoadSprite($"{HudArtRoot}/SettingsMusic.png");
+            catalog.musicMutedSprite = LoadSprite($"{HudArtRoot}/SettingsMusicMuted.png");
+            catalog.sfxOnSprite = LoadSprite($"{HudArtRoot}/SettingsSfx.png");
+            catalog.sfxMutedSprite = LoadSprite($"{HudArtRoot}/SettingsSfxMuted.png");
 
-            catalog.fullscreenSprite = LoadSprite($"{HudArtRoot}/IconCameraRecenter.png");
-            catalog.windowedSprite = LoadSprite($"{HudArtRoot}/IconCameraRecenter.png");
-            catalog.reducedMotionOnSprite = LoadSprite($"{TrialArtRoot}/WindowClouds.png");
-            catalog.reducedMotionOffSprite = LoadSprite($"{TrialArtRoot}/WindowClouds.png");
+            catalog.fullscreenSprite = LoadSprite($"{HudArtRoot}/SettingsFullscreen.png");
+            catalog.windowedSprite = LoadSprite($"{HudArtRoot}/SettingsWindowed.png");
+            catalog.reducedMotionOnSprite = LoadSprite($"{HudArtRoot}/SettingsReducedMotion.png");
+            catalog.reducedMotionOffSprite = LoadSprite($"{HudArtRoot}/SettingsMotion.png");
 
             catalog.returnHomeSprite = LoadSprite($"{TrialArtRoot}/IconReturnToVillageCastle.png");
             catalog.restartSprite = LoadSprite($"{TrialArtRoot}/IconRetryNeutral.png");
@@ -291,9 +291,12 @@ namespace MeuPequenoReino.Editor
 
             // Mute toggle button
             muteBtn = CreatePlateIconButton(
-                row.transform, "MuteButton", catalog.squarePlateSprite, channelIconSprite, catalog.keyboardFocusSprite, 0.60f);
+                row.transform, "MuteButton", null, channelIconSprite, catalog.keyboardFocusSprite, 0.60f);
             ((RectTransform)muteBtn.transform).sizeDelta = new Vector2(54f, 54f);
             channelIcon = muteBtn.transform.Find("Icon").GetComponent<Image>();
+            // Retain the full 54×54 raycast target while the symbol receives hover/press feedback.
+            muteBtn.GetComponent<Image>().color = Color.clear;
+            muteBtn.targetGraphic = channelIcon;
 
             mutedCross = CreateImage(muteBtn.transform, "MutedCrossOverlay", catalog.cancelCrossSprite, Color.white);
             Stretch(mutedCross.rectTransform, new Vector2(0.18f, 0.18f), new Vector2(0.82f, 0.82f), Vector2.zero, Vector2.zero);

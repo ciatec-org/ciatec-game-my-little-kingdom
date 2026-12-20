@@ -13,6 +13,14 @@ namespace MeuPequenoReino.Gallery
         Woodland
     }
 
+    public enum AnimalFacing
+    {
+        SouthEast,
+        SouthWest,
+        NorthEast,
+        NorthWest
+    }
+
     public enum AnimalBehaviorState
     {
         Idle,
@@ -61,6 +69,15 @@ namespace MeuPequenoReino.Gallery
         public Sprite[] swimFrames = Array.Empty<Sprite>();
         public Sprite[] flyFrames = Array.Empty<Sprite>();
         public Sprite[] landingFrames = Array.Empty<Sprite>();
+
+        [Header("Vista traseira nordeste (espelhada para noroeste)")]
+        public Sprite[] northIdleFrames = Array.Empty<Sprite>();
+        public Sprite[] northWalkFrames = Array.Empty<Sprite>();
+        public Sprite[] northGrazeOrPeckFrames = Array.Empty<Sprite>();
+        public Sprite[] northRestFrames = Array.Empty<Sprite>();
+        public Sprite[] northSwimFrames = Array.Empty<Sprite>();
+        public Sprite[] northFlyFrames = Array.Empty<Sprite>();
+        public Sprite[] northLandingFrames = Array.Empty<Sprite>();
 
         [Min(0.5f)] public float idleFps = 2.5f;
         [Min(0.5f)] public float walkFps = 7.0f;
@@ -126,6 +143,32 @@ namespace MeuPequenoReino.Gallery
             if (walkFrames != null && walkFrames.Length > 0)
                 return walkFrames;
             return Array.Empty<Sprite>();
+        }
+
+        public Sprite[] ResolveFrames(AnimalBehaviorState state, AnimalFacing facing)
+        {
+            if (facing is AnimalFacing.NorthEast or AnimalFacing.NorthWest)
+            {
+                Sprite[] chosen = state switch
+                {
+                    AnimalBehaviorState.Wander or AnimalBehaviorState.ReturnHome => northWalkFrames,
+                    AnimalBehaviorState.GrazeOrPeck => northGrazeOrPeckFrames,
+                    AnimalBehaviorState.Rest => northRestFrames,
+                    AnimalBehaviorState.Swim => northSwimFrames,
+                    AnimalBehaviorState.Fly => northFlyFrames,
+                    _ => northIdleFrames
+                };
+                if (chosen is { Length: > 0 }) return chosen;
+            }
+            return ResolveFrames(state);
+        }
+
+        public Sprite[] ResolveLandingFrames(AnimalFacing facing)
+        {
+            if ((facing is AnimalFacing.NorthEast or AnimalFacing.NorthWest) &&
+                northLandingFrames is { Length: > 0 })
+                return northLandingFrames;
+            return landingFrames;
         }
 
         public float ResolveBaseFps(AnimalBehaviorState state) => state switch

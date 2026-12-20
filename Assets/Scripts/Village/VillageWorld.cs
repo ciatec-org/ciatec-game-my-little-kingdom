@@ -39,6 +39,7 @@ namespace MeuPequenoReino
         bool bridgeOpen;
         Transform revealingArt;
         Vector3 revealingScale;
+        Vector3 revealingLocalPosition;
 
         public void AttachComposition(VillagePrototype composition)
         {
@@ -201,6 +202,8 @@ namespace MeuPequenoReino
             cameraDrag.Focus(targetFocus);
             revealingArt = art;
             revealingScale = art.localScale;
+            revealingLocalPosition = art.localPosition;
+            Vector3 authoredPosition = art.position;
 
             if (!reduced)
             {
@@ -212,10 +215,13 @@ namespace MeuPequenoReino
                     float n = Mathf.Clamp01(elapsed / buildDuration);
                     float pop = n < .75f ? Mathf.Lerp(.2f, 1.08f, n / .75f) : Mathf.Lerp(1.08f, 1f, (n - .75f) / .25f);
                     art.localScale = revealingScale * pop;
+                    // Keep the authored lot center fixed while the construction grows.
+                    art.position = Vector3.LerpUnclamped(focus, authoredPosition, pop);
                     yield return null;
                 }
             }
             art.localScale = revealingScale;
+            art.localPosition = revealingLocalPosition;
 
             if (positiveFeedbackSprite != null)
             {
@@ -309,6 +315,7 @@ namespace MeuPequenoReino
             var art = initialTutorialHouseArt.transform;
             revealingArt = art;
             revealingScale = initialTutorialHouseScale;
+            revealingLocalPosition = art.localPosition;
             initialTutorialHouseArt.SetActive(true);
 
             if (!reduced)
@@ -419,7 +426,10 @@ namespace MeuPequenoReino
             deferInitialHouseVisualReveal = false;
             ClearFirstHouseFeedback();
             if (revealingArt != null)
+            {
                 revealingArt.localScale = revealingScale;
+                revealingArt.localPosition = revealingLocalPosition;
+            }
             revealingArt = null;
         }
 

@@ -158,24 +158,28 @@ namespace MeuPequenoReino
 
             bool musicMuted = GamePreferences.MusicMuted || GamePreferences.MusicSteps == 0;
             int musicSteps = musicMuted ? 0 : GamePreferences.MusicSteps;
+            bool musicHasMutedArt = musicIconImage != null && catalog != null &&
+                catalog.musicMutedSprite != null && catalog.musicMutedSprite != catalog.musicOnSprite;
             if (musicIconImage != null && catalog != null)
             {
                 musicIconImage.sprite = musicMuted && catalog.musicMutedSprite != null ? catalog.musicMutedSprite : catalog.musicOnSprite;
-                musicIconImage.color = musicMuted ? new Color(0.55f, 0.50f, 0.45f, 0.85f) : Color.white;
+                musicIconImage.color = musicMuted && !musicHasMutedArt ? new Color(0.55f, 0.50f, 0.45f, 0.85f) : Color.white;
             }
             if (musicMutedCrossOverlay != null)
-                musicMutedCrossOverlay.gameObject.SetActive(musicMuted);
+                musicMutedCrossOverlay.gameObject.SetActive(musicMuted && !musicHasMutedArt);
             ApplyOrbs(musicOrbs, musicSteps, emptyOrb, filledOrb);
 
             bool sfxMuted = GamePreferences.SfxMuted || GamePreferences.SfxSteps == 0;
             int sfxSteps = sfxMuted ? 0 : GamePreferences.SfxSteps;
+            bool sfxHasMutedArt = sfxIconImage != null && catalog != null &&
+                catalog.sfxMutedSprite != null && catalog.sfxMutedSprite != catalog.sfxOnSprite;
             if (sfxIconImage != null && catalog != null)
             {
                 sfxIconImage.sprite = sfxMuted && catalog.sfxMutedSprite != null ? catalog.sfxMutedSprite : catalog.sfxOnSprite;
-                sfxIconImage.color = sfxMuted ? new Color(0.55f, 0.50f, 0.45f, 0.85f) : Color.white;
+                sfxIconImage.color = sfxMuted && !sfxHasMutedArt ? new Color(0.55f, 0.50f, 0.45f, 0.85f) : Color.white;
             }
             if (sfxMutedCrossOverlay != null)
-                sfxMutedCrossOverlay.gameObject.SetActive(sfxMuted);
+                sfxMutedCrossOverlay.gameObject.SetActive(sfxMuted && !sfxHasMutedArt);
             ApplyOrbs(sfxOrbs, sfxSteps, emptyOrb, filledOrb);
 
             bool full = GamePreferences.Fullscreen;

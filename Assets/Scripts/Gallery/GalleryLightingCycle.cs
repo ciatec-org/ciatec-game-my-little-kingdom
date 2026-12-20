@@ -42,6 +42,7 @@ namespace MeuPequenoReino.Gallery
         private bool[] enabledGroundLights;
         private SpriteRenderer[] serializedGroundLights;
         private readonly List<GameObject> runtimeGroundLights = new();
+        private readonly Dictionary<SpriteRenderer, Transform> groundLightSources = new();
         private Color originalBackdrop;
 
         private Look sampledLook;
@@ -322,17 +323,20 @@ namespace MeuPequenoReino.Gallery
                     continue;
 
                 Vector3 world = anchor.position;
-                bool covered = false;
+                SpriteRenderer covered = null;
                 for (int i = 0; i < pools.Count; i++)
                 {
-                    if (pools[i] != null && ((Vector2)(pools[i].transform.position - world)).sqrMagnitude < 0.0625f)
+                    if (pools[i] != null && !groundLightSources.ContainsKey(pools[i]) && ((Vector2)(pools[i].transform.position - world)).sqrMagnitude < 0.0625f)
                     {
-                        covered = true;
+                        covered = pools[i];
                         break;
                     }
                 }
-                if (covered)
+                if (covered != null)
+                {
+                    groundLightSources[covered] = anchor;
                     continue;
+                }
 
                 Transform container = scenery;
                 if (layout.Completed != null && anchor.IsChildOf(layout.Completed.transform))
@@ -358,6 +362,7 @@ namespace MeuPequenoReino.Gallery
                 sprite.color = new Color(1f, 0.65f, 0.30f, alpha);
                 sprite.enabled = false;
                 runtimeGroundLights.Add(node);
+                groundLightSources[sprite] = anchor;
                 pools.Add(sprite);
             }
 
@@ -370,6 +375,7 @@ namespace MeuPequenoReino.Gallery
                 if (runtimeGroundLights[i] != null)
                     Destroy(runtimeGroundLights[i]);
             runtimeGroundLights.Clear();
+            groundLightSources.Clear();
         }
 
         private void Update()
@@ -498,6 +504,12 @@ namespace MeuPequenoReino.Gallery
                 ApplyLights(groundLights, originalGroundLights, lampLevel);
                 lastLampLevel = lampLevel;
             }
+
+            // Ground pools render at floor depth outside the source's SortingGroup.
+            // Their visibility follows the actual lamp, including construction-stage changes.
+            foreach (var pair in groundLightSources)
+                if (pair.Key != null)
+                    pair.Key.enabled = lampLevel != 0 && pair.Value != null && pair.Value.gameObject.activeInHierarchy;
 
             hasRendered = true;
         }

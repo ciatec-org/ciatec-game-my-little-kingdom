@@ -39,6 +39,8 @@ namespace MeuPequenoReino.Gallery
 
         private readonly List<VillageAnimalAgent> agents = new(32);
         private Transform runtimeContainer;
+        private Texture2D flightShadowTexture;
+        private Sprite flightShadowSprite;
         private VillageAuthoringLayout layout;
         private GalleryLightingCycle lighting;
         private VillageAnimalHabitatGrid activeGrid;
@@ -213,6 +215,19 @@ namespace MeuPequenoReino.Gallery
             if (spriteMaterial != null)
                 body.sharedMaterial = spriteMaterial;
 
+            SpriteRenderer shadow = null;
+            if (zone.species.kind == AnimalSpeciesKind.Bird && zone.species.canFly)
+            {
+                var shadowGo = new GameObject("Shadow");
+                shadowGo.transform.SetParent(go.transform, false);
+                shadow = shadowGo.AddComponent<SpriteRenderer>();
+                shadow.sprite = FlightShadowSprite();
+                shadow.sortingOrder = -1;
+                shadow.enabled = false;
+                if (spriteMaterial != null)
+                    shadow.sharedMaterial = spriteMaterial;
+            }
+
             var agent = new VillageAnimalAgent(
                 zone.species,
                 go.transform,
@@ -223,9 +238,36 @@ namespace MeuPequenoReino.Gallery
                 zone.radiusCells,
                 reqInside,
                 reqOutside,
-                envRng);
+                envRng, shadow);
 
             agents.Add(agent);
+        }
+
+        private Sprite FlightShadowSprite()
+        {
+            if (flightShadowSprite != null) return flightShadowSprite;
+            // Shared five-row pixel oval, drawn only at a flying bird's ground contact.
+            flightShadowTexture = new Texture2D(13, 7, TextureFormat.RGBA32, false);
+            flightShadowTexture.name = "Bird flight shadow";
+            flightShadowTexture.filterMode = FilterMode.Point;
+            var pixels = new Color32[13 * 7];
+            for (int y = 0; y < 7; y++)
+            for (int x = 0; x < 13; x++)
+            {
+                float radius = Mathf.Pow((x - 6f) / 6f, 2f) + Mathf.Pow((y - 3f) / 3f, 2f);
+                byte alpha = radius <= 0.68f ? (byte)255 : radius <= 1f ? (byte)125 : (byte)0;
+                pixels[y * 13 + x] = new Color32(255, 255, 255, alpha);
+            }
+            flightShadowTexture.SetPixels32(pixels);
+            flightShadowTexture.Apply(false, true);
+            flightShadowSprite = Sprite.Create(flightShadowTexture, new Rect(0, 0, 13, 7), new Vector2(.5f, .5f), 100f);
+            return flightShadowSprite;
+        }
+
+        private void OnDestroy()
+        {
+            if (flightShadowSprite != null) Destroy(flightShadowSprite);
+            if (flightShadowTexture != null) Destroy(flightShadowTexture);
         }
 
         private void Update()

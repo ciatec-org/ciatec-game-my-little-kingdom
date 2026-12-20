@@ -46,6 +46,26 @@ MonoBehaviour:
   - {fileID: 21300000, guid: aa99a592b4e240feb2e8b74c6250f5da, type: 3}
   landingFrames:
   - {fileID: 21300000, guid: d5638e4daa2c4baebece5a056baa6f10, type: 3}
+  northIdleFrames:
+  - {fileID: 21300000, guid: ca025a3d866f4e55b5dfb996403e0419, type: 3}
+  northWalkFrames:
+  - {fileID: 21300000, guid: 992665ac5ec54e97890b5f9d7870b004, type: 3}
+  - {fileID: 21300000, guid: ca025a3d866f4e55b5dfb996403e0419, type: 3}
+  - {fileID: 21300000, guid: 6539f487c44c41968efd3b49376779dd, type: 3}
+  - {fileID: 21300000, guid: ca025a3d866f4e55b5dfb996403e0419, type: 3}
+  northGrazeOrPeckFrames:
+  - {fileID: 21300000, guid: 7ca75842d5a641ac8c1b0b5e47d22b69, type: 3}
+  - {fileID: 21300000, guid: ca025a3d866f4e55b5dfb996403e0419, type: 3}
+  northRestFrames:
+  - {fileID: 21300000, guid: ca025a3d866f4e55b5dfb996403e0419, type: 3}
+  northSwimFrames: []
+  northFlyFrames:
+  - {fileID: 21300000, guid: 732aefc2806a4567aaa6424f3213489e, type: 3}
+  - {fileID: 21300000, guid: adc5c36373e645b1893e21d3a24d0bcf, type: 3}
+  - {fileID: 21300000, guid: d950ca5f9333436fae26f5be20a66c75, type: 3}
+  - {fileID: 21300000, guid: adc5c36373e645b1893e21d3a24d0bcf, type: 3}
+  northLandingFrames:
+  - {fileID: 21300000, guid: 5216a31210f546558acf4def510dab83, type: 3}
   idleFps: 2.5
   walkFps: 7
   actionFps: 4.5

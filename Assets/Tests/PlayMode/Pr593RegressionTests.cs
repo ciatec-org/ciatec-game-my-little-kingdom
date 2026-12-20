@@ -40,6 +40,68 @@ namespace MeuPequenoReino.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator ConstructionReveal_KeepsReservedLotCenterFixedThroughoutGrowth()
+        {
+            GamePreferences.UseTestScope("MPR_C2C41_Reveal_");
+            try
+            {
+                GamePreferences.SetReducedMotion(false);
+                loadedKingdom = true;
+                yield return SceneManager.LoadSceneAsync("Kingdom", LoadSceneMode.Single);
+                yield return null;
+                yield return null;
+                var app = Object.FindFirstObjectByType<GameApplication>(FindObjectsInactive.Include);
+                Assert.IsNotNull(app);
+                yield return WaitForVillage(app);
+
+                app.Session.TryCompleteInitialTutorialHouse();
+                app.ShowVillage();
+                yield return null;
+                var forge = app.Village.buildings.Single(b => b.LotId == "g4-Forge");
+                Assert.IsFalse(forge.Built);
+                Assert.IsTrue(forge.plotArt.activeInHierarchy);
+                var art = forge.completedArt.transform;
+                Vector3 lotCenter = forge.transform.position;
+                Vector3 authoredPosition = art.localPosition;
+                Vector3 authoredScale = art.localScale;
+                Vector3 localLotCenter = art.InverseTransformPoint(lotCenter);
+                Assert.Greater(Vector3.Distance(art.position, lotCenter), 0.1f);
+
+                Assert.IsTrue(app.Session.StartBuilding(forge.Index));
+                for (int attempt = 0; attempt < 50 && !forge.Built; attempt++)
+                    app.Session.ApplyCorrectAnswer();
+                Assert.IsTrue(forge.Built);
+
+                int animatedFrames = 0;
+                var reveal = app.Village.Reveal(forge.Index);
+                while (reveal.MoveNext())
+                {
+                    Assert.IsTrue(forge.completedArt.activeInHierarchy);
+                    Assert.IsFalse(forge.plotArt.activeInHierarchy);
+                    Assert.That(Vector3.Distance(art.TransformPoint(localLotCenter), lotCenter), Is.LessThan(0.0001f));
+                    if ((art.localScale - authoredScale).sqrMagnitude > 0.001f)
+                        animatedFrames++;
+                    yield return reveal.Current;
+                }
+                Assert.Greater(animatedFrames, 0);
+                Assert.AreEqual(authoredPosition, art.localPosition);
+                Assert.AreEqual(authoredScale, art.localScale);
+
+                // Restart/cancel must also restore the authored offset, even mid-animation.
+                reveal = app.Village.Reveal(forge.Index);
+                Assert.IsTrue(reveal.MoveNext());
+                app.Village.ResetView();
+                Assert.AreEqual(authoredPosition, art.localPosition);
+                Assert.AreEqual(authoredScale, art.localScale);
+                (reveal as System.IDisposable)?.Dispose();
+            }
+            finally
+            {
+                GamePreferences.ClearActiveScope();
+                GamePreferences.UseTestScope(null);
+            }
+        }
+        [UnityTest]
         public IEnumerator CompletedObservatory_ClickAreaCoversFullBuildingIncludingUpperTowerAndExcludesOutside()
         {
             loadedKingdom = true;

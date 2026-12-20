@@ -153,9 +153,19 @@ namespace MeuPequenoReino.Tests.PlayMode
             int startMusic = GamePreferences.MusicSteps;
             ui.settings.musicMinusButton.onClick.Invoke();
             Assert.That(GamePreferences.MusicSteps, Is.EqualTo(Mathf.Max(0, startMusic - 1)));
+            foreach (var button in new[] { ui.settings.musicMuteButton, ui.settings.sfxMuteButton })
+            {
+                Assert.That(button.GetComponent<UnityEngine.UI.Image>().color.a, Is.Zero);
+                Assert.That(button.GetComponent<UnityEngine.UI.Image>().raycastTarget, Is.True);
+            }
+            Assert.That(ui.settings.musicMuteButton.targetGraphic, Is.SameAs(ui.settings.musicIconImage));
+            Assert.That(ui.settings.sfxMuteButton.targetGraphic, Is.SameAs(ui.settings.sfxIconImage));
             ui.settings.musicMuteButton.onClick.Invoke();
             Assert.That(GamePreferences.MusicMuted, Is.True);
-            Assert.That(ui.settings.musicMutedCrossOverlay.gameObject.activeSelf, Is.True, "Muted state must be visibly indicated.");
+            Assert.That(ui.settings.musicIconImage.sprite, Is.SameAs(ui.settings.catalog.musicMutedSprite));
+            Assert.That(ui.settings.musicIconImage.sprite, Is.Not.SameAs(ui.settings.catalog.musicOnSprite));
+            Assert.That(ui.settings.musicMutedCrossOverlay.gameObject.activeSelf, Is.False,
+                "The dedicated muted icon must remain readable without a second cross overlay.");
 
             ui.settings.sfxMinusButton.onClick.Invoke();
             Assert.That(GamePreferences.SfxMuted, Is.False, "Muting Music must not mute SFX.");

@@ -24,35 +24,38 @@ namespace MeuPequenoReino.Gallery
             private float[] ends;
             private Vector3[] sampledRoute;
             private float retireThreshold = 2f;
+            private float distance;
+            private int next;
+            private Vector3[] shelterRoute;
+            private int shelterStep;
+            private VillagePlacement shelter;
+            private bool inside;
+            private bool returning;
+
+            public bool IsInsideBuilding => inside;
+            public VillagePlacement Shelter => shelter;
+            public Vector3[] CurrentRoute => sampledRoute ?? route;
 
             public void SetRetireThreshold(float threshold) => retireThreshold = threshold;
 
-            public void ApplyNightVisibility(float nightFactor)
+            private void SetVisibility(bool visible)
             {
-                if (animal || picture == null)
-                    return;
-
-                float visibility = retireThreshold > 1f
-                    ? 1f
-                    : Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((retireThreshold - nightFactor) / 0.16f + 0.5f));
-                var color = picture.color;
-                color.a = visibility;
-                picture.color = color;
-                picture.enabled = visibility > 0.01f;
-            }
-
-            public void RestoreVisibility()
-            {
-                if (animal || picture == null)
-                    return;
+                if (picture == null) return;
                 var color = picture.color;
                 color.a = 1f;
                 picture.color = color;
-                picture.enabled = true;
+                picture.enabled = visible;
             }
 
             public void UseRoute(Vector3[] points)
             {
+                if (sampledRoute != null && sampledRoute.Length == points.Length)
+                {
+                    bool equal = true;
+                    for (int i = 0; i < points.Length && equal; i++)
+                        equal = sampledRoute[i] == points[i];
+                    if (equal) return;
+                }
                 sampledRoute = points;
                 Initialize();
             }
@@ -63,28 +66,120 @@ namespace MeuPequenoReino.Gallery
                 ends = new float[points.Length];
                 for (int i = 1; i < points.Length; i++)
                     ends[i] = ends[i - 1] + Vector3.Distance(points[i - 1], points[i]);
+                shelterRoute = null;
+                shelter = null;
+                inside = returning = false;
+                SetVisibility(true);
+                if (ends.Length < 2 || ends[^1] <= 0f) return;
+                distance = Mathf.Repeat(offset, ends[^1]);
+                UpdatePatrolPose();
+                AlignFeet(0f);
             }
 
-            public void Sample(double elapsed)
+            private void UpdatePatrolPose()
             {
-                if (actor == null || !actor.gameObject.activeInHierarchy || ends == null || ends.Length < 2 || ends[^1] <= 0)
-                    return;
-
-                float distance = (float)((elapsed * speed + offset) % ends[^1]);
-                int index = Array.BinarySearch(ends, distance);
-                int next = Mathf.Clamp(index < 0 ? ~index : index + 1, 1, ends.Length - 1);
                 var points = sampledRoute ?? route;
+                int index = Array.BinarySearch(ends, distance);
+                next = Mathf.Clamp(index < 0 ? ~index : index + 1, 1, ends.Length - 1);
                 Vector3 from = points[next - 1];
                 Vector3 to = points[next];
                 float fraction = Mathf.InverseLerp(ends[next - 1], ends[next], distance);
                 actor.position = Vector3.LerpUnclamped(from, to, fraction);
-                depth.sortingOrder = GroundOrder(actor.position.y);
-                picture.flipX = to.x < from.x;
-                double gait = elapsed + offset;
-                if (frames.Length > 1)
-                    picture.sprite = frames[(int)(gait * 8) % frames.Length];
+            }
+
+            public void Sample(float dt, double elapsed, float nightFactor, VillagePatrolNavigation navigation,
+                System.Collections.Generic.IReadOnlyList<VillagePlacement> placements)
+            {
+                if (actor == null || !actor.gameObject.activeInHierarchy || ends == null ||
+                    ends.Length < 2 || ends[^1] <= 0f)
+                    return;
+
+                Vector3 before = actor.position;
+                bool retire = !animal && navigation != null && nightFactor >= retireThreshold;
+                float step = Mathf.Max(0f, dt) * speed;
+                if (inside)
+                {
+                    if (retire && navigation.IsAvailableShelter(shelter)) return;
+                    inside = false;
+                    returning = true;
+                    shelterStep = shelterRoute.Length - 2;
+                    SetVisibility(true);
+                }
+
+                if (shelterRoute != null)
+                {
+                    // Exit along the very same validated route used on arrival, then resume the
+                    // interrupted patrol at its existing waypoint. No repositioning in open areas.
+                    if (!returning && (!retire || !navigation.IsAvailableShelter(shelter)))
+                    {
+                        returning = true;
+                        shelterStep = Mathf.Max(0, shelterStep - 1);
+                    }
+
+                    actor.position = Vector3.MoveTowards(actor.position, shelterRoute[shelterStep], step);
+                    if (actor.position == shelterRoute[shelterStep])
+                    {
+                        if (returning && shelterStep == 0)
+                        {
+                            shelterRoute = null;
+                            shelter = null;
+                            returning = false;
+                        }
+                        else if (!returning && shelterStep == shelterRoute.Length - 1)
+                        {
+                            inside = true;
+                            SetVisibility(false);
+                        }
+                        else
+                        {
+                            shelterStep += returning ? -1 : 1;
+                        }
+                    }
+                }
                 else
-                    picture.transform.localPosition = Vector3.up * (Mathf.Abs(Mathf.Sin((float)gait * 10f)) / 32f);
+                {
+                    float remaining = ends[next] - distance;
+                    if (retire && remaining <= step)
+                    {
+                        distance = ends[next];
+                        actor.position = (sampledRoute ?? route)[next];
+                        shelterRoute = navigation.FindShelter(actor.position, placements, out shelter);
+                        shelterStep = 1;
+                        // Retain this waypoint as the place where the daytime route resumes.
+                        distance = Mathf.Repeat(distance, ends[^1]);
+                        UpdatePatrolPose();
+                    }
+                    else
+                    {
+                        distance = Mathf.Repeat(distance + step, ends[^1]);
+                        UpdatePatrolPose();
+                    }
+                }
+
+                int order = GroundOrder(actor.position.y);
+                if (shelterRoute != null && shelter != null && shelter.ElevatedEntrancePointCount > 0)
+                {
+                    int firstTread = shelterRoute.Length - shelter.ElevatedEntrancePointCount;
+                    // A person on the tread must render in front of the stair facade.
+                    // Keep that order while walking off the lowest tread on exit.
+                    if (shelterStep >= firstTread - (returning ? 1 : 0))
+                        order = Mathf.Max(order, shelter.EntranceForegroundOrder);
+                }
+                depth.sortingOrder = order;
+                float deltaX = actor.position.x - before.x;
+                if (Mathf.Abs(deltaX) > 0.0001f)
+                    picture.flipX = deltaX < 0f;
+
+                double gait = elapsed + offset;
+                bool moving = !inside && (actor.position - before).sqrMagnitude > 0.00000001f;
+                if (frames.Length > 1)
+                    picture.sprite = frames[moving ? (int)(gait * 8) % frames.Length : 0];
+                AlignFeet(frames.Length == 1 && moving ? Mathf.Abs(Mathf.Sin((float)gait * 10f)) / 32f : 0f);
+            }
+
+            private void AlignFeet(float bob)
+            {
+                picture.transform.localPosition = Vector3.up * (SpriteGroundOffset(picture) + bob);
             }
         }
 
@@ -120,6 +215,9 @@ namespace MeuPequenoReino.Gallery
         private bool menuView;
         private float lastMenuAspect;
         private bool sampledPatrolsOnce;
+        private double lastPatrolSample;
+        private VillagePatrolNavigation activeNavigation;
+        private VillagePlacement[] shelterPlacements = Array.Empty<VillagePlacement>();
 
         public System.Collections.Generic.IReadOnlyList<Patrol> Patrols => patrols;
         public VillageAnimalEcosystem AnimalEcosystem => animalEcosystem;
@@ -185,6 +283,8 @@ namespace MeuPequenoReino.Gallery
         {
             authoredLayout = GetComponent<VillageAuthoringLayout>();
             lighting = GetComponent<GalleryLightingCycle>();
+            if (authoredLayout != null)
+                shelterPlacements = authoredLayout.Placements();
             animalEcosystem = GetComponent<VillageAnimalEcosystem>();
             ApplyVillagerScale();
             if (authoredLayout == null)
@@ -202,8 +302,7 @@ namespace MeuPequenoReino.Gallery
 
         private void OnDisable()
         {
-            foreach (var patrol in patrols)
-                patrol.RestoreVisibility();
+            lastPatrolSample = 0d;
         }
 
         public void ShowCompleted(bool value)
@@ -251,6 +350,7 @@ namespace MeuPequenoReino.Gallery
         {
             var navigation = completedActive ? completedNavigation :
                 bridgeOpen ? initialNavigation : closedBridgeNavigation;
+            activeNavigation = navigation;
             bool ecosystemReplacesAnimals = animalEcosystem != null && animalEcosystem.ReplaceLegacyAnimalPatrols;
             foreach (var patrol in patrols)
             {
@@ -264,8 +364,10 @@ namespace MeuPequenoReino.Gallery
                 if (parent == null || !parent.gameObject.activeInHierarchy) continue;
                 bool visible = !presentation || (patrol.animal ?
                     authoredLayout.PresentationAnimals : authoredLayout.PresentationResidents);
-                var proposed = navigation.IsValid(patrol.route, patrol.animal) ? patrol.route :
-                    navigation.Rebuild(patrol.route is { Length: > 0 } ? patrol.route[0] : patrol.actor.position, patrol.animal);
+                var current = patrol.CurrentRoute;
+                var proposed = navigation.IsValid(current, patrol.animal) ? current :
+                    navigation.IsValid(patrol.route, patrol.animal) ? patrol.route :
+                    navigation.Rebuild(patrol.actor.position, patrol.animal);
                 patrol.actor.gameObject.SetActive(visible && proposed != null);
                 if (proposed != null)
                     patrol.UseRoute(proposed);
@@ -289,7 +391,6 @@ namespace MeuPequenoReino.Gallery
             foreach (var patrol in patrols)
             {
                 patrol.SetRetireThreshold(2f);
-                patrol.RestoreVisibility();
                 if (!patrol.animal && patrol.actor != null && patrol.actor.gameObject.activeInHierarchy)
                     activeResidents.Add(patrol);
             }
@@ -313,9 +414,7 @@ namespace MeuPequenoReino.Gallery
                 activeResidents[i].SetRetireThreshold(Mathf.Lerp(0.12f, 0.90f, u));
             }
 
-            float nightFactor = lighting != null ? lighting.NightFactor : 0f;
-            for (int i = 0; i < count; i++)
-                activeResidents[i].ApplyNightVisibility(nightFactor);
+
         }
 
         private static int FindCoprimeStride(int count)
@@ -380,14 +479,13 @@ namespace MeuPequenoReino.Gallery
                 return;
 
             nextPatrolSample = now + 1.0 / 30.0;
+            float dt = lastPatrolSample > 0d ? Mathf.Min((float)(now - lastPatrolSample), 0.1f) : 0f;
+            lastPatrolSample = now;
             float nightFactor = lighting != null ? lighting.NightFactor : 0f;
             bool pauseAmbientPatrols = usedByGame && GamePreferences.ReducedMotion && sampledPatrolsOnce;
-            foreach (var patrol in patrols)
-            {
-                if (!pauseAmbientPatrols)
-                    patrol.Sample(now - startedAt);
-                patrol.ApplyNightVisibility(nightFactor);
-            }
+            if (!pauseAmbientPatrols)
+                foreach (var patrol in patrols)
+                    patrol.Sample(dt, now - startedAt, nightFactor, activeNavigation, shelterPlacements);
             sampledPatrolsOnce = true;
         }
 
@@ -449,6 +547,11 @@ namespace MeuPequenoReino.Gallery
             ApplyView(center, nextSize);
         }
 
+        // World Y is the ground-contact anchor for mobile actors and authored
+        // spatial groups. A sprite's imported pivot can be anywhere inside its rect.
         public static int GroundOrder(float y) => -Mathf.RoundToInt(y * 112f);
+
+        public static float SpriteGroundOffset(SpriteRenderer renderer) =>
+            renderer.sprite != null ? -renderer.sprite.bounds.min.y * renderer.transform.localScale.y : 0f;
     }
 }
