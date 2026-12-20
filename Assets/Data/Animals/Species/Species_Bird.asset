@@ -1,0 +1,75 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56ea0d72dc3a6c446b5c1069a5b63b2a, type: 3}
+  m_Name: Species_Bird
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Gallery.VillageAnimalSpeciesProfile
+  speciesId: bird
+  displayName: Passarinho
+  kind: 1
+  isAuthorialArt: 1
+  artProvenanceNote: Original OpenAI ImageGen sparrow sheet; uniformly sampled to 30x26 transparent PNG frames.
+  allowInsideVillagePerimeter: 1
+  allowOutsideVillagePerimeter: 1
+  allowDryLand: 1
+  allowWater: 0
+  preferWater: 0
+  preferWoodland: 0
+  canFly: 1
+  exteriorPerimeterBuffer: 0
+  avoidRoads: 1
+  idleFrames:
+  - {fileID: 21300000, guid: 330b5111ee3f43579fcde151859ff1c8, type: 3}
+  walkFrames:
+  - {fileID: 21300000, guid: 6ecaf6ca442f471d9fb4500dc2c7afe8, type: 3}
+  - {fileID: 21300000, guid: 330b5111ee3f43579fcde151859ff1c8, type: 3}
+  - {fileID: 21300000, guid: 15222a994b2c4dccbb5d89aab031db46, type: 3}
+  - {fileID: 21300000, guid: 330b5111ee3f43579fcde151859ff1c8, type: 3}
+  grazeOrPeckFrames:
+  - {fileID: 21300000, guid: 0c39907d76e44548a9e44f8c5bf07897, type: 3}
+  - {fileID: 21300000, guid: 330b5111ee3f43579fcde151859ff1c8, type: 3}
+  restFrames:
+  - {fileID: 21300000, guid: 330b5111ee3f43579fcde151859ff1c8, type: 3}
+  swimFrames: []
+  flyFrames:
+  - {fileID: 21300000, guid: c4506c6c98804a2ea55e4fec9c21a377, type: 3}
+  - {fileID: 21300000, guid: aa99a592b4e240feb2e8b74c6250f5da, type: 3}
+  - {fileID: 21300000, guid: 03410bfaa6b042198a4d9b1191829ebb, type: 3}
+  - {fileID: 21300000, guid: aa99a592b4e240feb2e8b74c6250f5da, type: 3}
+  landingFrames:
+  - {fileID: 21300000, guid: d5638e4daa2c4baebece5a056baa6f10, type: 3}
+  idleFps: 2.5
+  walkFps: 7
+  actionFps: 4.5
+  restFps: 1.5
+  swimFps: 5
+  flyFps: 10
+  strideCyclesPerUnit: 2.6
+  spritesFaceRightByDefault: 1
+  visualScale: 0.55
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  spriteOffset: {x: 0, y: 0}
+  walkSpeedRange: {x: 0.28, y: 0.42}
+  flySpeedRange: {x: 1.35, y: 1.85}
+  idleDurationRange: {x: 1.2, y: 3.2}
+  actionDurationRange: {x: 1.4, y: 3}
+  restDurationRange: {x: 3.5, y: 7.5}
+  wanderStepsRange: {x: 1, y: 3}
+  grazeOrPeckWeight: 0.34
+  restWeight: 0.16
+  flyWeight: 0.44
+  flightApexHeight: 0.88
+  preferredHabitatRadius: 7
+  cohesionRadius: 3
+  cohesionStrength: 0.2
+  separationRadius: 0.38
+  nightRestBias: 0.92
+  nightSpeedScale: 0.35

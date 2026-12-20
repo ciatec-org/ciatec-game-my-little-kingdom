@@ -254,7 +254,7 @@ public static class PlayModeFlowChecks
                         Check(ui.village.completionBanner != null && ui.village.completionBanner.IsVisible, "Kingdom completion banner appears on FinalVillage without forcing restart");
                         Check(!ui.village.actionButton.gameObject.activeInHierarchy, "Return-to-trial button hidden when no trial is paused");
                         var patrols = app.Village.Composition.Patrols.Where(p => p.actor != null && p.actor.gameObject.activeInHierarchy);
-                        Check(patrols.Any(p => p.animal) && patrols.Any(p => !p.animal), "Village contains authored residents and animals");
+                        Check(app.Village.Composition.HasActiveAnimals && patrols.Any(p => !p.animal), "Village contains authored residents and organic animals");
                         CaptureWorld(app.Village.cameraDrag.mapCamera, "Migration/village-complete.png");
                         var camera = app.Village.cameraDrag;
                         camera.Focus(new Vector2(10000, 10000));

@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56ea0d72dc3a6c446b5c1069a5b63b2a, type: 3}
+  m_Name: Species_Chicken
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Gallery.VillageAnimalSpeciesProfile
+  speciesId: chicken
+  displayName: Galinha
+  kind: 0
+  isAuthorialArt: 1
+  artProvenanceNote: 'Original authorial isometric pixel-art chicken sprite sheet
+    (4 frames: Idle, Walk0, Walk1, Peck; 32x32 PNG, 100 PPU, Point filter, bottom-center
+    pivot).'
+  allowInsideVillagePerimeter: 1
+  allowOutsideVillagePerimeter: 1
+  allowDryLand: 1
+  allowWater: 0
+  preferWater: 0
+  preferWoodland: 0
+  canFly: 0
+  exteriorPerimeterBuffer: 0
+  avoidRoads: 1
+  idleFrames:
+  - {fileID: -2963381780816623250, guid: 07b5cd9c01929894d88a3830a1ca83b4, type: 3}
+  walkFrames:
+  - {fileID: 3855550937733004541, guid: b0f3912b18c631244af1580e3d27b0aa, type: 3}
+  - {fileID: -2963381780816623250, guid: 07b5cd9c01929894d88a3830a1ca83b4, type: 3}
+  - {fileID: -2329643047588614829, guid: 151db6b61a6b7e746aabd674961ba129, type: 3}
+  - {fileID: -2963381780816623250, guid: 07b5cd9c01929894d88a3830a1ca83b4, type: 3}
+  grazeOrPeckFrames:
+  - {fileID: -6787483648149524501, guid: 8742fef223533da488b01ca6dc03c75b, type: 3}
+  - {fileID: -2963381780816623250, guid: 07b5cd9c01929894d88a3830a1ca83b4, type: 3}
+  restFrames:
+  - {fileID: -2963381780816623250, guid: 07b5cd9c01929894d88a3830a1ca83b4, type: 3}
+  swimFrames: []
+  flyFrames: []
+  idleFps: 2.5
+  walkFps: 6.5
+  actionFps: 3.2
+  restFps: 1.5
+  swimFps: 5
+  flyFps: 10
+  strideCyclesPerUnit: 3.2
+  spritesFaceRightByDefault: 1
+  visualScale: 0.66
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  spriteOffset: {x: 0, y: 0}
+  walkSpeedRange: {x: 0.24, y: 0.36}
+  flySpeedRange: {x: 1.25, y: 1.75}
+  idleDurationRange: {x: 1.4, y: 3.6}
+  actionDurationRange: {x: 1.8, y: 4.2}
+  restDurationRange: {x: 4, y: 8.5}
+  wanderStepsRange: {x: 2, y: 4}
+  grazeOrPeckWeight: 0.46
+  restWeight: 0.14
+  flyWeight: 0.28
+  flightApexHeight: 0.95
+  preferredHabitatRadius: 4.5
+  cohesionRadius: 2.6
+  cohesionStrength: 0.42
+  separationRadius: 0.42
+  nightRestBias: 0.88
+  nightSpeedScale: 0.45

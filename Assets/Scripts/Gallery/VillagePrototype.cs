@@ -99,7 +99,10 @@ namespace MeuPequenoReino.Gallery
         [SerializeField] private Vector2 overviewCenter;
         [SerializeField] private float overviewSize = 12.4f;
         [SerializeField] private float minimumSize = 3.6f;
+        [SerializeField, Range(0.5f, 2.5f)] private float villagerScaleMultiplier = 1f;
         [SerializeField] private Patrol[] patrols = Array.Empty<Patrol>();
+
+        private const float BaseVillagerSpriteScale = 0.88f;
 
         private double startedAt;
         private double nextPatrolSample;
@@ -108,6 +111,7 @@ namespace MeuPequenoReino.Gallery
         private Vector2 zoomAnchor;
         private VillageAuthoringLayout authoredLayout;
         private GalleryLightingCycle lighting;
+        private VillageAnimalEcosystem animalEcosystem;
         private bool presenting;
         private VillagePatrolNavigation initialNavigation;
         private VillagePatrolNavigation completedNavigation;
@@ -118,6 +122,28 @@ namespace MeuPequenoReino.Gallery
         private bool sampledPatrolsOnce;
 
         public System.Collections.Generic.IReadOnlyList<Patrol> Patrols => patrols;
+        public VillageAnimalEcosystem AnimalEcosystem => animalEcosystem;
+        public float VillagerScaleMultiplier => villagerScaleMultiplier;
+        public bool HasActiveAnimals =>
+            (animalEcosystem != null && animalEcosystem.ActiveAnimalCount > 0) ||
+            Array.Exists(patrols, p => p != null && p.animal && p.actor != null && p.actor.gameObject.activeInHierarchy);
+
+        public void SetVillagerScaleMultiplier(float multiplier)
+        {
+            villagerScaleMultiplier = Mathf.Clamp(multiplier, 0.5f, 2.5f);
+            ApplyVillagerScale();
+        }
+
+        public void ApplyVillagerScale()
+        {
+            float targetScale = BaseVillagerSpriteScale * villagerScaleMultiplier;
+            foreach (var patrol in patrols)
+            {
+                if (patrol == null || patrol.animal || patrol.picture == null)
+                    continue;
+                patrol.picture.transform.localScale = Vector3.one * targetScale;
+            }
+        }
 
         public bool Completed => completedActive;
         public Camera ViewCamera => viewCamera;
@@ -159,6 +185,8 @@ namespace MeuPequenoReino.Gallery
         {
             authoredLayout = GetComponent<VillageAuthoringLayout>();
             lighting = GetComponent<GalleryLightingCycle>();
+            animalEcosystem = GetComponent<VillageAnimalEcosystem>();
+            ApplyVillagerScale();
             if (authoredLayout == null)
                 foreach (var patrol in patrols)
                     patrol.Initialize();
@@ -223,9 +251,15 @@ namespace MeuPequenoReino.Gallery
         {
             var navigation = completedActive ? completedNavigation :
                 bridgeOpen ? initialNavigation : closedBridgeNavigation;
+            bool ecosystemReplacesAnimals = animalEcosystem != null && animalEcosystem.ReplaceLegacyAnimalPatrols;
             foreach (var patrol in patrols)
             {
                 if (patrol.actor == null) continue;
+                if (patrol.animal && ecosystemReplacesAnimals)
+                {
+                    patrol.actor.gameObject.SetActive(false);
+                    continue;
+                }
                 var parent = patrol.actor.parent;
                 if (parent == null || !parent.gameObject.activeInHierarchy) continue;
                 bool visible = !presentation || (patrol.animal ?
@@ -239,6 +273,13 @@ namespace MeuPequenoReino.Gallery
                     Debug.LogWarning($"Vila: {patrol.actor.name} ficou sem trajeto transitável.", patrol.actor);
             }
 
+            if (animalEcosystem != null && authoredLayout != null)
+            {
+                bool showAnimals = !presentation || authoredLayout.PresentationAnimals;
+                animalEcosystem.InitializeForStage(authoredLayout, lighting, completedActive, bridgeOpen, showAnimals);
+            }
+
+            ApplyVillagerScale();
             AssignNightTrafficThresholds();
         }
 
