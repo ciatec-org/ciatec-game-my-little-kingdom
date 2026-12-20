@@ -50,6 +50,7 @@ public static class PlayModeFlowChecks
         SessionState.SetFloat("MPRSmokeStart", (float)EditorApplication.timeSinceStartup);
         SessionState.SetBool("MPRSmokePausedObservatory", false);
         SessionState.SetBool("MPRSmokeVisitedObservatory", false);
+        SessionState.SetBool("MPRSmokeCheckedLockedDialog", false);
         SessionState.SetBool("MPRSmokeRendered", false);
         SessionState.SetBool("MPRSmokeBackground", PlayerSettings.runInBackground);
         EditorApplication.isPaused = false;
@@ -202,14 +203,15 @@ public static class PlayModeFlowChecks
                         "Initial composition preserves all session lot states");
                     if (session.Complete)
                     {
-                        Check(session.CompletedBuildings == 5 && ui.village.actionLabel.text == "REINICIAR", "All five buildings complete and restart available");
+                        Check(session.CompletedBuildings == 5 && ui.village.restartButton != null && ui.village.restartButton.gameObject.activeInHierarchy && ui.village.actionLabel.text == "REINICIAR", "All five buildings complete and restart available");
+                        Check(!ui.village.actionButton.gameObject.activeInHierarchy, "Return-to-trial button hidden when no trial is paused");
                         var patrols = app.Village.Composition.Patrols.Where(p => p.actor != null && p.actor.gameObject.activeInHierarchy);
                         Check(patrols.Any(p => p.animal) && patrols.Any(p => !p.animal), "Village contains authored residents and animals");
                         CaptureWorld(app.Village.cameraDrag.mapCamera, "Migration/village-complete.png");
                         var camera = app.Village.cameraDrag;
                         camera.Focus(new Vector2(10000, 10000));
                         Check(camera.transform.position.x < 30 && camera.transform.position.y < 30, "Camera drag bounds clamp navigation");
-                        ui.village.actionButton.onClick.Invoke();
+                        ui.village.restartButton.onClick.Invoke();
                         Check(!app.Session.Complete && app.Session.CurrentBuilding == -1 && ui.menu.gameObject.activeInHierarchy, "Restart clears session and returns to menu");
                         ui.menu.startButton.onClick.Invoke();
                         ui.tutorialFirst.nextButton.onClick.Invoke();
@@ -221,6 +223,10 @@ public static class PlayModeFlowChecks
                     if (!SessionState.GetBool("MPRSmokeVisitedObservatory", false))
                     {
                         var observatory = app.Village.buildings.First(b => b.definition != null && b.definition.opensObservatory);
+                        Check((observatory.plotIcon == null || !observatory.plotIcon.gameObject.activeInHierarchy) &&
+                            (observatory.label == null || !observatory.label.gameObject.activeInHierarchy) &&
+                            (observatory.labelBackground == null || observatory.labelBackground.color.a <= 0.01f),
+                            "Completed observatory retains no visible construction marker or label");
                         observatory.button.onClick.Invoke();
                         Check(ui.observatory.gameObject.activeInHierarchy, "Completed observatory opens");
                         CaptureUI(app, "Migration/observatory.png");
@@ -229,7 +235,27 @@ public static class PlayModeFlowChecks
                         Check(ui.observatory.objectName.text == target.objectName && ui.observatory.objectType.text == target.objectType, "Observatory information responds to pointer");
                         target.OnPointerExit(null);
                         ui.observatory.backButton.onClick.Invoke();
+                        Check((observatory.plotIcon == null || !observatory.plotIcon.gameObject.activeInHierarchy) &&
+                            (observatory.labelBackground == null || observatory.labelBackground.color.a <= 0.01f),
+                            "Completed observatory marker remains absent after returning to village");
                         SessionState.SetBool("MPRSmokeVisitedObservatory", true);
+                    }
+
+                    var lockedMill = app.Village.Find(definition.buildings.First(b => b.prerequisite != null));
+                    if (!app.Session.IsUnlocked(lockedMill.Index) && !SessionState.GetBool("MPRSmokeCheckedLockedDialog", false))
+                    {
+                        lockedMill.button.onClick.Invoke();
+                        Check(ui.village.constructionDialog != null && ui.village.constructionDialog.IsOpen &&
+                            ui.village.constructionDialog.IsLockedView && !ui.village.constructionDialog.confirmButton.interactable &&
+                            ui.village.constructionDialog.prerequisiteIconImage != null &&
+                            ui.village.constructionDialog.prerequisiteIconImage.color == Color.black &&
+                            ui.village.constructionDialog.targetPreviewImage != null &&
+                            ui.village.constructionDialog.targetPreviewImage.color == Color.black,
+                            "Locked construction shows black silhouettes for unfinished prerequisite and target without allowing confirmation");
+                        ui.village.constructionDialog.cancelButton.onClick.Invoke();
+                        Check(!ui.village.constructionDialog.IsOpen && app.Session.Screen == GameScreen.Village,
+                            "Cancelling locked dialog returns cleanly to village");
+                        SessionState.SetBool("MPRSmokeCheckedLockedDialog", true);
                     }
 
                     int[] order =
@@ -244,7 +270,10 @@ public static class PlayModeFlowChecks
                     var building = app.Village.Find(definition.buildings[next]);
                     Check(building.button.interactable, "Next building is unlocked: " + building.definition.id);
                     building.button.onClick.Invoke();
-                    ui.village.actionButton.onClick.Invoke();
+                    Check(ui.village.constructionDialog != null && ui.village.constructionDialog.IsOpen &&
+                        !ui.village.constructionDialog.IsLockedView && ui.village.constructionDialog.confirmButton.interactable,
+                        "Available construction opens confirmation dialog: " + building.definition.id);
+                    ui.village.constructionDialog.confirmButton.onClick.Invoke();
                 }
             }
             else if (stage == 8)

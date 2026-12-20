@@ -12,7 +12,15 @@ namespace MeuPequenoReino
         public Rect bounds = new Rect(-21.875f, -13.541667f, 43.75f, 27.083334f);
         public float MinimumSize { get; set; } = 3.6f;
         public bool Locked { get; set; }
+        public bool InputBlocked { get; set; }
         public bool DraggedThisGesture { get; private set; }
+
+        public float MaximumSize => mapCamera != null
+            ? Mathf.Min(bounds.height * .5f, bounds.width * .5f / Mathf.Max(0.01f, mapCamera.aspect))
+            : MinimumSize;
+        public bool CanZoomIn => mapCamera != null && mapCamera.orthographicSize > Mathf.Min(MinimumSize, MaximumSize) + 0.05f;
+        public bool CanZoomOut => mapCamera != null && mapCamera.orthographicSize < MaximumSize - 0.05f;
+        bool EffectiveLocked => Locked || InputBlocked;
 
         bool dragging;
         Vector2 previous, start;
@@ -27,7 +35,7 @@ namespace MeuPequenoReino
         void Update()
         {
             UpdateNavigationSuppression();
-            if (!Locked)
+            if (!EffectiveLocked)
                 HandleZoom();
 
             Vector2 point;
@@ -50,11 +58,11 @@ namespace MeuPequenoReino
             if (pressed)
             {
                 DraggedThisGesture = false;
-                dragging = !Locked && !OverlayAt(point);
+                dragging = !EffectiveLocked && !OverlayAt(point);
                 previous = start = point;
             }
 
-            if (!held || Locked)
+            if (!held || EffectiveLocked)
             {
                 dragging = false;
                 return;
@@ -115,6 +123,14 @@ namespace MeuPequenoReino
             return Mathf.Clamp(size, Mathf.Min(MinimumSize, maximum), maximum);
         }
 
+        public void ZoomByStep(float notches)
+        {
+            if (EffectiveLocked || mapCamera == null || Mathf.Approximately(notches, 0f))
+                return;
+            float target = ClampSize(mapCamera.orthographicSize * Mathf.Pow(.84f, notches));
+            SetView(transform.position, target);
+        }
+
         public void SetView(Vector2 center, float size)
         {
             mapCamera.orthographicSize = ClampSize(size);
@@ -154,7 +170,7 @@ namespace MeuPequenoReino
         void UpdateNavigationSuppression()
         {
             var events = EventSystem.current;
-            bool shouldSuppress = enabled && gameObject.activeInHierarchy && !Locked && !IsTextInputFocused();
+            bool shouldSuppress = enabled && gameObject.activeInHierarchy && !EffectiveLocked && !IsTextInputFocused();
             if (!shouldSuppress || events == null)
             {
                 RestoreNavigationEvents();
