@@ -419,7 +419,7 @@ namespace MeuPequenoReino.Tests
         TelemetryTrialRecord AssertReplayed(TelemetryTrialRecord previous, int count)
         {
             var record = ReadRecord("first");
-            Assert.That(record.schema_version, Is.EqualTo("1.0"));
+            Assert.That(record.schema_version, Is.EqualTo("2.0"));
             Assert.That(record.trials.Count, Is.EqualTo(count));
             var replay = record.trials.Last();
             Assert.That(replay.trial_id, Is.Not.EqualTo(previous.trial_id));

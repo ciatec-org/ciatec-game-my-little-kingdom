@@ -165,6 +165,17 @@ namespace MeuPequenoReino.Tests.PlayMode
                 Assert.LessOrEqual(tc.ProvisionalComplexityLevel, 2, "Tutorial cases must use low-complexity N1/N2 stimuli.");
             }
 
+            // PR #604 refinement: Tutorial demonstrations 5 (index 4, MATCH) and 6 (index 5, NON_MATCH)
+            // must use open linear geometries with rotation <= 90 degrees and zero HELDOUT leakage.
+            Assert.IsTrue(tut1[4].StructuralMatch, "Tutorial demo 5 must remain MATCH.");
+            Assert.IsFalse(tut1[5].StructuralMatch, "Tutorial demo 6 must remain NON_MATCH.");
+            Assert.LessOrEqual(tut1[4].NominalAngleDeg, 90.01f, "Tutorial demo 5 rotation must be <= 90 deg.");
+            Assert.LessOrEqual(tut1[5].NominalAngleDeg, 90.01f, "Tutorial demo 6 rotation must be <= 90 deg.");
+            Assert.IsTrue(bank.TryFindIdentity(tut1[4].StimulusId, out var d5Id) && d5Id.isLinearChain && d5Id.branchCount == 0,
+                "Tutorial demo 5 must use an open non-branched linear geometry.");
+            Assert.IsTrue(bank.TryFindIdentity(tut1[5].StimulusId, out var d6Id) && d6Id.isLinearChain && d6Id.branchCount == 0,
+                "Tutorial demo 6 must use an open non-branched linear geometry.");
+
             int totalTrials = 0, matchCount = 0, nonMatchCount = 0;
             for (int b = 0; b < 5; b++)
             {
@@ -175,6 +186,10 @@ namespace MeuPequenoReino.Tests.PlayMode
                     var s1 = run1[b][t];
                     var s2 = run2[b][t];
                     Assert.AreEqual(s1.PresentationConfigId, s2.PresentationConfigId, "Gameplay trial selection must be deterministic.");
+                    Assert.AreEqual(kingdom.buildings[b].trials[t].stimulusId, s1.StimulusId,
+                        $"Production stimulus assignment must remain unchanged for {kingdom.buildings[b].id}[{t}].");
+                    Assert.AreEqual(kingdom.buildings[b].trials[t].presentationConfigId, s1.PresentationConfigId,
+                        $"Production presentation config must remain unchanged for {kingdom.buildings[b].id}[{t}].");
                     Assert.IsTrue(sessionUsedIds.Add(s1.StimulusId), $"Repeated stimulus_id across session: {s1.StimulusId}");
                     Assert.IsTrue(bank.TryFindIdentity(s1.StimulusId, out var id));
                     Assert.AreEqual(DeterministicStimulusSelector.TrainingPartition, id.datasetPartition, "Gameplay must never expose HELDOUT_ASSESSMENT.");

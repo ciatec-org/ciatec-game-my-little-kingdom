@@ -40,6 +40,16 @@ namespace MeuPequenoReino.Core
         public bool InitialTutorialHouseBuilt { get; private set; }
         /// <summary>Whether village exploration is unlocked (after constructing the initial tutorial house or any building).</summary>
         public bool VillageUnlocked => InitialTutorialHouseBuilt || CompletedBuildings > 0;
+        /// <summary>
+        /// Total constructions completed by the player in this session: the introductory First House (when built)
+        /// plus every newly completed functional building. Independent of accuracy, score, streak, and pre-existing scenery.
+        /// </summary>
+        public int TotalCompletedConstructions => CompletedBuildings + (InitialTutorialHouseBuilt ? 1 : 0);
+        /// <summary>
+        /// Kingdom population derived strictly from completed constructions (1 inhabitant per newly completed building,
+        /// including the introductory First House; 0 before any construction is completed).
+        /// </summary>
+        public int Population => TotalCompletedConstructions;
 
         public GameSession(BuildingRules[] buildings, ScoringRules scoring = null)
         {

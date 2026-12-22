@@ -130,6 +130,11 @@ namespace MeuPequenoReino.StimulusBank
         public const string HeldoutPartition = "HELDOUT_ASSESSMENT";
         public const int DefaultSessionSeed = 20260501;
 
+        // Curated ultra-open, non-branched linear TRAIN configurations (rotation <= 90 deg, 0 overlap)
+        // for tutorial passive demonstrations 5 (MATCH) and 6 (NON_MATCH), verified disjoint from the 50 gameplay trials.
+        public const string TutorialDemo5PreferredConfigId = "SM_C06_A3F0F3_MATCH_Y_090_R0";
+        public const string TutorialDemo6PreferredConfigId = "SM_C08_99EE0C_NON_MATCH_X_090_R1";
+
         private static readonly string[] ApprovedAxes = { "X", "Y", "Z" };
         private static readonly float[] ApprovedAngles = { 45f, 90f, 135f, 180f, 225f };
 
@@ -160,8 +165,8 @@ namespace MeuPequenoReino.StimulusBank
                 new SlotRequirement { StructuralMatch = false, AxisLabel = "Y", NominalAngleDeg = 90f  },
                 new SlotRequirement { StructuralMatch = true,  AxisLabel = "Z", NominalAngleDeg = 135f },
                 new SlotRequirement { StructuralMatch = false, AxisLabel = "X", NominalAngleDeg = 90f  },
-                new SlotRequirement { StructuralMatch = true,  AxisLabel = "Y", NominalAngleDeg = 135f },
-                new SlotRequirement { StructuralMatch = false, AxisLabel = "Y", NominalAngleDeg = 135f },
+                new SlotRequirement { StructuralMatch = true,  AxisLabel = "Y", NominalAngleDeg = 90f  },
+                new SlotRequirement { StructuralMatch = false, AxisLabel = "X", NominalAngleDeg = 90f  },
                 new SlotRequirement { StructuralMatch = true,  AxisLabel = "Y", NominalAngleDeg = 90f  },
                 new SlotRequirement { StructuralMatch = false, AxisLabel = "Y", NominalAngleDeg = 90f  },
                 new SlotRequirement { StructuralMatch = true,  AxisLabel = "X", NominalAngleDeg = 90f  }
@@ -170,6 +175,20 @@ namespace MeuPequenoReino.StimulusBank
             var results = new ResolvedTrialSpec[tutorialSlots.Length];
             for (int i = 0; i < tutorialSlots.Length; i++)
             {
+                if (i == 4 || i == 5)
+                {
+                    // Advance rng identically for downstream slot stability, then select open linear <=90 deg TRAIN stimulus.
+                    rng.Next();
+                    string preferredConfigId = i == 4 ? TutorialDemo5PreferredConfigId : TutorialDemo6PreferredConfigId;
+                    results[i] = PickOpenLinearTutorialConfiguration(
+                        bank,
+                        tutorialSlots[i],
+                        preferredConfigId,
+                        sessionUsedStimulusIds,
+                        rng);
+                    continue;
+                }
+
                 results[i] = PickSingleConfiguration(
                     bank,
                     minComplexity: 1,
@@ -180,6 +199,61 @@ namespace MeuPequenoReino.StimulusBank
                     rng: rng);
             }
             return results;
+        }
+
+        private static ResolvedTrialSpec PickOpenLinearTutorialConfiguration(
+            ShepardMetzlerStimulusBank bank,
+            SlotRequirement slot,
+            string preferredConfigId,
+            HashSet<string> usedStimulusIds,
+            System.Random rng)
+        {
+            if (!string.IsNullOrEmpty(preferredConfigId) && bank.usableConfigurations != null)
+            {
+                for (int i = 0; i < bank.usableConfigurations.Length; i++)
+                {
+                    var cfg = bank.usableConfigurations[i];
+                    if (string.Equals(cfg.configId, preferredConfigId, StringComparison.Ordinal) &&
+                        cfg.accepted && cfg.matchedPairAccepted &&
+                        string.Equals(cfg.datasetPartition, TrainingPartition, StringComparison.Ordinal) &&
+                        cfg.isMirrored == !slot.StructuralMatch &&
+                        cfg.nominalAngleDeg <= 90.5f &&
+                        !usedStimulusIds.Contains(cfg.stimulusId))
+                    {
+                        return BuildValidatedSpecAndMarkUsed(bank, cfg, usedStimulusIds);
+                    }
+                }
+            }
+
+            // Deterministic fallback: most open non-branched linear L1/L2 TRAIN configuration with rotation <= 90 deg
+            var openPool = bank.usableConfigurations
+                .Where(c => c.accepted && c.matchedPairAccepted &&
+                            string.Equals(c.datasetPartition, TrainingPartition, StringComparison.Ordinal) &&
+                            c.provisionalComplexityLevel <= 2 &&
+                            c.isMirrored == !slot.StructuralMatch &&
+                            c.nominalAngleDeg <= 90.5f &&
+                            !usedStimulusIds.Contains(c.stimulusId))
+                .Select(c => new { Config = c, IdIdx = bank.IndexOfIdentity(c.stimulusId) })
+                .Where(x => x.IdIdx >= 0 &&
+                            bank.identities[x.IdIdx].isLinearChain &&
+                            bank.identities[x.IdIdx].branchCount == 0)
+                .OrderBy(x => bank.identities[x.IdIdx].compactness.bboxFillRatio)
+                .ThenByDescending(x => x.Config.refMinCubeVisibleRatio + x.Config.candMinCubeVisibleRatio)
+                .ThenBy(x => x.Config.candOverlapRatio)
+                .ThenBy(x => x.Config.configId, StringComparer.Ordinal)
+                .ToList();
+
+            if (openPool.Count > 0)
+                return BuildValidatedSpecAndMarkUsed(bank, openPool[0].Config, usedStimulusIds);
+
+            return PickSingleConfiguration(
+                bank,
+                minComplexity: 1,
+                maxComplexity: 2,
+                slot: slot,
+                preferRefPresetZero: true,
+                usedStimulusIds: usedStimulusIds,
+                rng: rng);
         }
 
         public ResolvedTrialSpec[][] ResolveKingdomTrials(
@@ -203,6 +277,13 @@ namespace MeuPequenoReino.StimulusBank
                     throw new InvalidOperationException($"BuildingDefinition nulo no índice {b}.");
 
                 var profile = ResolveEffectiveProfile(building, b, kingdom.buildings.Length);
+                if (sessionSeed == DefaultSessionSeed &&
+                    TryResolveFixedProductionBuilding(bank, building, profile, sessionUsedStimulusIds, out var fixedSpecs))
+                {
+                    resolvedByBuilding[b] = fixedSpecs;
+                    continue;
+                }
+
                 var slots = BuildSlotSchedule(building, profile);
                 var buildingSpecs = new ResolvedTrialSpec[slots.Length];
 
@@ -334,7 +415,58 @@ namespace MeuPequenoReino.StimulusBank
             }
 
             var chosen = pool[rng.Next(pool.Count)];
+            return BuildValidatedSpecAndMarkUsed(bank, chosen, usedStimulusIds);
+        }
 
+        private static bool TryResolveFixedProductionBuilding(
+            ShepardMetzlerStimulusBank bank,
+            BuildingDefinition building,
+            BuildingStimulusProfile profile,
+            HashSet<string> usedStimulusIds,
+            out ResolvedTrialSpec[] resolved)
+        {
+            resolved = null;
+            if (building.trials == null || building.trials.Length != profile.targetTrialCount)
+                return false;
+
+            var configMap = new Dictionary<string, TrialPresentationConfig>(bank.usableConfigurations.Length, StringComparer.Ordinal);
+            for (int i = 0; i < bank.usableConfigurations.Length; i++)
+            {
+                var c = bank.usableConfigurations[i];
+                if (!string.IsNullOrEmpty(c.configId) && !configMap.ContainsKey(c.configId))
+                    configMap.Add(c.configId, c);
+            }
+
+            var stagedConfigs = new TrialPresentationConfig[building.trials.Length];
+            var localSeen = new HashSet<string>(StringComparer.Ordinal);
+            for (int i = 0; i < building.trials.Length; i++)
+            {
+                var t = building.trials[i];
+                if (t == null || string.IsNullOrEmpty(t.stimulusId) || string.IsNullOrEmpty(t.presentationConfigId))
+                    return false;
+                if (!configMap.TryGetValue(t.presentationConfigId, out var cfg))
+                    return false;
+                if (!string.Equals(cfg.stimulusId, t.stimulusId, StringComparison.Ordinal))
+                    return false;
+                if (!cfg.accepted || !cfg.matchedPairAccepted ||
+                    !string.Equals(cfg.datasetPartition, TrainingPartition, StringComparison.Ordinal))
+                    return false;
+                if (usedStimulusIds.Contains(cfg.stimulusId) || !localSeen.Add(cfg.stimulusId))
+                    return false;
+                stagedConfigs[i] = cfg;
+            }
+
+            resolved = new ResolvedTrialSpec[stagedConfigs.Length];
+            for (int i = 0; i < stagedConfigs.Length; i++)
+                resolved[i] = BuildValidatedSpecAndMarkUsed(bank, stagedConfigs[i], usedStimulusIds);
+            return true;
+        }
+
+        private static ResolvedTrialSpec BuildValidatedSpecAndMarkUsed(
+            ShepardMetzlerStimulusBank bank,
+            TrialPresentationConfig chosen,
+            HashSet<string> usedStimulusIds)
+        {
             // Double-check every hard invariant before returning!
             if (!chosen.accepted || !chosen.matchedPairAccepted)
                 throw new InvalidOperationException($"Configuração rejeitada bloqueada na seleção: {chosen.configId}");

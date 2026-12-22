@@ -152,6 +152,7 @@ namespace MeuPequenoReino
         internal Func<bool> ReadFocused { get; set; } = () => Application.isFocused;
 
         public Stage CurrentStage { get; private set; } = Stage.Inactive;
+        public bool WasSkipped { get; private set; }
         public WorkshopIntroSubStep CurrentWorkshopIntroStep { get; private set; } = WorkshopIntroSubStep.None;
         public GuidedSubStep CurrentGuidedStep { get; private set; } = GuidedSubStep.None;
         public int CurrentIntroCardIndex => ui?.tutorialFirst?.narrativeIntro != null && CurrentStage == Stage.NarrativeIntro
@@ -250,12 +251,19 @@ namespace MeuPequenoReino
             {
                 if (ui.tutorialFirst.nextButton != null)
                     ui.tutorialFirst.nextButton.onClick.AddListener(OnPassiveAdvanceClicked);
+                if (ui.tutorialFirst.skipButton != null)
+                    ui.tutorialFirst.skipButton.onClick.AddListener(SkipTutorial);
                 if (ui.tutorialFirst.narrativeIntro != null)
+                {
                     ui.tutorialFirst.narrativeIntro.OnAdvanceRequested = OnIntroAdvanceRequested;
+                    ui.tutorialFirst.narrativeIntro.OnSkipRequested = SkipTutorial;
+                }
             }
 
             if (ui.tutorialSecond != null)
             {
+                if (ui.tutorialSecond.skipButton != null)
+                    ui.tutorialSecond.skipButton.onClick.AddListener(SkipTutorial);
                 if (ui.tutorialSecond.servesButton != null)
                     ui.tutorialSecond.servesButton.onClick.AddListener(() => OnSecondScreenResponse(true));
                 if (ui.tutorialSecond.rejectsButton != null)
@@ -278,7 +286,7 @@ namespace MeuPequenoReino
             passiveCases.Add(new DemoCase(Pick(2), true, 135f, Vector3.forward));
             passiveCases.Add(new DemoCase(Pick(3), false, 90f, Vector3.right));
             passiveCases.Add(new DemoCase(Pick(4), true, 90f, Vector3.up));
-            passiveCases.Add(new DemoCase(Pick(5), false, 135f, Vector3.up));
+            passiveCases.Add(new DemoCase(Pick(5), false, 90f, Vector3.right));
 
             // Screen 2: Guided compatible, guided incompatible, and independent practice (distinct models when pool >= 9).
             guidedCompatibleCase = new DemoCase(Pick(6), true, 120f, Vector3.up);
@@ -310,6 +318,7 @@ namespace MeuPequenoReino
         public void Play()
         {
             StopAllCoroutines();
+            WasSkipped = false;
             CurrentWorkshopIntroStep = WorkshopIntroSubStep.None;
             CurrentGuidedStep = GuidedSubStep.None;
             CurrentPassiveDemoIndex = -1;
@@ -335,6 +344,9 @@ namespace MeuPequenoReino
             view.HideSpotlightImmediate();
             view.ShowResultSymbol(null);
             view.SetAdvanceButtonAvailable(false);
+            view.SetSkipButtonAvailable(true);
+            if (ui.tutorialSecond != null)
+                ui.tutorialSecond.SetSkipButtonAvailable(true);
 
             if (view.narrativeIntro != null)
             {
@@ -575,6 +587,7 @@ namespace MeuPequenoReino
             view.SetStimuliRevealAlpha(1f, true);
             view.ShowResultSymbol(null);
             view.SetAdvanceButtonAvailable(false);
+            view.SetSkipButtonAvailable(true);
             if (!preservePresentedWorkshop && view.villagerQueue != null)
             {
                 view.villagerQueue.EnsurePopulated();
@@ -606,9 +619,13 @@ namespace MeuPequenoReino
                         ui.tutorialFirst.narrativeIntro.Hide();
                     ui.tutorialFirst.SetStimuliRevealAlpha(1f, true);
                     ui.tutorialFirst.HideSpotlightImmediate();
+                    ui.tutorialFirst.SetSkipButtonAvailable(false);
                 }
                 if (ui.tutorialSecond != null)
+                {
                     ui.tutorialSecond.HideSpotlightImmediate();
+                    ui.tutorialSecond.SetSkipButtonAvailable(false);
+                }
             }
         }
 
@@ -745,6 +762,7 @@ namespace MeuPequenoReino
             view.SetStimuliRevealAlpha(1f, true);
             view.ShowResultSymbol(null);
             view.SetAdvanceButtonAvailable(false);
+            view.SetSkipButtonAvailable(true);
             if (view.backButton != null)
                 view.backButton.gameObject.SetActive(false);
             if (view.villagerQueue != null)
@@ -1050,21 +1068,43 @@ namespace MeuPequenoReino
             FinishTutorial();
         }
 
+        /// <summary>
+        /// Immediately and idempotently skips the tutorial from any active stage (narrative, workshop intro,
+        /// passive demonstrations, guided training, or independent practice), transitioning cleanly into the
+        /// same progression state as normal completion (including the First House reward) without generating
+        /// artificial trials, points, streaks, or telemetry entries.
+        /// </summary>
+        public void SkipTutorial()
+        {
+            if (CurrentStage == Stage.Inactive || CurrentStage == Stage.Completed)
+                return;
+            WasSkipped = true;
+            FinishTutorial();
+        }
+
         private void FinishTutorial()
         {
             StopAllCoroutines();
             CurrentStage = Stage.Completed;
+            CurrentWorkshopIntroStep = WorkshopIntroSubStep.None;
             CurrentGuidedStep = GuidedSubStep.None;
             waitingForGuidedClick = false;
             awaitingPracticeAnswer = false;
             resolvingPracticeFeedback = false;
+            workshopIntroProceedRequested = false;
+            waitForWorkshopIntroKeyRelease = false;
 
             if (ui != null)
             {
                 if (ui.tutorialFirst != null)
                 {
+                    if (ui.tutorialFirst.narrativeIntro != null)
+                        ui.tutorialFirst.narrativeIntro.Hide();
+                    ui.tutorialFirst.SetStimuliRevealAlpha(1f, true);
                     ui.tutorialFirst.HideSpotlightImmediate();
                     ui.tutorialFirst.ShowResultSymbol(null);
+                    ui.tutorialFirst.SetAdvanceButtonAvailable(false);
+                    ui.tutorialFirst.SetSkipButtonAvailable(false);
                     if (ui.tutorialFirst.environment != null)
                         ui.tutorialFirst.environment.SetExternalFreeze(false);
                 }
@@ -1073,6 +1113,7 @@ namespace MeuPequenoReino
                     ui.tutorialSecond.HideSpotlightImmediate();
                     ui.tutorialSecond.ShowResultSymbol(null);
                     ui.tutorialSecond.SetResponseButtons(false, false, null);
+                    ui.tutorialSecond.SetSkipButtonAvailable(false);
                     if (ui.tutorialSecond.environment != null)
                         ui.tutorialSecond.environment.SetExternalFreeze(false);
                 }

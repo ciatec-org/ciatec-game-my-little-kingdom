@@ -63,8 +63,9 @@ namespace MeuPequenoReino
             var selector = provider ?? new DeterministicStimulusSelector();
             int seed = seedOverride ?? stimulusSelectionSeed;
             var usedStimulusIds = new HashSet<string>(StringComparer.Ordinal);
+            var resolved = selector.ResolveKingdomTrials(this, stimulusBank, seed, usedStimulusIds);
             tutorialCases = selector.SelectTutorialCases(stimulusBank, seed, usedStimulusIds);
-            return selector.ResolveKingdomTrials(this, stimulusBank, seed, usedStimulusIds);
+            return resolved;
         }
 
         public TrialDefinition GetTrial(GameSession session) => buildings[session.CurrentBuilding].trials[session.CandidateIndex];

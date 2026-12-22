@@ -1,37 +1,47 @@
 using System;
+using MeuPequenoReino.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace MeuPequenoReino
 {
     /// <summary>
-    /// Presentation-only conversion from accumulated session score to displayed village population.
-    /// Provisional rule: 100 score points = 1 inhabitant, rounded down to whole inhabitants.
-    /// Does not modify scoring, streaks, telemetry, visible NPC counts, or progression.
+    /// Presentation presenter for village population derived strictly from completed constructions
+    /// (1 inhabitant per newly completed building, including the introductory First House).
+    /// Completely independent of accuracy, accumulated score, streaks, telemetry, or pre-existing scenery.
     /// </summary>
     public sealed class VillagePopulationPresenter : MonoBehaviour
     {
-        public const int DefaultPointsPerInhabitant = 100;
+        public const int DefaultInhabitantsPerBuilding = 1;
 
-        [Header("Conversão provisória (somente apresentação)")]
+        [Header("Crescimento por obra concluída")]
         [Min(1)]
-        [SerializeField] private int pointsPerInhabitant = DefaultPointsPerInhabitant;
+        [SerializeField] private int inhabitantsPerBuilding = DefaultInhabitantsPerBuilding;
         [SerializeField] private Text valueLabel;
 
-        public int PointsPerInhabitant => Mathf.Max(1, pointsPerInhabitant);
+        public int InhabitantsPerBuilding => Mathf.Max(1, inhabitantsPerBuilding);
         public int DisplayedPopulation { get; private set; }
 
-        public static int ConvertScoreToPopulation(double accumulatedScore, int pointsPerInhabitant = DefaultPointsPerInhabitant)
+        public static int ComputePopulation(GameSession session, int inhabitantsPerBuilding = DefaultInhabitantsPerBuilding)
         {
-            if (accumulatedScore <= 0d)
+            if (session == null)
                 return 0;
-            int divisor = Math.Max(1, pointsPerInhabitant);
-            return (int)Math.Floor(accumulatedScore / divisor);
+            return ComputePopulation(session.TotalCompletedConstructions, inhabitantsPerBuilding);
         }
 
-        public void Refresh(double accumulatedScore)
+        public static int ComputePopulation(int completedConstructions, int inhabitantsPerBuilding = DefaultInhabitantsPerBuilding)
         {
-            DisplayedPopulation = ConvertScoreToPopulation(accumulatedScore, PointsPerInhabitant);
+            if (completedConstructions <= 0)
+                return 0;
+            return completedConstructions * Math.Max(1, inhabitantsPerBuilding);
+        }
+
+        public void Refresh(GameSession session) =>
+            Refresh(session != null ? session.TotalCompletedConstructions : 0);
+
+        public void Refresh(int completedConstructions)
+        {
+            DisplayedPopulation = ComputePopulation(completedConstructions, InhabitantsPerBuilding);
             if (valueLabel != null)
             {
                 valueLabel.text = DisplayedPopulation.ToString();

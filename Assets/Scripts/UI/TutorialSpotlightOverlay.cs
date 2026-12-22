@@ -41,6 +41,7 @@ namespace MeuPequenoReino
         private RectTransform secondaryTarget;
         private RectTransform tertiaryTarget;
         private RectTransform interactiveTarget;
+        private RectTransform alwaysAllowedTarget;
         private Vector2 paddingPixels = new Vector2(28f, 24f);
         private float targetAlpha;
         private float currentAlpha;
@@ -236,10 +237,22 @@ namespace MeuPequenoReino
             ApplyShaderProperties();
         }
 
+        public void SetAlwaysAllowedTarget(RectTransform target)
+        {
+            alwaysAllowedTarget = target;
+        }
+
         public bool IsRaycastLocationValid(Vector2 sp, Camera eventCamera)
         {
             if (!gameObject.activeInHierarchy || targetAlpha <= 0.01f)
                 return false;
+
+            // Always allow interaction with persistent tutorial accessibility controls (e.g. Skip button).
+            if (alwaysAllowedTarget != null && alwaysAllowedTarget.gameObject.activeInHierarchy &&
+                RectTransformUtility.RectangleContainsScreenPoint(alwaysAllowedTarget, sp, eventCamera))
+            {
+                return false;
+            }
 
             // Allow pointer interaction ONLY inside the explicitly permitted target control.
             if (interactiveTarget != null && interactiveTarget.gameObject.activeInHierarchy &&

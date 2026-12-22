@@ -16,6 +16,7 @@ namespace MeuPequenoReino
         [Header("Navegação e controles")]
         public Button nextButton;
         public Button backButton;
+        public Button skipButton;
         public Button servesButton;
         public Button rejectsButton;
 
@@ -83,6 +84,10 @@ namespace MeuPequenoReino
                 rejects.MoveOverride = MoveFromButton;
             if (nextButton is AccessibleButton next)
                 next.MoveOverride = MoveFromButton;
+            if (skipButton is AccessibleButton skip)
+                skip.MoveOverride = MoveFromButton;
+            if (spotlight != null && skipButton != null)
+                spotlight.SetAlwaysAllowedTarget((RectTransform)skipButton.transform);
         }
 
         void OnEnable() => ResizeStimuli();
@@ -101,7 +106,7 @@ namespace MeuPequenoReino
             if (narrativeIntro != null && narrativeIntro.gameObject.activeInHierarchy)
                 return;
 
-            bool hasActiveControl = CanSelect(nextButton) || CanSelect(servesButton) || CanSelect(rejectsButton);
+            bool hasActiveControl = CanSelect(nextButton) || CanSelect(servesButton) || CanSelect(rejectsButton) || CanSelect(skipButton);
             if (!hasActiveControl)
                 return;
 
@@ -111,6 +116,8 @@ namespace MeuPequenoReino
                 dir => HandleKeyboardMove(dir),
                 btn =>
                 {
+                    if (btn == skipButton && CanSelect(skipButton))
+                        return true;
                     if (restrictedGuidedButton != null)
                         return btn == restrictedGuidedButton;
                     return btn == nextButton || btn == servesButton || btn == rejectsButton;
@@ -136,6 +143,19 @@ namespace MeuPequenoReino
 
         public void SyncEnvironmentImmediate() =>
             environment?.SyncImmediateToAuthoritative();
+
+        public void SetSkipButtonAvailable(bool available)
+        {
+            if (skipButton == null)
+                return;
+
+            skipButton.gameObject.SetActive(available);
+            skipButton.interactable = available;
+            if (spotlight != null)
+                spotlight.SetAlwaysAllowedTarget(available ? (RectTransform)skipButton.transform : null);
+            if (!available)
+                (skipButton as AccessibleButton)?.CancelPointerPress();
+        }
 
         public void SetAdvanceButtonAvailable(bool available, bool selectWhenShown = false)
         {
@@ -485,6 +505,12 @@ namespace MeuPequenoReino
 
         bool HandleKeyboardMove(MoveDirection direction)
         {
+            if (direction == MoveDirection.Up && CanSelect(skipButton))
+            {
+                skipButton.Select();
+                return true;
+            }
+
             if (restrictedGuidedButton != null)
             {
                 if (CanSelect(restrictedGuidedButton))
@@ -493,17 +519,24 @@ namespace MeuPequenoReino
             }
 
             // Passive tutorial advance arrow screen (no response buttons)
-            if (CanSelect(nextButton) && servesButton == null && rejectsButton == null)
+            if (servesButton == null && rejectsButton == null)
             {
-                if (direction != MoveDirection.None)
+                if (CanSelect(nextButton) && direction != MoveDirection.None)
                 {
                     nextButton.Select();
+                    return true;
+                }
+                if (CanSelect(skipButton) && direction != MoveDirection.None)
+                {
+                    skipButton.Select();
                     return true;
                 }
                 return false;
             }
 
             var selected = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            if (selected == skipButton?.gameObject)
+                return MoveFromButton(skipButton as AccessibleButton, direction);
             if (selected == servesButton?.gameObject)
                 return MoveFromButton(servesButton as AccessibleButton, direction);
             if (selected == rejectsButton?.gameObject)
@@ -526,6 +559,50 @@ namespace MeuPequenoReino
         bool MoveFromButton(AccessibleButton source, MoveDirection direction)
         {
             lastHandledMoveFrame = Time.frameCount;
+
+            if (direction == MoveDirection.Up && CanSelect(skipButton))
+            {
+                skipButton.Select();
+                return true;
+            }
+
+            if (source == skipButton)
+            {
+                if (direction == MoveDirection.Down)
+                {
+                    if (restrictedGuidedButton != null && CanSelect(restrictedGuidedButton))
+                    {
+                        restrictedGuidedButton.Select();
+                        return true;
+                    }
+                    if (CanSelect(nextButton))
+                    {
+                        nextButton.Select();
+                        return true;
+                    }
+                    if (CanSelect(servesButton))
+                    {
+                        servesButton.Select();
+                        return true;
+                    }
+                    if (CanSelect(rejectsButton))
+                    {
+                        rejectsButton.Select();
+                        return true;
+                    }
+                }
+                if (direction == MoveDirection.Left && restrictedGuidedButton == null && CanSelect(rejectsButton))
+                {
+                    rejectsButton.Select();
+                    return true;
+                }
+                if (direction == MoveDirection.Right && restrictedGuidedButton == null && CanSelect(servesButton))
+                {
+                    servesButton.Select();
+                    return true;
+                }
+                return true;
+            }
 
             if (restrictedGuidedButton != null)
             {

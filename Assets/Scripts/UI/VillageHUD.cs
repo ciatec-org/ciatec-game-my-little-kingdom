@@ -81,7 +81,7 @@ namespace MeuPequenoReino
                 return;
 
             if (population != null)
-                population.Refresh(session.TotalPoints);
+                population.Refresh(session);
 
             if (dayNightClock != null && boundVillage != null)
                 dayNightClock.Bind(boundVillage.Lighting);

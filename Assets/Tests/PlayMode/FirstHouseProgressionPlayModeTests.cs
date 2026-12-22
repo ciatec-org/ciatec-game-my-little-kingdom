@@ -128,11 +128,14 @@ namespace MeuPequenoReino.Tests.PlayMode
             Assert.IsTrue(app.Session.VillageUnlocked, "Village must be unlocked after first house construction.");
             Assert.IsTrue(app.Village.IsInitialTutorialHouseVisible, "Constructed first house must be visible in the village.");
 
-            // 3. Scientific & scoring separation: 0 measured buildings, 0 points, 0 streak, 0 displayed population
+            // 3. Scientific & scoring separation: 0 measured buildings, 0 points, 0 streak; construction-based population == 1 (First House)
             Assert.AreEqual(0, app.Session.CompletedBuildings, "First house must not count among the 5 measured functional constructions.");
+            Assert.AreEqual(1, app.Session.Population, "First house counts as 1 completed construction for kingdom population.");
+            Assert.AreEqual(1, app.ui.village.population.DisplayedPopulation, "Village HUD population must reflect the constructed First House.");
             Assert.AreEqual(0d, app.Session.TotalPoints, "Tutorial and first house must not award synthetic trial points.");
             Assert.AreEqual(0, app.Session.Streak, "Tutorial and first house must not increment streak.");
             Assert.IsFalse(app.Session.TryCompleteInitialTutorialHouse(), "Repeat first-house completion must be idempotent.");
+            Assert.AreEqual(1, app.Session.Population, "Idempotent repeat must never double-count population.");
 
             // 4. All prerequisite-free buildings are unlocked; Observatory is NOT mandatory; Mill stays locked by Bridge.
             var buildings = app.definition.buildings;
@@ -157,13 +160,125 @@ namespace MeuPequenoReino.Tests.PlayMode
             Assert.AreEqual(ferraria.Index, app.Session.CurrentBuilding);
             Assert.IsTrue(app.trials.CanPauseToVillage, "Player must be able to return to village during first measured building once first house is built.");
 
-            // 6. Restart resets initial house state cleanly and returns to main menu backdrop
+            // 6. Restart resets initial house state and population cleanly and returns to main menu backdrop
             app.Restart();
             yield return null;
             Assert.AreEqual(GameScreen.Menu, app.Session.Screen);
             Assert.IsFalse(app.Session.InitialTutorialHouseBuilt, "Restart must reset first house constructed state.");
             Assert.IsFalse(app.Session.VillageUnlocked, "Restart must reset village unlock state.");
+            Assert.AreEqual(0, app.Session.Population, "Restart must restore initial 0 population.");
             Assert.IsTrue(app.Village.IsInitialTutorialHouseVisible, "Main menu backdrop must remain complete after restart.");
+        }
+
+        [UnityTest]
+        public IEnumerator TutorialSkip_FromFirstNarrativeCard_ConstructsFirstHouseOnceWithZeroMeasuredTrials()
+        {
+            loadedKingdom = true;
+            yield return SceneManager.LoadSceneAsync("Kingdom", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+
+            var app = Object.FindFirstObjectByType<GameApplication>(FindObjectsInactive.Include);
+            Assert.IsNotNull(app);
+            yield return WaitForVillage(app);
+
+            app.tutorial.ReadFocused = () => true;
+            app.Village.revealDurationScale = 0.08f;
+
+            app.ui.menu.startButton.onClick.Invoke();
+            yield return null;
+
+            Assert.AreEqual(GameScreen.Tutorial, app.Session.Screen);
+            Assert.AreEqual(TutorialController.Stage.NarrativeIntro, app.tutorial.CurrentStage);
+            Assert.AreEqual(0, app.tutorial.CurrentIntroCardIndex);
+            var introSkip = app.ui.tutorialFirst.narrativeIntro.skipButton;
+            Assert.IsNotNull(introSkip, "Skip button must be wired on NarrativeIntroView from card 0.");
+            Assert.IsTrue(introSkip.gameObject.activeInHierarchy && introSkip.IsInteractable(), "Skip button must be visible and interactable from the first narrative card.");
+
+            // Trigger skip (and double-click immediately to verify idempotence!)
+            introSkip.onClick.Invoke();
+            app.tutorial.SkipTutorial();
+
+            float deadline = Time.realtimeSinceStartup + 10f;
+            while (Time.realtimeSinceStartup < deadline && (app.Session.Screen != GameScreen.Village || app.Village.Busy))
+                yield return null;
+
+            Assert.AreEqual(GameScreen.Village, app.Session.Screen);
+            Assert.IsTrue(app.tutorial.WasSkipped);
+            Assert.IsTrue(app.Session.InitialTutorialHouseBuilt, "Skipping tutorial must construct the First House reward.");
+            Assert.IsTrue(app.Session.VillageUnlocked);
+            Assert.IsTrue(app.Village.IsInitialTutorialHouseVisible);
+            Assert.AreEqual(0, app.Session.CompletedBuildings, "Skipping tutorial must not create measured building completions.");
+            Assert.AreEqual(1, app.Session.Population, "First House reward must grant exactly 1 inhabitant.");
+            Assert.AreEqual(1, app.ui.village.population.DisplayedPopulation);
+            Assert.AreEqual(0d, app.Session.TotalPoints, "Skipping tutorial must grant zero synthetic points.");
+            Assert.AreEqual(0, app.Session.Streak, "Skipping tutorial must grant zero synthetic streak.");
+        }
+
+        [UnityTest]
+        public IEnumerator TutorialSkip_DuringDemonstrationsAndGuidedPractice_ExitsCleanlyWithoutStuckState()
+        {
+            loadedKingdom = true;
+            yield return SceneManager.LoadSceneAsync("Kingdom", LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+
+            var app = Object.FindFirstObjectByType<GameApplication>(FindObjectsInactive.Include);
+            Assert.IsNotNull(app);
+            yield return WaitForVillage(app);
+
+            app.tutorial.ReadFocused = () => true;
+            app.tutorial.ApplyFastDurationsForTest(0.03f);
+            app.Village.revealDurationScale = 0.08f;
+
+            // 1. Advance to PassiveDemonstrations and skip via tutorialFirst.skipButton
+            app.ui.menu.startButton.onClick.Invoke();
+            yield return null;
+            float deadline = Time.realtimeSinceStartup + 10f;
+            while (Time.realtimeSinceStartup < deadline && app.tutorial.CurrentStage != TutorialController.Stage.PassiveDemonstrations)
+            {
+                if (app.tutorial.CurrentStage == TutorialController.Stage.NarrativeIntro)
+                    app.ui.tutorialFirst.narrativeIntro.advanceButton.onClick.Invoke();
+                yield return null;
+            }
+            Assert.AreEqual(TutorialController.Stage.PassiveDemonstrations, app.tutorial.CurrentStage);
+            Assert.IsNotNull(app.ui.tutorialFirst.skipButton);
+            Assert.IsTrue(app.ui.tutorialFirst.skipButton.gameObject.activeInHierarchy && app.ui.tutorialFirst.skipButton.IsInteractable());
+
+            app.ui.tutorialFirst.skipButton.onClick.Invoke();
+            deadline = Time.realtimeSinceStartup + 10f;
+            while (Time.realtimeSinceStartup < deadline && (app.Session.Screen != GameScreen.Village || app.Village.Busy))
+                yield return null;
+
+            Assert.AreEqual(GameScreen.Village, app.Session.Screen);
+            Assert.AreEqual(1, app.Session.Population);
+            Assert.AreEqual(0d, app.Session.TotalPoints);
+
+            // 2. Restart, advance into Screen 2 (GuidedCompatible with Spotlight active) and skip via tutorialSecond.skipButton!
+            app.Restart();
+            yield return null;
+            app.ui.menu.startButton.onClick.Invoke();
+            yield return null;
+            deadline = Time.realtimeSinceStartup + 20f;
+            while (Time.realtimeSinceStartup < deadline && app.tutorial.CurrentStage != TutorialController.Stage.GuidedCompatible)
+            {
+                DriveTutorialStep(app);
+                yield return null;
+            }
+            Assert.AreEqual(TutorialController.Stage.GuidedCompatible, app.tutorial.CurrentStage);
+            Assert.IsNotNull(app.ui.tutorialSecond.skipButton);
+            Assert.IsTrue(app.ui.tutorialSecond.skipButton.gameObject.activeInHierarchy && app.ui.tutorialSecond.skipButton.IsInteractable());
+
+            app.ui.tutorialSecond.skipButton.onClick.Invoke();
+            deadline = Time.realtimeSinceStartup + 10f;
+            while (Time.realtimeSinceStartup < deadline && (app.Session.Screen != GameScreen.Village || app.Village.Busy))
+                yield return null;
+
+            Assert.AreEqual(GameScreen.Village, app.Session.Screen);
+            Assert.IsFalse(app.ui.tutorialSecond.spotlight.IsSpotlightVisible, "Spotlight must be dismissed cleanly on skip.");
+            Assert.AreEqual(1, app.Session.Population);
+            Assert.AreEqual(0, app.Session.CompletedBuildings);
+            Assert.AreEqual(0d, app.Session.TotalPoints);
         }
 
         private static void DriveTutorialStep(GameApplication app)

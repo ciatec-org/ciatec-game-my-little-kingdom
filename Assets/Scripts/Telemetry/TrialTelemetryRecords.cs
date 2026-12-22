@@ -6,7 +6,9 @@ namespace MeuPequenoReino.Telemetry
     [Serializable]
     public sealed class TelemetrySessionRecord
     {
-        public string schema_version = "1.0";
+        public const string CurrentSchemaVersion = "2.0";
+
+        public string schema_version = CurrentSchemaVersion;
         public string session_id;
         public string game_version;
         public string started_at_utc;
@@ -27,7 +29,8 @@ namespace MeuPequenoReino.Telemetry
         public float rotation_angle_degrees;
         public string rotation_axis;
         public string expected_answer;
-        // Additive backward-compatible provenance fields for E4/E5 stimulus bank reconstruction (schema_version remains "1.0")
+        // Provisionally preserved additive E5 stimulus-bank provenance fields (pending supervisor clarification; no new fields added).
+        // schema_version was incremented to "2.0" because model_id now indexes e4-bank-1.0.0 instead of legacy 0..49 TrialModel IDs.
         public string stimulus_catalog_version = string.Empty;
         public string stimulus_id = string.Empty;
         public string presentation_config_id = string.Empty;

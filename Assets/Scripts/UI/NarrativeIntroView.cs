@@ -33,6 +33,7 @@ namespace MeuPequenoReino
         public RectTransform illustrationRect;
         public Sprite[] cardSprites = Array.Empty<Sprite>();
         public Button advanceButton;
+        public Button skipButton;
 
         [Header("Carta 4 — Rotação mental contínua da peça L de 4 cubos (isolada)")]
         public TrialModel narrativeL4Model;
@@ -54,6 +55,7 @@ namespace MeuPequenoReino
         [SerializeField, Min(0.5f)] public float gentleZoomPeriodSeconds = 6f;
 
         public Action OnAdvanceRequested;
+        public Action OnSkipRequested;
 
         private int currentCardIndex = -1;
         private float cardElapsed;
@@ -62,6 +64,7 @@ namespace MeuPequenoReino
         private int lastHandledMoveFrame = -1;
         private bool waitForKeyRelease;
         private bool buttonBound;
+        private bool skipButtonBound;
         private TrialModel activeBubbleModel;
 
         public int CurrentCardIndex => currentCardIndex;
@@ -82,12 +85,21 @@ namespace MeuPequenoReino
 
         private void EnsureButtonBound()
         {
-            if (buttonBound || advanceButton == null)
-                return;
-            buttonBound = true;
-            advanceButton.onClick.AddListener(HandleAdvanceClicked);
-            if (advanceButton is AccessibleButton acc)
-                acc.MoveOverride = OnButtonMove;
+            if (!buttonBound && advanceButton != null)
+            {
+                buttonBound = true;
+                advanceButton.onClick.AddListener(HandleAdvanceClicked);
+                if (advanceButton is AccessibleButton acc)
+                    acc.MoveOverride = OnButtonMove;
+            }
+
+            if (!skipButtonBound && skipButton != null)
+            {
+                skipButtonBound = true;
+                skipButton.onClick.AddListener(HandleSkipClicked);
+                if (skipButton is AccessibleButton skipAcc)
+                    skipAcc.MoveOverride = OnButtonMove;
+            }
         }
 
         public void ShowCard(int index, TrialModel fallbackModel = null)
@@ -132,6 +144,13 @@ namespace MeuPequenoReino
             if (card4MatchCheckmark != null)
                 card4MatchCheckmark.enabled = false;
 
+            if (skipButton != null)
+            {
+                skipButton.gameObject.SetActive(true);
+                skipButton.interactable = true;
+                (skipButton as AccessibleButton)?.CancelPointerPress();
+            }
+
             if (advanceButton != null)
             {
                 advanceButton.gameObject.SetActive(true);
@@ -155,6 +174,11 @@ namespace MeuPequenoReino
             {
                 advanceButton.interactable = false;
                 (advanceButton as AccessibleButton)?.CancelPointerPress();
+            }
+            if (skipButton != null)
+            {
+                skipButton.interactable = false;
+                (skipButton as AccessibleButton)?.CancelPointerPress();
             }
             card4Phase = Card4Phase.Inactive;
             currentCardIndex = -1;
@@ -255,19 +279,29 @@ namespace MeuPequenoReino
                 return;
 
             var events = EventSystem.current;
-            if (events != null && advanceButton != null && advanceButton.IsActive() && advanceButton.IsInteractable())
+            if (events != null)
             {
                 if (!events.sendNavigationEvents)
                     events.sendNavigationEvents = true;
-                if (events.currentSelectedGameObject != advanceButton.gameObject)
-                    advanceButton.Select();
+
+                bool advanceValid = advanceButton != null && advanceButton.IsActive() && advanceButton.IsInteractable();
+                bool skipValid = skipButton != null && skipButton.IsActive() && skipButton.IsInteractable();
+                var cur = events.currentSelectedGameObject;
+                bool curIsValid = (advanceValid && cur == advanceButton.gameObject) || (skipValid && cur == skipButton.gameObject);
+                if (!curIsValid)
+                {
+                    if (advanceValid)
+                        advanceButton.Select();
+                    else if (skipValid)
+                        skipButton.Select();
+                }
             }
 
             UIKeyboardNavigator.ProcessFallbackInput(
                 gameObject,
                 lastHandledMoveFrame,
                 HandleKeyboardMove,
-                btn => !waitForKeyRelease && btn == advanceButton);
+                btn => !waitForKeyRelease && (btn == advanceButton || btn == skipButton));
         }
 
         public void OnMove(AxisEventData eventData)
@@ -280,15 +314,31 @@ namespace MeuPequenoReino
         private bool OnButtonMove(AccessibleButton source, MoveDirection direction)
         {
             lastHandledMoveFrame = Time.frameCount;
-            if (advanceButton != null && advanceButton.IsActive() && advanceButton.IsInteractable())
-                advanceButton.Select();
+            HandleKeyboardMove(direction);
             return true;
         }
 
         private void HandleKeyboardMove(MoveDirection direction)
         {
-            if (advanceButton != null && advanceButton.IsActive() && advanceButton.IsInteractable())
+            bool advanceValid = advanceButton != null && advanceButton.IsActive() && advanceButton.IsInteractable();
+            bool skipValid = skipButton != null && skipButton.IsActive() && skipButton.IsInteractable();
+            if (direction == MoveDirection.Up && skipValid)
+            {
+                skipButton.Select();
+                return;
+            }
+            if (direction == MoveDirection.Down && advanceValid)
+            {
                 advanceButton.Select();
+                return;
+            }
+            var cur = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
+            if (cur == skipButton?.gameObject && skipValid)
+                return;
+            if (advanceValid)
+                advanceButton.Select();
+            else if (skipValid)
+                skipButton.Select();
         }
 
         private void HandleAdvanceClicked()
@@ -296,6 +346,13 @@ namespace MeuPequenoReino
             if (waitForKeyRelease || currentCardIndex < 0)
                 return;
             OnAdvanceRequested?.Invoke();
+        }
+
+        private void HandleSkipClicked()
+        {
+            if (waitForKeyRelease || currentCardIndex < 0)
+                return;
+            OnSkipRequested?.Invoke();
         }
     }
 }

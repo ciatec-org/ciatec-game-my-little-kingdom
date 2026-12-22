@@ -37,15 +37,24 @@ public static class TrialTelemetryChecks
         string root = Path.Combine(Path.GetTempPath(), "MPR-Telemetry-" + Guid.NewGuid().ToString("N"));
         try
         {
+            // Verify historical 1.0 session file in Telemetry/ is never silently migrated or modified when creating a 2.0 session
+            string telemetryDir = Path.Combine(root, "Telemetry");
+            Directory.CreateDirectory(telemetryDir);
+            string legacyPath = Path.Combine(telemetryDir, "session_legacy10fixture.json");
+            const string legacyJson = "{\n  \"schema_version\": \"1.0\",\n  \"session_id\": \"legacy10fixture\",\n  \"game_version\": \"1.0-legacy\",\n  \"started_at_utc\": \"2026-11-26T12:00:00.0000000Z\",\n  \"trials\": []\n}\n";
+            File.WriteAllText(legacyPath, legacyJson);
+
             var session = new TrialTelemetrySession("synthetic-test", root);
-            string file = SessionFiles(root).Single();
+            string file = SessionFiles(root).Single(p => !string.Equals(Path.GetFileName(p), "session_legacy10fixture.json", StringComparison.Ordinal));
             var initial = Read(file);
-            Check(initial.schema_version == "1.0" && initial.game_version == "synthetic-test" &&
+            Check(initial.schema_version == TelemetrySessionRecord.CurrentSchemaVersion && initial.schema_version == "2.0" &&
+                initial.game_version == "synthetic-test" &&
                 Guid.TryParseExact(initial.session_id, "N", out _) &&
                 DateTime.TryParseExact(initial.started_at_utc, "O", CultureInfo.InvariantCulture,
                     DateTimeStyles.RoundtripKind, out var started) && started.Kind == DateTimeKind.Utc &&
-                initial.trials.Count == 0 && Path.GetFileName(file) == $"session_{initial.session_id}.json",
-                "Cria JSON de sessão com metadados, GUID e data UTC.", report);
+                initial.trials.Count == 0 && Path.GetFileName(file) == $"session_{initial.session_id}.json" &&
+                File.ReadAllText(legacyPath) == legacyJson,
+                "Cria JSON de sessão schema 2.0 com metadados, GUID e data UTC preservando arquivos históricos 1.0 intactos.", report);
 
             session.BeginTrial("synthetic-building", 0, 7, false, 135, "Z", 1);
             var revealed = Read(file).trials.Single();
@@ -116,10 +125,11 @@ public static class TrialTelemetryChecks
                 "Segunda peça tem índice local 1 e índice de sessão 2.", report);
             previous = File.ReadAllText(file);
             var newer = new TrialTelemetrySession("synthetic-test", root);
-            string newFile = SessionFiles(root).Single(path => path != file);
-            Check(Read(newFile).session_id != initial.session_id && File.ReadAllText(file) == previous &&
+            string newFile = SessionFiles(root).Single(path => path != file && path != legacyPath);
+            Check(Read(newFile).session_id != initial.session_id && Read(newFile).schema_version == "2.0" &&
+                File.ReadAllText(file) == previous && File.ReadAllText(legacyPath) == legacyJson &&
                 Read(file).trials.Last().status == "in_progress",
-                "Outra execução deixa o snapshot parcial anterior intacto.", report);
+                "Outra execução deixa o snapshot parcial anterior e arquivos históricos 1.0 intactos.", report);
             newer.End(21);
             session.End(22);
             var ended = Read(file).trials;
