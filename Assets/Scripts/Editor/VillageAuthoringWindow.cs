@@ -33,6 +33,7 @@ internal sealed partial class VillageAuthoringWindow : EditorWindow
     private int activeControl;
     private int undoGroup;
     private bool showObjects;
+    private bool showFauna;
     private bool spawnAnimal;
     private int catalogIndex;
     private bool mandatory;
@@ -170,6 +171,9 @@ internal sealed partial class VillageAuthoringWindow : EditorWindow
         showObjects = EditorGUILayout.Foldout(showObjects || mode == Mode.Posicionar, "Objetos e lotes", true);
         if (showObjects) DrawObjects(layout);
 
+        showFauna = EditorGUILayout.Foldout(showFauna, "Fauna orgânica e moradores", true);
+        if (showFauna) DrawFaunaControls(layout);
+
         EditorGUILayout.Space();
         if (GUILayout.Button("Validar layout e patrulhas")) VillageAuthoringValidation.Validate(layout, true);
         if (GUILayout.Button("Inspecionar oclusão da fase")) VillageAuthoringValidation.CheckOcclusion(layout);
@@ -231,6 +235,68 @@ internal sealed partial class VillageAuthoringWindow : EditorWindow
                 selected.Kind is VillagePlacement.Category.Decor or VillagePlacement.Category.Infrastructure)
                 VillageAuthoringObjects.Mirror(layout, selected);
         }
+    }
+
+    private void DrawFaunaControls(VillageAuthoringLayout layout)
+    {
+        var proto = layout.GetComponent<VillagePrototype>();
+        if (proto != null)
+        {
+            EditorGUI.BeginChangeCheck();
+            float mult = EditorGUILayout.Slider("Escala dos moradores", proto.VillagerScaleMultiplier, 0.8f, 2.0f);
+            if (EditorGUI.EndChangeCheck())
+            {
+                Undo.RecordObject(proto, "Ajustar escala dos moradores");
+                proto.SetVillagerScaleMultiplier(mult);
+                EditorUtility.SetDirty(proto);
+                EditorSceneManager.MarkSceneDirty(layout.gameObject.scene);
+            }
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                foreach (float preset in new[] { 1.0f, 1.25f, 1.5f, 1.75f })
+                {
+                    if (GUILayout.Button($"{preset:0.##}x"))
+                    {
+                        Undo.RecordObject(proto, "Predefinição escala dos moradores");
+                        proto.SetVillagerScaleMultiplier(preset);
+                        EditorUtility.SetDirty(proto);
+                        EditorSceneManager.MarkSceneDirty(layout.gameObject.scene);
+                    }
+                }
+            }
+        }
+
+        var eco = layout.GetComponent<VillageAnimalEcosystem>();
+        if (eco == null)
+        {
+            EditorGUILayout.HelpBox("Nenhum VillageAnimalEcosystem anexado à raiz da vila.", MessageType.Info);
+            return;
+        }
+
+        EditorGUI.BeginChangeCheck();
+        int cap = EditorGUILayout.IntSlider("Limite total de animais", eco.MaxTotalAnimals, 0, 48);
+        if (EditorGUI.EndChangeCheck())
+        {
+            Undo.RecordObject(eco, "Ajustar limite populacional de animais");
+            eco.MaxTotalAnimals = cap;
+            EditorUtility.SetDirty(eco);
+            EditorSceneManager.MarkSceneDirty(layout.gameObject.scene);
+        }
+
+        if (eco.HabitatZones != null)
+        {
+            EditorGUILayout.LabelField($"Zonas configuradas: {eco.HabitatZones.Length}", EditorStyles.miniBoldLabel);
+            foreach (var z in eco.HabitatZones)
+            {
+                if (z == null) continue;
+                string sp = z.species != null ? z.species.displayName : "Sem espécie";
+                string perm = z.species != null && z.species.CanInhabitVillageInterior ? "Interno/Externo" : "Somente exterior";
+                EditorGUILayout.LabelField($"• {z.zoneName} ({sp}) — [{z.anchorCell.x},{z.anchorCell.y}] r={z.radiusCells} ({z.initialCount}/{z.completedCount}) · {perm}", EditorStyles.miniLabel);
+            }
+        }
+
+        if (GUILayout.Button("Editar zonas e perfis no Inspector"))
+            Selection.activeGameObject = eco.gameObject;
     }
 
     private void SetMode(Mode next)
@@ -479,6 +545,20 @@ internal sealed partial class VillageAuthoringWindow : EditorWindow
                     Handles.color = new Color(1f, .6f, .25f);
                     Handles.DrawWireDisc(swept.center, Vector3.forward, swept.extents.x);
                 }
+            }
+        }
+        var eco = layout.GetComponent<VillageAnimalEcosystem>();
+        if (eco != null && eco.HabitatZones != null)
+        {
+            foreach (var zone in eco.HabitatZones)
+            {
+                if (zone == null || !zone.enabled || zone.species == null) continue;
+                Handles.color = zone.species.preferWater
+                    ? new Color(0.32f, 0.78f, 1f, 0.55f)
+                    : (zone.species.CanInhabitVillageInterior ? new Color(1f, 0.88f, 0.35f, 0.55f) : new Color(0.52f, 0.94f, 0.56f, 0.50f));
+                Vector3 center = layout.Point(zone.anchorCell);
+                Handles.DrawWireDisc(center, Vector3.forward, zone.radiusCells * 0.45f);
+                Handles.Label(center + Vector3.up * 0.25f, $"{zone.zoneName} ({zone.species.displayName})");
             }
         }
     }

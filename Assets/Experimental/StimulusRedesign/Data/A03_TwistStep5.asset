@@ -1,0 +1,46 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ecd461cf6360ca499f6d4e6187a881f, type: 3}
+  m_Name: A03_TwistStep5
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ExperimentalStimulusItem
+  shapeId: A03_TwistStep5
+  displayName: "A03 \u2014 Degrau Torcido (5 cubos)"
+  family: 0
+  isAppearanceVariantOnly: 0
+  variantSourceId: 
+  geometryDescription: "Cadeia ortogonal em S espacial de 5 cubos sem simetria rotacional
+    pr\xF3pria."
+  componentCount: 5
+  gridCells:
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 1, z: 0}
+  - {x: 1, y: 1, z: 0}
+  - {x: 1, y: 1, z: 1}
+  - {x: 2, y: 1, z: 1}
+  referenceMesh: {fileID: 4300000, guid: a91117f20d0ca884ebb1954635cd3b55, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: d06098d345edc3e47b85fa8bd23abe9b, type: 2}
+  prefab: {fileID: 2155116527213642627, guid: d52316a81edccc547bc769a69b892bd3, type: 3}
+  framingRadius: 2.0615528
+  validationStatus: 1
+  properSymmetryCount: 1
+  minInertiaGapRatio: 0.035358187
+  minMirrorHausdorffNormalized: 0.24014468
+  minCrossShapeHausdorffNormalized: 0.28981435
+  nearestShapeId: C04_TwistedCorbel
+  minSilhouetteFillRatio: 0.56981707
+  maxSilhouetteFillRatio: 0.76036954
+  occlusionRiskNote: "Boa legibilidade espacial nas 6 poses de refer\xEAncia (densidade
+    projetada m\xE1x. 3,8)."
+  silhouetteAmbiguityNote: "Silhueta est\xE1vel e proporcional nas poses avaliadas
+    (fill 0,57\u20130,76)."
+  experimentalCaveat: "Prot\xF3tipo experimental E1-E2; n\xE3o validado psicometricamente
+    nem integrado ao cat\xE1logo jog\xE1vel."

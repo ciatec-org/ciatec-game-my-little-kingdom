@@ -5,6 +5,7 @@ using System.Linq;
 using MeuPequenoReino;
 using MeuPequenoReino.Core;
 using MeuPequenoReino.Gallery;
+using MeuPequenoReino.StimulusBank;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -41,25 +42,38 @@ public static class KingdomValidation
         var definition = AssetDatabase.LoadAssetAtPath<KingdomDefinition>("Assets/Data/Kingdom.asset");
         var original = JsonUtility.FromJson<OriginalKingdomContract>(File.ReadAllText("Documentation/OriginalTrialContract.json")).buildings;
         Require(definition != null && definition.buildings.Length == original.Length, "Five building definitions exist");
+        Require(definition.UsesStimulusBank, "KingdomDefinition references the promoted E4/E5 ShepardMetzlerStimulusBank");
+        var bank = definition.stimulusBank;
+        var seenProdStimulusIds = new HashSet<string>(StringComparer.Ordinal);
+        var usableConfigMap = bank.usableConfigurations.ToDictionary(c => c.configId, StringComparer.Ordinal);
+        var approvedMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Materials/Stimuli/Mat_E3_SlateBlueRefined.mat");
+        Require(approvedMat != null, "Approved E3/E4 slate-blue material exists at Assets/Materials/Stimuli/Mat_E3_SlateBlueRefined.mat");
+        Require(!AssetDatabase.IsValidFolder("Assets/Data/Models"), "Obsolete legacy Assets/Data/Models folder removed from production");
+
         for (int b = 0; b < original.Length; b++)
         {
             var building = definition.buildings[b];
             Require(building.id == original[b].id && building.requiredPieces == original[b].requiredPieces, "Building identity and target preserved: " + building.id);
+            Require(building.stimulusProfile.IsValid, "Building has valid decoupled BuildingStimulusProfile: " + building.id);
             Require(building.trials.Length == 10, "Ten trials: " + building.id);
+            int matchCount = 0;
             for (int i = 0; i < 10; i++)
             {
                 var before = original[b].trials[i];
                 var after = building.trials[i];
-                var axis = after.rotationAxis;
-                var expected = before.rotationAxis;
-                Require(after.structuralMatch == before.structuralMatch && after.rotation == before.rotation &&
-                    axis.x == expected.x && axis.y == expected.y && axis.z == expected.z &&
-                    after.model.modelId == before.modelId, "Condition, rotation and model preserved: " + before.modelId);
-                Require(after.model.cells.SequenceEqual(before.cells), "Cell coordinates preserved: " + before.modelId);
-                Require(after.model.referenceMesh != null && after.model.mirroredMesh != null && EditorUtility.IsPersistent(after.model.referenceMesh) && EditorUtility.IsPersistent(after.model.mirroredMesh), "Persistent reference/mirrored meshes: " + before.modelId);
-                VerifyMesh(after.model.referenceMesh, before.cells);
-                VerifyMesh(after.model.mirroredMesh, TrialMeshBaker.Mirror(before.cells));
+                Require(after.structuralMatch == before.structuralMatch, "Approved MATCH/NON_MATCH sequence preserved: " + building.id + "/" + i);
+                if (after.structuralMatch) matchCount++;
+                Require(after.model == null && after.HasBankPresentation, "Trial uses bank-backed presentation (no legacy TrialModel): " + building.id + "/" + i);
+                Require(seenProdStimulusIds.Add(after.stimulusId), "No repeated geometric identity across production buildings: " + after.stimulusId);
+                Require(bank.TryFindIdentity(after.stimulusId, out var identity), "Stimulus exists in approved bank: " + after.stimulusId);
+                Require(identity.datasetPartition == DeterministicStimulusSelector.TrainingPartition, "No HELDOUT_ASSESSMENT identity in production training: " + after.stimulusId);
+                Require(identity.properSymmetryOrder == 1 && identity.geometryValidationStatus == "EXACT_CHIRAL_VERIFIED", "Exact chiral sym==1 identity: " + after.stimulusId);
+                Require(usableConfigMap.TryGetValue(after.presentationConfigId, out var cfg) && cfg.accepted && cfg.matchedPairAccepted, "Trial uses strictly accepted matched-pair config: " + after.presentationConfigId);
+                Require(after.referenceMesh == identity.referenceMesh && after.mirroredMesh == identity.mirroredMesh && EditorUtility.IsPersistent(after.referenceMesh) && EditorUtility.IsPersistent(after.mirroredMesh), "Persistent bank meshes bound: " + after.stimulusId);
+                var meshCorr = ShepardMetzlerPerceptualAuditor.VerifyMeshMatchesDiscreteCells(identity.canonicalGeometry, after.referenceMesh, after.mirroredMesh);
+                Require(meshCorr.passed && meshCorr.allNormalsOutward, "Mesh-to-lattice exact correspondence verified: " + after.stimulusId);
             }
+            Require(matchCount == building.requiredPieces, "Exact MATCH balance preserved: " + building.id);
         }
 
         Require(definition.buildings[4].prerequisite == definition.buildings[3], "Bridge prerequisite preserved");

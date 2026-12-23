@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86533820172b08c4b9a6729ba2237e4b, type: 3}
+  m_Name: SM01_QuadTwist4
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ShepardMetzlerE3Item
+  shapeId: SM01_QuadTwist4
+  displayName: "SM01 \u2014 Elo Quiral (4 cubos, C2)"
+  structuralCategory: Cadeia 4 cubos (sym=2)
+  geometryDescription: Cadeia ortogonal minima de 4 cubos; retida explicitamente
+    para demonstrar impacto de simetria propria C2 na disparidade efetiva.
+  cells:
+  - {x: 0, y: 0, z: 0}
+  - {x: 1, y: 0, z: 0}
+  - {x: 1, y: 1, z: 0}
+  - {x: 1, y: 1, z: 1}
+  cubeCount: 4
+  directionChanges: 2
+  maxBranchDegree: 2
+  maxSegmentLength: 2
+  boundingBoxSize: {x: 2, y: 2, z: 2}
+  isExactChiral: 1
+  properSymmetryOrder: 2
+  canonicalSignature: 0,0,0;0,0,1;0,1,0;1,1,0
+  mirrorCanonicalSignature: 0,0,0;0,0,1;0,1,0;1,0,1
+  referenceMesh: {fileID: 4300000, guid: b6bc5e7c252231049accbe58a76b56a4, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 4efa1eac852a64e4bbb411e85ff4b5ef, type: 2}
+  prefab: {fileID: 2413787893847729369, guid: 33369a321d734c848b69a3fb5a139239, type: 3}
+  framingRadius: 1.7360253
+  meshCorrespondencePassed: 1
+  maxMeshVertexDeviation: 0
+  acceptablePosesBaseline: 13
+  acceptablePosesRecommended: 13
+  totalEvaluatedPoses: 30
+  meanMinCubeVisibilityRecommended: 0.73468304
+  highlightedPoses:
+  - label: "Aceitavel (MATCH Z 45\xB0)"
+    isMirrored: 0
+    axis: {x: 0, y: 0, z: 1}
+    angleDeg: 45
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.9979253
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.66636664
+    effectiveDisparityDeg: 45.000008
+    flags: 0
+    summary: OK (criterios provisorios atendidos)
+  - label: "Ambigua/Oclusa (NON_MATCH Y 45\xB0)"
+    isMirrored: 1
+    axis: {x: 0, y: 1, z: 0}
+    angleDeg: 45
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.108552635
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.591607
+    effectiveDisparityDeg: 45.000008
+    flags: 2
+    summary: Oclusao severa (min=11%)

@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0107a5587ede3974ab59ffa619da5ace, type: 3}
+  m_Name: ShepardMetzlerE3Catalog
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ShepardMetzlerE3Catalog
+  items:
+  - {fileID: 11400000, guid: 1dfc63f6e4beb6244a679681e843b312, type: 2}
+  - {fileID: 11400000, guid: 66d7a7e8cfa9e2d49bf64f939a2c429d, type: 2}
+  - {fileID: 11400000, guid: b3554acce24f4c24fa90918a03da896d, type: 2}
+  - {fileID: 11400000, guid: 4a6565f60283ef54297630b34a19c8b4, type: 2}
+  - {fileID: 11400000, guid: e79ce6fdf4e9eb444b1b397c0fc3cc0e, type: 2}
+  - {fileID: 11400000, guid: d368b66b04e6bce4d98943854e88f23f, type: 2}
+  - {fileID: 11400000, guid: 64600f7ede34b024b902f345f4e99343, type: 2}
+  - {fileID: 11400000, guid: c27091331b5c02f439b609143394fc90, type: 2}
+  - {fileID: 11400000, guid: ff034873595bf984e956864c6a889722, type: 2}
+  - {fileID: 11400000, guid: 6ea6db22376ad694f8cbd4d6dedcc87a, type: 2}
+  - {fileID: 11400000, guid: acbc596e90551f04aa132be8d2d39187, type: 2}
+  - {fileID: 11400000, guid: 94165aa8e65cacf4aa919415ce11bdbd, type: 2}
+  legacyE1SlateMaterial: {fileID: 2100000, guid: 8deb72355fec19049bbad6f35faf84fc, type: 2}
+  refinedSlateBlueMaterial: {fileID: 2100000, guid: 264894ce86a55514aa1c99d21c48e83b, type: 2}
+  deepSlateBlueMaterial: {fileID: 2100000, guid: 79106e1c2e9539c41ad9a0d8b07718ea, type: 2}
+  softSlateBlueMaterial: {fileID: 2100000, guid: f1c7a9d1d37c75d43af66f0c259898ec, type: 2}
+  baselineCamera:
+    id: baseline_ortho_22_-34_0
+    displayName: "Atual (Orto 22\xB0, -34\xB0, 0\xB0)"
+    viewEuler: {x: 22, y: -34, z: 0}
+    usePerspective: 0
+    perspectiveFov: 24
+    framingFill: 0.91
+  recommendedCamera:
+    id: elevated_ortho_26_-34_0
+    displayName: "Elevada (Orto 26\xB0, -34\xB0, 0\xB0)"
+    viewEuler: {x: 26, y: -34, z: 0}
+    usePerspective: 0
+    perspectiveFov: 20
+    framingFill: 0.9
+  cameraBenchmarks:
+  - config:
+      id: baseline_ortho_22_-34_0
+      displayName: "Atual (Orto 22\xB0, -34\xB0, 0\xB0)"
+      viewEuler: {x: 22, y: -34, z: 0}
+      usePerspective: 0
+      perspectiveFov: 24
+      framingFill: 0.91
+    totalPosesEvaluated: 360
+    acceptablePoses: 203
+    posesWithHiddenCube: 7
+    posesWithSevereOcclusion: 123
+    posesWithEdgeOnDegeneracy: 0
+    posesWithNearCollinearBasis: 0
+    posesWithHighMirrorIoU: 36
+    meanMinCubeVisibility: 0.6138502
+    acceptableRate: 0.5638889
+  - config:
+      id: elevated_ortho_26_-34_0
+      displayName: "Elevada (Orto 26\xB0, -34\xB0, 0\xB0)"
+      viewEuler: {x: 26, y: -34, z: 0}
+      usePerspective: 0
+      perspectiveFov: 20
+      framingFill: 0.9
+    totalPosesEvaluated: 360
+    acceptablePoses: 205
+    posesWithHiddenCube: 13
+    posesWithSevereOcclusion: 119
+    posesWithEdgeOnDegeneracy: 0
+    posesWithNearCollinearBasis: 0
+    posesWithHighMirrorIoU: 32
+    meanMinCubeVisibility: 0.6072764
+    acceptableRate: 0.5694444
+  - config:
+      id: trimetric_ortho_25_-35_7
+      displayName: "Trim\xE9trica (Orto 25\xB0, -35\xB0, 7\xB0)"
+      viewEuler: {x: 25, y: -35, z: 7}
+      usePerspective: 0
+      perspectiveFov: 20
+      framingFill: 0.9
+    totalPosesEvaluated: 360
+    acceptablePoses: 203
+    posesWithHiddenCube: 7
+    posesWithSevereOcclusion: 115
+    posesWithEdgeOnDegeneracy: 4
+    posesWithNearCollinearBasis: 0
+    posesWithHighMirrorIoU: 40
+    meanMinCubeVisibility: 0.60919625
+    acceptableRate: 0.5638889
+  - config:
+      id: gentle_persp20_22_-34_0
+      displayName: "Perspectiva Suave (FOV 20\xB0, 22\xB0, -34\xB0, 0\xB0)"
+      viewEuler: {x: 22, y: -34, z: 0}
+      usePerspective: 1
+      perspectiveFov: 20
+      framingFill: 0.9
+    totalPosesEvaluated: 360
+    acceptablePoses: 176
+    posesWithHiddenCube: 14
+    posesWithSevereOcclusion: 141
+    posesWithEdgeOnDegeneracy: 17
+    posesWithNearCollinearBasis: 0
+    posesWithHighMirrorIoU: 44
+    meanMinCubeVisibility: 0.5885461
+    acceptableRate: 0.4888889
+  - config:
+      id: moderate_persp28_26_-34_0
+      displayName: "Perspectiva Moderada (FOV 28\xB0, 26\xB0, -34\xB0, 0\xB0)"
+      viewEuler: {x: 26, y: -34, z: 0}
+      usePerspective: 1
+      perspectiveFov: 28
+      framingFill: 0.9
+    totalPosesEvaluated: 360
+    acceptablePoses: 147
+    posesWithHiddenCube: 28
+    posesWithSevereOcclusion: 130
+    posesWithEdgeOnDegeneracy: 79
+    posesWithNearCollinearBasis: 0
+    posesWithHighMirrorIoU: 42
+    meanMinCubeVisibility: 0.5504942
+    acceptableRate: 0.40833333

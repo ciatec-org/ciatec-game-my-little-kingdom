@@ -25,14 +25,14 @@ namespace MeuPequenoReino
             source = lighting;
             lastCyclePosition = -1f;
             if (source != null)
-                ApplyCyclePosition(source.CyclePosition);
+                ApplyCyclePosition(source.SampleCurrentCyclePosition());
         }
 
         private void LateUpdate()
         {
             if (source == null)
                 return;
-            float position = source.CyclePosition;
+            float position = source.SampleCurrentCyclePosition();
             if (Mathf.Abs(position - lastCyclePosition) > 0.0002f)
                 ApplyCyclePosition(position);
         }

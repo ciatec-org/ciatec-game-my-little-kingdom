@@ -1,0 +1,81 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86533820172b08c4b9a6729ba2237e4b, type: 3}
+  m_Name: SM04_BranchT5
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ShepardMetzlerE3Item
+  shapeId: SM04_BranchT5
+  displayName: "SM04 \u2014 Ramo T Assim\xE9trico (5 cubos)"
+  structuralCategory: Ramificado 5 cubos
+  geometryDescription: Estrutura ramificada (grau 3) de 5 cubos em barra de 3 + haste
+    Y central + pino Z lateral.
+  cells:
+  - {x: 0, y: 0, z: 0}
+  - {x: 1, y: 0, z: 0}
+  - {x: 2, y: 0, z: 0}
+  - {x: 1, y: 1, z: 0}
+  - {x: 0, y: 0, z: 1}
+  cubeCount: 5
+  directionChanges: 2
+  maxBranchDegree: 3
+  maxSegmentLength: 3
+  boundingBoxSize: {x: 3, y: 2, z: 2}
+  isExactChiral: 1
+  properSymmetryOrder: 1
+  canonicalSignature: 0,0,0;0,0,1;0,0,2;0,1,0;1,0,1
+  mirrorCanonicalSignature: 0,0,0;0,0,1;0,0,2;0,1,1;1,0,0
+  referenceMesh: {fileID: 4300000, guid: a122ccba08e3b6e4caed3ed29f09e619, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 34dc924228c07f444afcf2892043a5a5, type: 2}
+  prefab: {fileID: 6704910761697434519, guid: 6891ef3104f57744287d70cd9888baca, type: 3}
+  framingRadius: 2.094745
+  meshCorrespondencePassed: 1
+  maxMeshVertexDeviation: 0
+  acceptablePosesBaseline: 21
+  acceptablePosesRecommended: 22
+  totalEvaluatedPoses: 30
+  meanMinCubeVisibilityRecommended: 0.60647213
+  highlightedPoses:
+  - label: "Aceitavel (NON_MATCH Y 45\xB0)"
+    isMirrored: 1
+    axis: {x: 0, y: 1, z: 0}
+    angleDeg: 45
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.975
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.85022384
+    effectiveDisparityDeg: 45.000008
+    flags: 0
+    summary: OK (criterios provisorios atendidos)
+  - label: "Ambigua/Oclusa (NON_MATCH Z 45\xB0)"
+    isMirrored: 1
+    axis: {x: 0, y: 0, z: 1}
+    angleDeg: 45
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 1
+    minCubeVisibleRatio: 0
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.8545535
+    effectiveDisparityDeg: 45.000008
+    flags: 1
+    summary: Cubo oculto (1)
+  - label: "Corrigida pela Camera E3 (MATCH Y 45\xB0)"
+    isMirrored: 0
+    axis: {x: 0, y: 1, z: 0}
+    angleDeg: 45
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.78846157
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.85022384
+    effectiveDisparityDeg: 45.000008
+    flags: 0
+    summary: OK (criterios provisorios atendidos)

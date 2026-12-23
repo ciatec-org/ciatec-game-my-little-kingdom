@@ -3,6 +3,7 @@ using System.Collections;
 using System.Globalization;
 using System.Runtime.CompilerServices;
 using MeuPequenoReino.Core;
+using MeuPequenoReino.StimulusBank;
 using MeuPequenoReino.Telemetry;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -21,6 +22,7 @@ namespace MeuPequenoReino
         KingdomDefinition kingdom;
         GameUI ui;
         TrialTelemetrySession telemetry;
+        ResolvedTrialSpec[][] resolvedTrials;
         Action paused;
         Action<int> finished;
         static readonly WaitForEndOfFrame EndOfFrame = new();
@@ -28,6 +30,10 @@ namespace MeuPequenoReino
         const float MaximumFrameSeconds = .1f;
 
         [SerializeField] internal TrialTimeoutConfig timeoutConfig;
+        [Tooltip("Optional calm stabilization interval (seconds) applied strictly BEFORE experimental stimulus reveal so all decorative motion is frozen prior to visibility.")]
+        [SerializeField, Min(0f)] internal float preRevealStabilizationSeconds = 0.15f;
+        [Tooltip("Blocks all access to the village (UI button, keyboard and Pause callback) until village exploration is unlocked (initial tutorial house or first completed building).")]
+        [SerializeField] internal bool restrictVillageBeforeFirstCompletion = true;
 
         bool bound, waitForInputRelease;
         TrialStateMachine machine;
@@ -38,6 +44,16 @@ namespace MeuPequenoReino
         internal Func<TimingSample> ReadTiming { get; set; } = ReadUnityTiming;
         public TrialState? State => machine?.State;
         public double? ResponseTimingOrigin { get; private set; }
+        public bool IsMeasuring => CanRespond;
+        public bool IsStabilizingForReveal { get; private set; }
+        public bool CanPauseToVillage => !restrictVillageBeforeFirstCompletion || (session != null && session.VillageUnlocked);
+        public bool AllowsEnvironmentalAdvance =>
+            ShowingTrial && !session.Paused && State == TrialState.TRIAL_SETUP &&
+            !IsMeasuring && !IsStabilizingForReveal &&
+            (ui.trial.portrait == null || !ui.trial.portrait.HasArrived ||
+             (ui.trial.villagerQueue != null && ui.trial.villagerQueue.IsAdvancing));
+        public double LastFreezeBeforeRevealTime { get; private set; }
+        public double LastStimulusRevealTime { get; private set; }
         public bool Busy => machine != null && !session.Paused &&
             State != TrialState.TRIAL_END && !ResponseTimingOrigin.HasValue;
 
@@ -71,13 +87,14 @@ namespace MeuPequenoReino
         }
 
         public void Initialize(GameSession gameSession, KingdomDefinition kingdomDefinition, GameUI gameUI, Action onPause, Action<int> onFinished,
-            TrialTelemetrySession trialTelemetry)
+            TrialTelemetrySession trialTelemetry, ResolvedTrialSpec[][] sessionResolvedTrials = null)
         {
             CancelPresentation();
             session = gameSession;
             kingdom = kingdomDefinition;
             ui = gameUI;
             telemetry = trialTelemetry;
+            resolvedTrials = sessionResolvedTrials;
             paused = onPause;
             finished = onFinished;
             machine = null;
@@ -109,41 +126,105 @@ namespace MeuPequenoReino
             activeElapsed = 0;
         }
 
+        bool TryGetActiveResolvedSpec(out ResolvedTrialSpec spec)
+        {
+            if (resolvedTrials != null && session != null &&
+                session.CurrentBuilding >= 0 && session.CurrentBuilding < resolvedTrials.Length)
+            {
+                var arr = resolvedTrials[session.CurrentBuilding];
+                if (arr != null && session.CandidateIndex >= 0 && session.CandidateIndex < arr.Length && arr[session.CandidateIndex].IsValid)
+                {
+                    spec = arr[session.CandidateIndex];
+                    return true;
+                }
+            }
+            spec = default;
+            return false;
+        }
+
         void ShowPresentation(bool resuming)
         {
             session.Screen = GameScreen.Trial;
             ui.Show(GameScreen.Trial);
             var definition = kingdom.buildings[session.CurrentBuilding];
-            var trial = kingdom.GetTrial(session);
             var view = ui.trial;
-            view.buildingName.text = definition.displayName;
-            view.ShowProgress(session.Pieces(session.CurrentBuilding), definition.requiredPieces);
+            if (view.buildingName != null)
+                view.buildingName.text = definition.displayName;
+            view.ShowProgress(session.Pieces(session.CurrentBuilding), definition.requiredPieces, animateLatest: false);
             view.candidatePanel.color = new Color32(241, 230, 200, 255);
-            view.feedback.text = ObserveAgain;
-            view.reference.Present(trial.model, false, Quaternion.identity);
-            view.candidate.Present(trial.model, !trial.structuralMatch, Quaternion.AngleAxis(trial.rotation, ToUnityAxis(trial.rotationAxis)));
+            view.SetVillageReturnAllowed(CanPauseToVillage);
+            view.SetResponseFeedback(null, string.Empty);
+
+            int villagerSeedId;
+            if (TryGetActiveResolvedSpec(out var spec))
+            {
+                view.reference.Present(spec.ReferenceMesh, spec.FramingRadius, spec.ReferenceInitialRotation);
+                view.candidate.Present(spec.CandidateMesh, spec.FramingRadius, spec.CandidateRotation);
+                villagerSeedId = 100 + spec.LegacyModelIndex;
+            }
+            else
+            {
+                var trial = kingdom.GetTrial(session);
+                view.reference.Present(trial.EffectiveReferenceMesh, trial.EffectiveFramingRadius, trial.EffectiveReferenceRotation);
+                view.candidate.Present(trial.structuralMatch ? trial.EffectiveReferenceMesh : trial.EffectiveMirroredMesh,
+                    trial.EffectiveFramingRadius, trial.EffectiveCandidateRotation);
+                villagerSeedId = 100 + trial.EffectiveModelId;
+            }
+
             view.reference.gameObject.SetActive(false);
             view.candidate.gameObject.SetActive(false);
             view.SetInteraction(false);
-            view.portrait.Present(100 + trial.model.modelId, !resuming);
+            view.SetPresentationFrozen(false);
+            if (resuming)
+                view.SyncEnvironmentImmediate();
+            view.PresentActiveVillager(villagerSeedId, !resuming);
             StartCoroutine(Reveal(resuming));
         }
 
         IEnumerator Reveal(bool resuming)
         {
             while (ShowingTrial && (!ui.trial.portrait.HasArrived ||
+                (ui.trial.villagerQueue != null && ui.trial.villagerQueue.IsAdvancing) ||
                 !ObserveStableFrame(ReadTiming()) || !InputReleased()))
                 yield return null;
             if (!ShowingTrial)
                 yield break;
 
+            // Freeze ALL decorative environmental and character motion STRICTLY BEFORE revealing
+            // the experimental stimuli, then hold a calm condition-independent stabilization beat.
+            IsStabilizingForReveal = true;
+            ui.trial.SetPresentationFrozen(true);
+            LastFreezeBeforeRevealTime = ReadTiming().Now;
+            if (preRevealStabilizationSeconds > 0f)
+            {
+                double stabilizeUntil = ReadTiming().Now + preRevealStabilizationSeconds;
+                while (ShowingTrial && ReadTiming().Now < stabilizeUntil)
+                {
+                    if (!ObserveStableFrame(ReadTiming()) || !InputReleased())
+                        stabilizeUntil = ReadTiming().Now + preRevealStabilizationSeconds;
+                    yield return null;
+                }
+            }
+            if (!ShowingTrial)
+                yield break;
+
             if (!resuming)
             {
-                var trial = kingdom.GetTrial(session);
-                telemetry.BeginTrial(kingdom.buildings[session.CurrentBuilding].id, session.CandidateIndex,
-                    trial.model.modelId, trial.structuralMatch, trial.rotation, AxisName(ToUnityAxis(trial.rotationAxis)),
-                    ReadTiming().Now);
+                if (TryGetActiveResolvedSpec(out var spec))
+                {
+                    telemetry.BeginTrial(kingdom.buildings[session.CurrentBuilding].id, session.CandidateIndex,
+                        spec.LegacyModelIndex, spec.StructuralMatch, spec.NominalAngleDeg, spec.RotationAxisLabel,
+                        ReadTiming().Now);
+                }
+                else
+                {
+                    var trial = kingdom.GetTrial(session);
+                    telemetry.BeginTrial(kingdom.buildings[session.CurrentBuilding].id, session.CandidateIndex,
+                        trial.EffectiveModelId, trial.structuralMatch, trial.rotation, AxisName(ToUnityAxis(trial.rotationAxis)),
+                        ReadTiming().Now);
+                }
             }
+            LastStimulusRevealTime = ReadTiming().Now;
             ui.trial.reference.gameObject.SetActive(true);
             ui.trial.candidate.gameObject.SetActive(true);
             yield return AwaitResponseFrame();
@@ -197,7 +278,11 @@ namespace MeuPequenoReino
                     _ => false
                 };
                 if (active && State == TrialState.TRIAL_ACTIVE)
+                {
                     ResponseTimingOrigin = timing.Now;
+                    IsStabilizingForReveal = false;
+                    view.SetPresentationFrozen(true);
+                }
                 break;
             }
             RenderPipelineManager.endCameraRendering -= OnStimulusCameraRendered;
@@ -223,6 +308,7 @@ namespace MeuPequenoReino
             StopAllCoroutines();
             RenderPipelineManager.endCameraRendering -= OnStimulusCameraRendered;
             ResponseTimingOrigin = null;
+            IsStabilizingForReveal = false;
         }
 
         internal void CancelTrial()
@@ -230,7 +316,10 @@ namespace MeuPequenoReino
             CancelPresentation();
             machine = null;
             if (ui != null && ui.trial != null)
+            {
                 ui.trial.SetInteraction(false);
+                ui.trial.SetPresentationFrozen(false);
+            }
         }
 
         void OnDisable() => CancelTrial();
@@ -250,7 +339,9 @@ namespace MeuPequenoReino
                 return true;
 
             var input = EventSystem.current?.currentInputModule as InputSystemUIInputModule;
-            if (Mouse.current?.leftButton.isPressed == true || input?.submit?.action?.IsPressed() == true)
+            if (Mouse.current?.leftButton.isPressed == true ||
+                input?.submit?.action?.IsPressed() == true ||
+                UIKeyboardNavigator.IsAnyConfirmKeyPressed())
                 return false;
 
             waitForInputRelease = false;
@@ -296,6 +387,8 @@ namespace MeuPequenoReino
             CancelPresentation();
             var view = ui.trial;
             view.SetInteraction(false);
+            view.SetPresentationFrozen(true);
+            view.SetResponseFeedback(null, string.Empty);
             view.reference.gameObject.SetActive(false);
             view.candidate.gameObject.SetActive(false);
             telemetry.InterruptTrial(now);
@@ -332,36 +425,69 @@ namespace MeuPequenoReino
             if (!machine.TryReceiveResponse())
                 return;
             ResponseTimingOrigin = null;
+            waitForInputRelease = true;
             ui.trial.SetInteraction(false);
+            // Keep environmental clock paused during response feedback (advances only during villager transitions or village).
+            ui.trial.environment?.SetExternalFreeze(true);
             var definition = kingdom.buildings[session.CurrentBuilding];
-            var trial = kingdom.GetTrial(session);
-            bool correct = session.IsCorrect(serves);
-            var score = session.ScoreAcceptedAnswer(correct);
-            machine.TryBeginFeedback(correct);
-            Debug.Log($"building={definition.id} candidate_index={session.CandidateIndex} model_id={trial.model.modelId} " + $"stimulus=3D rotation={trial.rotation} axis={ToUnityAxis(trial.rotationAxis)} candidate_condition={(trial.structuralMatch ? "MATCH" : "MIRRORED")} " + $"structural_match={trial.structuralMatch} response={(serves ? "SERVE" : "NAO_SERVE")} correct={correct} accepted_pieces={session.Pieces(session.CurrentBuilding)} reaction_time={rt.ToString("F3", CultureInfo.InvariantCulture)}");
-            StartCoroutine(Resolve(correct, trial.structuralMatch));
-            telemetry.RecordAttempt(serves, correct, rt, score);
+            bool structuralMatch;
+            if (TryGetActiveResolvedSpec(out var spec))
+            {
+                structuralMatch = spec.StructuralMatch;
+                bool correct = session.IsCorrect(serves);
+                var score = session.ScoreAcceptedAnswer(correct);
+                machine.TryBeginFeedback(correct);
+                Debug.Log($"building={definition.id} candidate_index={session.CandidateIndex} model_id={spec.LegacyModelIndex} stimulus_id={spec.StimulusId} config_id={spec.PresentationConfigId} " +
+                    $"stimulus=3D rotation={spec.NominalAngleDeg} effective_disparity={spec.EffectiveDisparityDeg} axis={spec.RotationAxis} candidate_condition={(structuralMatch ? "MATCH" : "MIRRORED")} " +
+                    $"structural_match={structuralMatch} response={(serves ? "SERVE" : "NAO_SERVE")} correct={correct} accepted_pieces={session.Pieces(session.CurrentBuilding)} reaction_time={rt.ToString("F3", CultureInfo.InvariantCulture)}");
+                StartCoroutine(Resolve(correct, structuralMatch));
+                telemetry.RecordAttempt(serves, correct, rt, score);
+            }
+            else
+            {
+                var trial = kingdom.GetTrial(session);
+                structuralMatch = trial.structuralMatch;
+                bool correct = session.IsCorrect(serves);
+                var score = session.ScoreAcceptedAnswer(correct);
+                machine.TryBeginFeedback(correct);
+                Debug.Log($"building={definition.id} candidate_index={session.CandidateIndex} model_id={trial.EffectiveModelId} " + $"stimulus=3D rotation={trial.rotation} axis={ToUnityAxis(trial.rotationAxis)} candidate_condition={(structuralMatch ? "MATCH" : "MIRRORED")} " + $"structural_match={structuralMatch} response={(serves ? "SERVE" : "NAO_SERVE")} correct={correct} accepted_pieces={session.Pieces(session.CurrentBuilding)} reaction_time={rt.ToString("F3", CultureInfo.InvariantCulture)}");
+                StartCoroutine(Resolve(correct, structuralMatch));
+                telemetry.RecordAttempt(serves, correct, rt, score);
+            }
         }
 
         IEnumerator Resolve(bool correct, bool structuralMatch)
         {
             if (!correct)
             {
-                ui.trial.feedback.text = "Vamos observar mais uma vez.";
+                // Calm non-verbal retry symbol (neutral amber circular arrow), keeping internal diagnostic string only.
+                ui.trial.SetResponseFeedback(false, "Vamos observar mais uma vez.");
                 yield return new WaitForSecondsRealtime(1.2f);
                 if (!ShowingTrial)
                     yield break;
-                ui.trial.feedback.text = ObserveAgain;
+                ui.trial.SetResponseFeedback(null, string.Empty);
+                ui.trial.SetPresentationFrozen(true);
+                while (ShowingTrial && !InputReleased())
+                    yield return null;
+                if (!ShowingTrial)
+                    yield break;
                 activeElapsed = 0;
                 yield return AwaitResponseFrame();
                 yield break;
             }
 
-            ui.trial.feedback.text = structuralMatch ? "Isso! É a mesma peça, em outra posição." : "Isso! A peça espelhada é diferente.";
-            ui.trial.candidatePanel.color = structuralMatch ? new Color32(217, 232, 200, 255) : new Color32(231, 220, 194, 255);
+            // Positive calm green checkmark for BOTH correct acceptance (SERVE) and correct rejection (NAO_SERVE).
+            ui.trial.SetResponseFeedback(true, structuralMatch ? "Isso! É a mesma peça, em outra posição." : "Isso! A peça espelhada é diferente.");
+            ui.trial.portrait?.SetFrozen(false);
+            ui.trial.BeginActiveVillagerDeparture();
             int building = session.CurrentBuilding;
+            int piecesBefore = session.Pieces(building);
             var result = session.ApplyCorrectAnswer();
+            int piecesAfter = session.Pieces(building);
+            if (piecesAfter > piecesBefore)
+                ui.trial.ShowProgress(piecesAfter, kingdom.buildings[building].requiredPieces, animateLatest: true);
             yield return new WaitForSecondsRealtime(1.2f);
+            ui.trial.SetResponseFeedback(null, string.Empty);
             machine.TryFinishFeedback();
             if (result == AnswerResult.BuildingCompleted)
             {
@@ -376,6 +502,9 @@ namespace MeuPequenoReino
 
         public void Pause()
         {
+            // Functional restriction: village is strictly inaccessible during initial construction activity.
+            if (!CanPauseToVillage)
+                return;
             if (!TryGetActiveTime(out double now, out double elapsed))
                 return;
             if (!session.Pause())
@@ -384,6 +513,7 @@ namespace MeuPequenoReino
             activeElapsed = elapsed;
             ResponseTimingOrigin = null;
             ui.trial.SetInteraction(false);
+            ui.trial.SetPresentationFrozen(true);
             Debug.Log($"building={kingdom.buildings[session.CurrentBuilding].id} candidate_index={session.CandidateIndex} trial_status=PAUSED");
             telemetry.PauseTrial(now);
             paused?.Invoke();

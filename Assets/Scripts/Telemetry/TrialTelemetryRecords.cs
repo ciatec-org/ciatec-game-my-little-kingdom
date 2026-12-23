@@ -6,7 +6,9 @@ namespace MeuPequenoReino.Telemetry
     [Serializable]
     public sealed class TelemetrySessionRecord
     {
-        public string schema_version = "1.0";
+        public const string CurrentSchemaVersion = "2.0";
+
+        public string schema_version = CurrentSchemaVersion;
         public string session_id;
         public string game_version;
         public string started_at_utc;
@@ -22,6 +24,8 @@ namespace MeuPequenoReino.Telemetry
         public int candidate_index;
         public string started_at_utc;
         public string ended_at_utc = string.Empty;
+        // Final approved schema 2.0 contract: model_id indexes ShepardMetzlerStimulusBank.identities (0..265) in e4-bank-1.0.0.
+        // Any change to stimulus bank ordering or model_id -> stimulus_id mapping requires incrementing CurrentSchemaVersion.
         public int model_id;
         public string condition;
         public float rotation_angle_degrees;

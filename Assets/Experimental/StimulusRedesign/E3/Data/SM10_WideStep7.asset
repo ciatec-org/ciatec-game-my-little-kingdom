@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86533820172b08c4b9a6729ba2237e4b, type: 3}
+  m_Name: SM10_WideStep7
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ShepardMetzlerE3Item
+  shapeId: SM10_WideStep7
+  displayName: "SM10 \u2014 Escada Espacial (7 cubos)"
+  structuralCategory: Cadeia 7 cubos
+  geometryDescription: Cadeia aberta de 7 cubos com 4 mudancas de direcao e bracos
+    desiguais para clara leitura de profundidade.
+  cells:
+  - {x: 0, y: 0, z: 0}
+  - {x: 1, y: 0, z: 0}
+  - {x: 1, y: 1, z: 0}
+  - {x: 1, y: 2, z: 0}
+  - {x: 2, y: 2, z: 0}
+  - {x: 2, y: 2, z: 1}
+  - {x: 2, y: 2, z: 2}
+  cubeCount: 7
+  directionChanges: 3
+  maxBranchDegree: 2
+  maxSegmentLength: 3
+  boundingBoxSize: {x: 3, y: 3, z: 3}
+  isExactChiral: 1
+  properSymmetryOrder: 1
+  canonicalSignature: 0,0,0;0,0,1;0,0,2;0,1,2;1,1,2;2,1,2;2,2,2
+  mirrorCanonicalSignature: 0,0,0;0,0,1;0,0,2;0,1,0;1,1,0;2,1,0;2,2,0
+  referenceMesh: {fileID: 4300000, guid: 6e42ae5919e138541a684e2818023207, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 5bb6d9c7b7eae6541a1311705fe3cfa1, type: 2}
+  prefab: {fileID: 9044961385452670988, guid: 5746e598bdaa6de49a703bab646cc72a, type: 3}
+  framingRadius: 2.6020508
+  meshCorrespondencePassed: 1
+  maxMeshVertexDeviation: 0
+  acceptablePosesBaseline: 17
+  acceptablePosesRecommended: 18
+  totalEvaluatedPoses: 30
+  meanMinCubeVisibilityRecommended: 0.5984663
+  highlightedPoses:
+  - label: "Aceitavel (NON_MATCH X 45\xB0)"
+    isMirrored: 1
+    axis: {x: 1, y: 0, z: 0}
+    angleDeg: 45
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 1
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.32362232
+    effectiveDisparityDeg: 45.000008
+    flags: 0
+    summary: OK (criterios provisorios atendidos)
+  - label: "Ambigua/Oclusa (NON_MATCH Z 225\xB0)"
+    isMirrored: 1
+    axis: {x: 0, y: 0, z: 1}
+    angleDeg: 225
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 1
+    minCubeVisibleRatio: 0
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.5037095
+    effectiveDisparityDeg: 134.99998
+    flags: 1
+    summary: Cubo oculto (1)
+  - label: "Corrigida pela Camera E3 (MATCH X 90\xB0)"
+    isMirrored: 0
+    axis: {x: 1, y: 0, z: 0}
+    angleDeg: 90
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.3382353
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.29648083
+    effectiveDisparityDeg: 90
+    flags: 0
+    summary: OK (criterios provisorios atendidos)
+  - label: "Corrigida pela Camera E3 (MATCH Y 180\xB0)"
+    isMirrored: 0
+    axis: {x: 0, y: 1, z: 0}
+    angleDeg: 180
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.33658537
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.3835172
+    effectiveDisparityDeg: 180
+    flags: 0
+    summary: OK (criterios provisorios atendidos)

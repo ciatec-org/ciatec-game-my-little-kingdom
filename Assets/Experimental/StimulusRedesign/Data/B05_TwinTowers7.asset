@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ecd461cf6360ca499f6d4e6187a881f, type: 3}
+  m_Name: B05_TwinTowers7
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ExperimentalStimulusItem
+  shapeId: B05_TwinTowers7
+  displayName: "B05 \u2014 Torres Desiguais (7 cubos)"
+  family: 1
+  isAppearanceVariantOnly: 0
+  variantSourceId: 
+  geometryDescription: "Base quadrada 2\xD72 com duas torres adjacentes de alturas
+    distintas (3 e 2) em bloco 2\xD73\xD72."
+  componentCount: 7
+  gridCells:
+  - {x: 0, y: 0, z: 0}
+  - {x: 1, y: 0, z: 0}
+  - {x: 0, y: 0, z: 1}
+  - {x: 1, y: 0, z: 1}
+  - {x: 0, y: 1, z: 0}
+  - {x: 0, y: 2, z: 0}
+  - {x: 1, y: 1, z: 0}
+  referenceMesh: {fileID: 4300000, guid: 5383e08a43083db4a989e3ec61e4e750, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: cb8452131ade47c4eaabd722ca87b8e9, type: 2}
+  prefab: {fileID: 8930592769189586402, guid: 2e2b7caa35b2a5640b47006949cbfcd0, type: 3}
+  framingRadius: 1.9768203
+  validationStatus: 1
+  properSymmetryCount: 1
+  minInertiaGapRatio: 0.11923614
+  minMirrorHausdorffNormalized: 0.30458167
+  minCrossShapeHausdorffNormalized: 0.29267994
+  nearestShapeId: A05_DoubleTurn6
+  minSilhouetteFillRatio: 0.67218375
+  maxSilhouetteFillRatio: 0.78568035
+  occlusionRiskNote: "Boa legibilidade espacial nas 6 poses de refer\xEAncia (densidade
+    projetada m\xE1x. 3,3)."
+  silhouetteAmbiguityNote: "Silhueta est\xE1vel e proporcional nas poses avaliadas
+    (fill 0,67\u20130,79)."
+  experimentalCaveat: "Prot\xF3tipo experimental E1-E2; n\xE3o validado psicometricamente
+    nem integrado ao cat\xE1logo jog\xE1vel."

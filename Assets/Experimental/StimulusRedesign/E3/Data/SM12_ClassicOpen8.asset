@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86533820172b08c4b9a6729ba2237e4b, type: 3}
+  m_Name: SM12_ClassicOpen8
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ShepardMetzlerE3Item
+  shapeId: SM12_ClassicOpen8
+  displayName: "SM12 \u2014 Cl\xE1ssico Aberto (8 cubos)"
+  structuralCategory: Cadeia 8 cubos
+  geometryDescription: Cadeia Shepard-Metzler classica simplificada de 8 cubos com
+    segmentos 3-2-2-2 bem separados no espaco.
+  cells:
+  - {x: 0, y: 0, z: 0}
+  - {x: 1, y: 0, z: 0}
+  - {x: 2, y: 0, z: 0}
+  - {x: 2, y: 1, z: 0}
+  - {x: 2, y: 2, z: 0}
+  - {x: 2, y: 2, z: 1}
+  - {x: 2, y: 2, z: 2}
+  - {x: 1, y: 2, z: 2}
+  cubeCount: 8
+  directionChanges: 3
+  maxBranchDegree: 2
+  maxSegmentLength: 3
+  boundingBoxSize: {x: 3, y: 3, z: 3}
+  isExactChiral: 1
+  properSymmetryOrder: 1
+  canonicalSignature: 0,0,0;0,0,1;0,0,2;0,1,0;0,2,0;1,0,2;1,2,0;2,2,0
+  mirrorCanonicalSignature: 0,0,0;0,0,1;0,0,2;0,1,0;0,2,0;1,0,2;1,2,0;2,0,2
+  referenceMesh: {fileID: 4300000, guid: 0218077e343391249a27c883d839f176, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 7f238d8554fe9d042bf0453090c7ac3d, type: 2}
+  prefab: {fileID: 6180104764628825980, guid: d220060e0d06e984fa01642a532e997b, type: 3}
+  framingRadius: 2.6020508
+  meshCorrespondencePassed: 1
+  maxMeshVertexDeviation: 0
+  acceptablePosesBaseline: 19
+  acceptablePosesRecommended: 19
+  totalEvaluatedPoses: 30
+  meanMinCubeVisibilityRecommended: 0.6289787
+  highlightedPoses:
+  - label: "Aceitavel (NON_MATCH X 90\xB0)"
+    isMirrored: 1
+    axis: {x: 1, y: 0, z: 0}
+    angleDeg: 90
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 1
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.45013398
+    effectiveDisparityDeg: 90
+    flags: 0
+    summary: OK (criterios provisorios atendidos)
+  - label: "Ambigua/Oclusa (NON_MATCH X 225\xB0)"
+    isMirrored: 1
+    axis: {x: 1, y: 0, z: 0}
+    angleDeg: 225
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.03846154
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.497098
+    effectiveDisparityDeg: 134.99998
+    flags: 2
+    summary: Oclusao severa (min=4%)

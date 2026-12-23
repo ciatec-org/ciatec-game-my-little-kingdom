@@ -12,8 +12,13 @@ namespace MeuPequenoReino
         Outline focus;
         bool pointerPressStarted;
         int selectedFrame = -1;
+        int lastSubmittedFrame = -1;
+        int lastMoveFrame = -1;
 
         internal Func<AccessibleButton, MoveDirection, bool> MoveOverride { get; set; }
+        public bool IsKeyboardFocused { get; private set; }
+        internal int LastMoveFrame => lastMoveFrame;
+        internal int LastSubmittedFrame => lastSubmittedFrame;
 
         protected override void OnEnable()
         {
@@ -27,25 +32,44 @@ namespace MeuPequenoReino
             }
 
             base.OnEnable();
+            RefreshFocusVisual(false);
         }
 
         protected override void DoStateTransition(SelectionState state, bool instant)
         {
             base.DoStateTransition(state, instant);
-            bool selected = state == SelectionState.Selected;
+            bool selected = state == SelectionState.Selected || IsSelectedByEventSystem();
+            RefreshFocusVisual(selected);
+        }
+
+        void LateUpdate()
+        {
+            if (!Application.IsPlaying(gameObject))
+                return;
+            bool selected = IsSelectedByEventSystem();
+            if (selected != IsKeyboardFocused)
+                RefreshFocusVisual(selected);
+        }
+
+        bool IsSelectedByEventSystem()
+        {
+            var events = EventSystem.current;
+            return events != null && events.currentSelectedGameObject == gameObject && IsActive() && IsInteractable();
+        }
+
+        void RefreshFocusVisual(bool visible)
+        {
+            IsKeyboardFocused = visible && IsActive() && IsInteractable();
             if (keyboardFocus != null)
-                keyboardFocus.enabled = selected;
+                keyboardFocus.enabled = IsKeyboardFocused;
             if (focus != null)
-                focus.enabled = selected;
+                focus.enabled = IsKeyboardFocused;
         }
 
         protected override void OnDisable()
         {
             CancelPointerPress();
-            if (keyboardFocus != null)
-                keyboardFocus.enabled = false;
-            if (focus != null)
-                focus.enabled = false;
+            RefreshFocusVisual(false);
             base.OnDisable();
         }
 
@@ -53,20 +77,45 @@ namespace MeuPequenoReino
         {
             selectedFrame = Time.frameCount;
             base.OnSelect(eventData);
+            RefreshFocusVisual(IsActive() && IsInteractable());
+        }
+
+        public override void OnDeselect(BaseEventData eventData)
+        {
+            base.OnDeselect(eventData);
+            RefreshFocusVisual(false);
         }
 
         public override void OnSubmit(BaseEventData eventData)
         {
-            // The Input System submits on a press. A press from the frame that assigned
-            // focus must not carry over to a newly shown or newly selected button.
-            if (selectedFrame != Time.frameCount)
-                base.OnSubmit(eventData);
+            // The Input System submits on press. A press from the frame that assigned
+            // focus or already submitted this frame must not carry over.
+            if (!IsActive() || !IsInteractable())
+                return;
+            if (selectedFrame == Time.frameCount || lastSubmittedFrame == Time.frameCount)
+                return;
+
+            lastSubmittedFrame = Time.frameCount;
+            base.OnSubmit(eventData);
+        }
+
+        internal bool TryKeyboardSubmit()
+        {
+            if (!IsActive() || !IsInteractable())
+                return false;
+            if (selectedFrame == Time.frameCount || lastSubmittedFrame == Time.frameCount)
+                return false;
+
+            lastSubmittedFrame = Time.frameCount;
+            onClick.Invoke();
+            return true;
         }
 
         public override void OnMove(AxisEventData eventData)
         {
             if (!IsActive() || !IsInteractable())
                 return;
+            lastMoveFrame = Time.frameCount;
             if (MoveOverride?.Invoke(this, eventData.moveDir) == true)
                 eventData.Use();
             else

@@ -17,44 +17,199 @@ MonoBehaviour:
   requiredPieces: 5
   prerequisite: {fileID: 0}
   opensObservatory: 0
+  stimulusProfile:
+    minComplexityLevel: 2
+    maxComplexityLevel: 3
+    targetTrialCount: 10
+    requiredMatchingPieces: 5
   trials:
-  - model: {fileID: 11400000, guid: e996d9ef764ff1a43a931992af3bf8ef, type: 2}
+  - model: {fileID: 0}
     rotation: 90
-    rotationAxis: {x: 1, y: 0, z: 0}
+    rotationAxis:
+      x: 1
+      y: 0
+      z: 0
     structuralMatch: 1
-  - model: {fileID: 11400000, guid: b82ac1efa3417f341bccc19ab423756b, type: 2}
+    stimulusId: SM_C07_42BDA5
+    presentationConfigId: SM_C07_42BDA5_MATCH_X_090_R0
+    catalogVersion: e4-bank-1.0.0
+    legacyModelIndex: 50
+    referencePresetIndex: 0
+    referenceInitialEuler: {x: 0, y: 0, z: 0}
+    geodesicAngleDeg: 90
+    effectiveDisparityDeg: 90
+    provisionalComplexityLevel: 2
+    referenceMesh: {fileID: 4300000, guid: c6aa0bcb2a605a4479dd42dc318d62f0, type: 2}
+    mirroredMesh: {fileID: 4300000, guid: 1a2dafafcd2bb3c4bbd8b50bbfe1688b, type: 2}
+    framingRadius: 2.7408288
+  - model: {fileID: 0}
     rotation: 90
-    rotationAxis: {x: 1, y: 0, z: 0}
+    rotationAxis:
+      x: 1
+      y: 0
+      z: 0
     structuralMatch: 0
-  - model: {fileID: 11400000, guid: 2865ea57e399fbe4abc6b08db46136af, type: 2}
+    stimulusId: SM_C08_D30F0A
+    presentationConfigId: SM_C08_D30F0A_NON_MATCH_X_090_R1
+    catalogVersion: e4-bank-1.0.0
+    legacyModelIndex: 75
+    referencePresetIndex: 1
+    referenceInitialEuler: {x: 0, y: 90, z: 0}
+    geodesicAngleDeg: 90
+    effectiveDisparityDeg: 90
+    provisionalComplexityLevel: 2
+    referenceMesh: {fileID: 4300000, guid: 8fd91b419a67dbe4bb57bb73e795f49f, type: 2}
+    mirroredMesh: {fileID: 4300000, guid: f9c0ac9a105d240499f70698c9c369fe, type: 2}
+    framingRadius: 3.0494494
+  - model: {fileID: 0}
     rotation: 135
-    rotationAxis: {x: 0, y: 0, z: 1}
+    rotationAxis:
+      x: 0
+      y: 0
+      z: 1
     structuralMatch: 0
-  - model: {fileID: 11400000, guid: ba28d0700d269e045bc580b272b2765e, type: 2}
+    stimulusId: SM_C07_F2699A
+    presentationConfigId: SM_C07_F2699A_NON_MATCH_Z_135_R3
+    catalogVersion: e4-bank-1.0.0
+    legacyModelIndex: 67
+    referencePresetIndex: 3
+    referenceInitialEuler: {x: 0, y: 0, z: 90}
+    geodesicAngleDeg: 135
+    effectiveDisparityDeg: 135
+    provisionalComplexityLevel: 2
+    referenceMesh: {fileID: 4300000, guid: f526c32b8f8bbbe4a8f574267dc58614, type: 2}
+    mirroredMesh: {fileID: 4300000, guid: e0a250a7b82d0f14d879f1f121e90eed, type: 2}
+    framingRadius: 2.5283124
+  - model: {fileID: 0}
     rotation: 135
-    rotationAxis: {x: 0, y: 0, z: 1}
+    rotationAxis:
+      x: 0
+      y: 0
+      z: 1
     structuralMatch: 1
-  - model: {fileID: 11400000, guid: c626d50d2cb9d41479f030f6438bde51, type: 2}
+    stimulusId: SM_C06_EEA80C
+    presentationConfigId: SM_C06_EEA80C_MATCH_Z_135_R1
+    catalogVersion: e4-bank-1.0.0
+    legacyModelIndex: 40
+    referencePresetIndex: 1
+    referenceInitialEuler: {x: 0, y: 90, z: 0}
+    geodesicAngleDeg: 135
+    effectiveDisparityDeg: 135
+    provisionalComplexityLevel: 2
+    referenceMesh: {fileID: 4300000, guid: 2e0fb350e23344f4f999d3bcd583523a, type: 2}
+    mirroredMesh: {fileID: 4300000, guid: 1c475b00f1aced945a30dfc0167050c2, type: 2}
+    framingRadius: 2.37
+  - model: {fileID: 0}
     rotation: 180
-    rotationAxis: {x: 0, y: 1, z: 0}
+    rotationAxis:
+      x: 0
+      y: 1
+      z: 0
     structuralMatch: 0
-  - model: {fileID: 11400000, guid: 7683c35da38075a4fb59d181c8b98456, type: 2}
+    stimulusId: SM_C07_77B8A3
+    presentationConfigId: SM_C07_77B8A3_NON_MATCH_Y_180_R0
+    catalogVersion: e4-bank-1.0.0
+    legacyModelIndex: 57
+    referencePresetIndex: 0
+    referenceInitialEuler: {x: 0, y: 0, z: 0}
+    geodesicAngleDeg: 180
+    effectiveDisparityDeg: 180
+    provisionalComplexityLevel: 2
+    referenceMesh: {fileID: 4300000, guid: 2b217e1143bed6840a90292d69e163df, type: 2}
+    mirroredMesh: {fileID: 4300000, guid: 28c5adf49376ed447aa5618c463adf31, type: 2}
+    framingRadius: 2.7408288
+  - model: {fileID: 0}
     rotation: 180
-    rotationAxis: {x: 0, y: 1, z: 0}
+    rotationAxis:
+      x: 0
+      y: 1
+      z: 0
     structuralMatch: 1
-  - model: {fileID: 11400000, guid: 589647bca50a6d145ac7f62f13d4ba9c, type: 2}
+    stimulusId: SM_C08_8B003E
+    presentationConfigId: SM_C08_8B003E_MATCH_Y_180_R0
+    catalogVersion: e4-bank-1.0.0
+    legacyModelIndex: 135
+    referencePresetIndex: 0
+    referenceInitialEuler: {x: 0, y: 0, z: 0}
+    geodesicAngleDeg: 180
+    effectiveDisparityDeg: 180
+    provisionalComplexityLevel: 3
+    referenceMesh: {fileID: 4300000, guid: 75716bf13f7ec834096c64ca86f2e790, type: 2}
+    mirroredMesh: {fileID: 4300000, guid: cc449283803cfce42bffa28f247d0363, type: 2}
+    framingRadius: 3.1612878
+  - model: {fileID: 0}
     rotation: 225
-    rotationAxis: {x: 1, y: 0, z: 0}
+    rotationAxis:
+      x: 1
+      y: 0
+      z: 0
     structuralMatch: 0
-  - model: {fileID: 11400000, guid: 5cc878ec3123e2c4aa4b2493a17fd478, type: 2}
+    stimulusId: SM_C07_750BFE
+    presentationConfigId: SM_C07_750BFE_NON_MATCH_X_225_R3
+    catalogVersion: e4-bank-1.0.0
+    legacyModelIndex: 56
+    referencePresetIndex: 3
+    referenceInitialEuler: {x: 0, y: 0, z: 90}
+    geodesicAngleDeg: 134.99998
+    effectiveDisparityDeg: 134.99998
+    provisionalComplexityLevel: 2
+    referenceMesh: {fileID: 4300000, guid: bf34810a4dee918489f667002eaf2201, type: 2}
+    mirroredMesh: {fileID: 4300000, guid: 0b5f4d318969c26489aa4617f99fdf8a, type: 2}
+    framingRadius: 2.5283124
+  - model: {fileID: 0}
     rotation: 225
-    rotationAxis: {x: 1, y: 0, z: 0}
+    rotationAxis:
+      x: 1
+      y: 0
+      z: 0
     structuralMatch: 1
-  - model: {fileID: 11400000, guid: 4f1fcc1f7630f8f41a4ecdc79481d4f5, type: 2}
+    stimulusId: SM_C08_28E062
+    presentationConfigId: SM_C08_28E062_MATCH_X_225_R0
+    catalogVersion: e4-bank-1.0.0
+    legacyModelIndex: 71
+    referencePresetIndex: 0
+    referenceInitialEuler: {x: 0, y: 0, z: 0}
+    geodesicAngleDeg: 134.99998
+    effectiveDisparityDeg: 134.99998
+    provisionalComplexityLevel: 2
+    referenceMesh: {fileID: 4300000, guid: 36a876a537666284fa3e540915af71bc, type: 2}
+    mirroredMesh: {fileID: 4300000, guid: 4eabd4f1bc58e084a97badf88d231207, type: 2}
+    framingRadius: 2.7408288
+  - model: {fileID: 0}
     rotation: 45
-    rotationAxis: {x: 0, y: 0, z: 1}
+    rotationAxis:
+      x: 0
+      y: 0
+      z: 1
     structuralMatch: 0
-  - model: {fileID: 11400000, guid: 661a626eae7490049b6a408ce28461b4, type: 2}
+    stimulusId: SM_C08_45E8C2
+    presentationConfigId: SM_C08_45E8C2_NON_MATCH_Z_045_R2
+    catalogVersion: e4-bank-1.0.0
+    legacyModelIndex: 129
+    referencePresetIndex: 2
+    referenceInitialEuler: {x: 90, y: 0, z: 0}
+    geodesicAngleDeg: 45.000008
+    effectiveDisparityDeg: 45.000008
+    provisionalComplexityLevel: 3
+    referenceMesh: {fileID: 4300000, guid: 476d7ad74cc6788439c4c380f0584513, type: 2}
+    mirroredMesh: {fileID: 4300000, guid: a03a8b66c1424d442a443894d561bbf4, type: 2}
+    framingRadius: 3.0494494
+  - model: {fileID: 0}
     rotation: 45
-    rotationAxis: {x: 0, y: 0, z: 1}
+    rotationAxis:
+      x: 0
+      y: 0
+      z: 1
     structuralMatch: 1
+    stimulusId: SM_C08_9C1D54
+    presentationConfigId: SM_C08_9C1D54_MATCH_Z_045_R2
+    catalogVersion: e4-bank-1.0.0
+    legacyModelIndex: 137
+    referencePresetIndex: 2
+    referenceInitialEuler: {x: 90, y: 0, z: 0}
+    geodesicAngleDeg: 45.000008
+    effectiveDisparityDeg: 45.000008
+    provisionalComplexityLevel: 3
+    referenceMesh: {fileID: 4300000, guid: 114dde34d51acad4a87cb0ee745f217a, type: 2}
+    mirroredMesh: {fileID: 4300000, guid: 9581ce630b178bf44b42b51adc2e549d, type: 2}
+    framingRadius: 2.7408288

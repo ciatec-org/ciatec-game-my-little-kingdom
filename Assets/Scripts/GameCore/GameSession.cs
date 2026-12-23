@@ -36,6 +36,20 @@ namespace MeuPequenoReino.Core
         public double TotalPoints { get; private set; }
         public int CompletedBuildings { get; private set; }
         public bool Complete => CompletedBuildings == built.Length;
+        /// <summary>Whether the narrative introductory tutorial house has been constructed, separated from measured buildings and future residential slots.</summary>
+        public bool InitialTutorialHouseBuilt { get; private set; }
+        /// <summary>Whether village exploration is unlocked (after constructing the initial tutorial house or any building).</summary>
+        public bool VillageUnlocked => InitialTutorialHouseBuilt || CompletedBuildings > 0;
+        /// <summary>
+        /// Total constructions completed by the player in this session: the introductory First House (when built)
+        /// plus every newly completed functional building. Independent of accuracy, score, streak, and pre-existing scenery.
+        /// </summary>
+        public int TotalCompletedConstructions => CompletedBuildings + (InitialTutorialHouseBuilt ? 1 : 0);
+        /// <summary>
+        /// Kingdom population derived strictly from completed constructions (1 inhabitant per newly completed building,
+        /// including the introductory First House; 0 before any construction is completed).
+        /// </summary>
+        public int Population => TotalCompletedConstructions;
 
         public GameSession(BuildingRules[] buildings, ScoringRules scoring = null)
         {
@@ -51,6 +65,15 @@ namespace MeuPequenoReino.Core
 
         public bool IsBuilt(int index) => index >= 0 && index < built.Length && built[index];
         public int Pieces(int index) => pieces[index];
+
+        /// <summary>Idempotently constructs the initial tutorial house without awarding trial points, streaks, or measured building counts.</summary>
+        public bool TryCompleteInitialTutorialHouse()
+        {
+            if (InitialTutorialHouseBuilt)
+                return false;
+            InitialTutorialHouseBuilt = true;
+            return true;
+        }
         public bool IsUnlocked(int index)
         {
             if (index < 0 || index >= built.Length)

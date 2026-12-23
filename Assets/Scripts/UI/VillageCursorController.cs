@@ -51,11 +51,13 @@ namespace MeuPequenoReino
 
         private void OnEnable() => UpdateCursor(arrowCursor);
 
+        internal System.Func<bool> ReadFocused { get; set; } = () => Application.isFocused;
+
         private void LateUpdate()
         {
             var events = EventSystem.current;
             var mouse = Mouse.current;
-            if (!Application.isFocused || events == null || mouse == null)
+            if (!ReadFocused() || events == null || mouse == null)
             {
                 UpdateCursor(null);
                 return;
