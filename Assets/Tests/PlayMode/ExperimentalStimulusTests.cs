@@ -195,6 +195,24 @@ namespace MeuPequenoReino.Tests.PlayMode
                     Assert.AreEqual(DeterministicStimulusSelector.TrainingPartition, id.datasetPartition, "Gameplay must never expose HELDOUT_ASSESSMENT.");
                     Assert.AreEqual(1, id.properSymmetryOrder);
                     Assert.IsTrue(usableMap.TryGetValue(s1.PresentationConfigId, out var cfg) && cfg.accepted && cfg.matchedPairAccepted);
+
+                    // Final schema 2.0 traceability invariant: (model_id, condition, rotation_axis, rotation_angle_degrees)
+                    // must identify the exact bank presentation configuration (including reference orientation preset) unambiguously.
+                    Assert.GreaterOrEqual(s1.LegacyModelIndex, 0);
+                    Assert.Less(s1.LegacyModelIndex, bank.identities.Length);
+                    Assert.AreEqual(s1.StimulusId, bank.identities[s1.LegacyModelIndex].stimulusId,
+                        $"model_id={s1.LegacyModelIndex} must index {s1.StimulusId} in ShepardMetzlerStimulusBank.identities.");
+                    var bankMatches = bank.usableConfigurations
+                        .Where(c => c.stimulusId == s1.StimulusId &&
+                            c.isMirrored == !s1.StructuralMatch &&
+                            c.rotationAxisLabel == s1.RotationAxisLabel &&
+                            Mathf.Abs(c.nominalAngleDeg - s1.NominalAngleDeg) < 0.5f)
+                        .ToList();
+                    Assert.AreEqual(1, bankMatches.Count,
+                        $"Ambiguous bank lookup for {kingdom.buildings[b].id}[{t}] ({s1.LegacyModelIndex}, {s1.StructuralMatch}, {s1.RotationAxisLabel}, {s1.NominalAngleDeg}).");
+                    Assert.AreEqual(s1.PresentationConfigId, bankMatches[0].configId);
+                    Assert.AreEqual(s1.ReferencePresetIndex, bankMatches[0].refPresetIndex);
+
                     if (Mathf.Abs(s1.NominalAngleDeg - 225f) < 0.5f)
                         Assert.AreEqual(135f, s1.EffectiveDisparityDeg, 0.5f, "Nominal 225 deg must track 135 deg principal geodesic disparity.");
                     totalTrials++;

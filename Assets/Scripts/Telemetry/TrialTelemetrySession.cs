@@ -27,14 +27,7 @@ namespace MeuPequenoReino.Telemetry
         }
 
         public void BeginTrial(string buildingId, int candidateIndex, int modelId, bool structuralMatch, float rotation,
-            string rotationAxis, double now) =>
-            BeginTrial(buildingId, candidateIndex, modelId, structuralMatch, rotation, rotationAxis, now,
-                string.Empty, string.Empty, string.Empty, 0, rotation, 0);
-
-        public void BeginTrial(string buildingId, int candidateIndex, int modelId, bool structuralMatch, float rotation,
-            string rotationAxis, double now,
-            string catalogVersion, string stimulusId, string presentationConfigId,
-            int referenceOrientationPreset, float effectiveDisparityDegrees, int provisionalComplexityLevel)
+            string rotationAxis, double now)
         {
             if (ended)
                 return;
@@ -52,12 +45,6 @@ namespace MeuPequenoReino.Telemetry
                 rotation_angle_degrees = rotation,
                 rotation_axis = rotationAxis,
                 expected_answer = Answer(structuralMatch),
-                stimulus_catalog_version = catalogVersion ?? string.Empty,
-                stimulus_id = stimulusId ?? string.Empty,
-                presentation_config_id = presentationConfigId ?? string.Empty,
-                reference_orientation_preset = referenceOrientationPreset,
-                effective_disparity_degrees = effectiveDisparityDegrees,
-                provisional_complexity_level = provisionalComplexityLevel,
                 status = "in_progress"
             };
             record.trials.Add(activeTrial);

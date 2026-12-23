@@ -37,15 +37,18 @@ public static class TrialTelemetryChecks
         string root = Path.Combine(Path.GetTempPath(), "MPR-Telemetry-" + Guid.NewGuid().ToString("N"));
         try
         {
-            // Verify historical 1.0 session file in Telemetry/ is never silently migrated or modified when creating a 2.0 session
+            // Verify historical 1.0 and experimental pre-release 2.0 session files in Telemetry/ are never rewritten when creating a final 2.0 session
             string telemetryDir = Path.Combine(root, "Telemetry");
             Directory.CreateDirectory(telemetryDir);
             string legacyPath = Path.Combine(telemetryDir, "session_legacy10fixture.json");
             const string legacyJson = "{\n  \"schema_version\": \"1.0\",\n  \"session_id\": \"legacy10fixture\",\n  \"game_version\": \"1.0-legacy\",\n  \"started_at_utc\": \"2026-11-26T12:00:00.0000000Z\",\n  \"trials\": []\n}\n";
             File.WriteAllText(legacyPath, legacyJson);
+            string preRelease20Path = Path.Combine(telemetryDir, "session_prerelease20fixture.json");
+            const string preRelease20Json = "{\n  \"schema_version\": \"2.0\",\n  \"session_id\": \"prerelease20fixture\",\n  \"game_version\": \"1.0-prerelease\",\n  \"started_at_utc\": \"2026-12-21T22:00:00.0000000Z\",\n  \"trials\": [{\"stimulus_catalog_version\": \"e4-bank-1.0.0\", \"stimulus_id\": \"SM_C05_118BD2\"}]\n}\n";
+            File.WriteAllText(preRelease20Path, preRelease20Json);
 
             var session = new TrialTelemetrySession("synthetic-test", root);
-            string file = SessionFiles(root).Single(p => !string.Equals(Path.GetFileName(p), "session_legacy10fixture.json", StringComparison.Ordinal));
+            string file = SessionFiles(root).Single(p => p != legacyPath && p != preRelease20Path);
             var initial = Read(file);
             Check(initial.schema_version == TelemetrySessionRecord.CurrentSchemaVersion && initial.schema_version == "2.0" &&
                 initial.game_version == "synthetic-test" &&
@@ -53,13 +56,20 @@ public static class TrialTelemetryChecks
                 DateTime.TryParseExact(initial.started_at_utc, "O", CultureInfo.InvariantCulture,
                     DateTimeStyles.RoundtripKind, out var started) && started.Kind == DateTimeKind.Utc &&
                 initial.trials.Count == 0 && Path.GetFileName(file) == $"session_{initial.session_id}.json" &&
-                File.ReadAllText(legacyPath) == legacyJson,
-                "Cria JSON de sessão schema 2.0 com metadados, GUID e data UTC preservando arquivos históricos 1.0 intactos.", report);
+                File.ReadAllText(legacyPath) == legacyJson && File.ReadAllText(preRelease20Path) == preRelease20Json,
+                "Cria JSON de sessão schema 2.0 final preservando arquivos históricos 1.0 e pré-lançamento 2.0 intactos.", report);
 
             session.BeginTrial("synthetic-building", 0, 7, false, 135, "Z", 1);
+            string rawTrialJson = File.ReadAllText(file);
             var revealed = Read(file).trials.Single();
-            Check(revealed.trial_index == 1 && revealed.candidate_index == 0 && IsOpen(revealed),
-                "A revelação grava a primeira posição e o início em UTC, com fim vazio.", report);
+            Check(revealed.trial_index == 1 && revealed.candidate_index == 0 && IsOpen(revealed) &&
+                !rawTrialJson.Contains("stimulus_catalog_version", StringComparison.Ordinal) &&
+                !rawTrialJson.Contains("stimulus_id", StringComparison.Ordinal) &&
+                !rawTrialJson.Contains("presentation_config_id", StringComparison.Ordinal) &&
+                !rawTrialJson.Contains("reference_orientation_preset", StringComparison.Ordinal) &&
+                !rawTrialJson.Contains("effective_disparity_degrees", StringComparison.Ordinal) &&
+                !rawTrialJson.Contains("provisional_complexity_level", StringComparison.Ordinal),
+                "A revelação grava o contrato 2.0 final sem os 6 campos aditivos removidos.", report);
             session.RecordAttempt(true, false, 4.350, ScoringRules.Default.Evaluate(0, false));
             var first = Read(file).trials.Single();
             Check(IsOpen(first) && first.trial_id == revealed.trial_id && first.started_at_utc == revealed.started_at_utc &&
@@ -125,11 +135,12 @@ public static class TrialTelemetryChecks
                 "Segunda peça tem índice local 1 e índice de sessão 2.", report);
             previous = File.ReadAllText(file);
             var newer = new TrialTelemetrySession("synthetic-test", root);
-            string newFile = SessionFiles(root).Single(path => path != file && path != legacyPath);
+            string newFile = SessionFiles(root).Single(path => path != file && path != legacyPath && path != preRelease20Path);
             Check(Read(newFile).session_id != initial.session_id && Read(newFile).schema_version == "2.0" &&
                 File.ReadAllText(file) == previous && File.ReadAllText(legacyPath) == legacyJson &&
+                File.ReadAllText(preRelease20Path) == preRelease20Json &&
                 Read(file).trials.Last().status == "in_progress",
-                "Outra execução deixa o snapshot parcial anterior e arquivos históricos 1.0 intactos.", report);
+                "Outra execução deixa o snapshot parcial anterior e arquivos históricos 1.0/pré-2.0 intactos.", report);
             newer.End(21);
             session.End(22);
             var ended = Read(file).trials;
@@ -442,17 +453,30 @@ public static class TrialTelemetryChecks
         if (app.SessionResolvedTrials != null)
         {
             var spec = app.SessionResolvedTrials[session.CurrentBuilding][session.CandidateIndex];
+            var bank = app.definition.stimulusBank;
+            bool uniqueInBank = false;
+            if (bank != null && record.model_id >= 0 && record.model_id < bank.identities.Length)
+            {
+                string sid = bank.identities[record.model_id].stimulusId;
+                bool expectMirrored = record.condition == "mirrored_rotated";
+                var matches = bank.usableConfigurations
+                    .Where(c => c.stimulusId == sid &&
+                        c.isMirrored == expectMirrored &&
+                        c.rotationAxisLabel == record.rotation_axis &&
+                        Mathf.Abs(c.nominalAngleDeg - record.rotation_angle_degrees) < 0.5f)
+                    .ToList();
+                uniqueInBank = matches.Count == 1 &&
+                    matches[0].configId == spec.PresentationConfigId &&
+                    matches[0].refPresetIndex == spec.ReferencePresetIndex;
+            }
             Check(Guid.TryParseExact(record.trial_id, "N", out _) && record.trial_index == index &&
                 record.building_id == app.definition.buildings[session.CurrentBuilding].id &&
                 record.candidate_index == session.CandidateIndex &&
                 record.model_id == spec.LegacyModelIndex && record.rotation_angle_degrees == spec.NominalAngleDeg &&
                 record.rotation_axis == spec.RotationAxisLabel && record.condition == (spec.StructuralMatch ? "rotated" : "mirrored_rotated") &&
                 record.expected_answer == (session.IsCorrect(true) ? "SERVE" : "NAO_SERVE") &&
-                record.stimulus_id == spec.StimulusId && record.presentation_config_id == spec.PresentationConfigId &&
-                record.stimulus_catalog_version == spec.CatalogVersion &&
-                Mathf.Abs(record.effective_disparity_degrees - spec.EffectiveDisparityDeg) < 0.5f &&
-                record.provisional_complexity_level == spec.ProvisionalComplexityLevel,
-                $"Trial {index} corresponde à configuração real do banco E4/E5.");
+                uniqueInBank,
+                $"Trial {index} corresponde univocamente à configuração real do banco e4-bank-1.0.0 via (model_id, condition, axis, angle).");
             return;
         }
 

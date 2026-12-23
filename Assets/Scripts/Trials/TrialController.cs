@@ -214,21 +214,14 @@ namespace MeuPequenoReino
                 {
                     telemetry.BeginTrial(kingdom.buildings[session.CurrentBuilding].id, session.CandidateIndex,
                         spec.LegacyModelIndex, spec.StructuralMatch, spec.NominalAngleDeg, spec.RotationAxisLabel,
-                        ReadTiming().Now,
-                        spec.CatalogVersion, spec.StimulusId, spec.PresentationConfigId,
-                        spec.ReferencePresetIndex, spec.EffectiveDisparityDeg, spec.ProvisionalComplexityLevel);
+                        ReadTiming().Now);
                 }
                 else
                 {
                     var trial = kingdom.GetTrial(session);
-                    float effDeg = trial.effectiveDisparityDeg > 0.1f
-                        ? trial.effectiveDisparityDeg
-                        : Quaternion.Angle(Quaternion.identity, Quaternion.AngleAxis(trial.rotation, ToUnityAxis(trial.rotationAxis)));
                     telemetry.BeginTrial(kingdom.buildings[session.CurrentBuilding].id, session.CandidateIndex,
                         trial.EffectiveModelId, trial.structuralMatch, trial.rotation, AxisName(ToUnityAxis(trial.rotationAxis)),
-                        ReadTiming().Now,
-                        trial.catalogVersion, trial.stimulusId, trial.presentationConfigId,
-                        trial.referencePresetIndex, effDeg, trial.provisionalComplexityLevel);
+                        ReadTiming().Now);
                 }
             }
             LastStimulusRevealTime = ReadTiming().Now;
