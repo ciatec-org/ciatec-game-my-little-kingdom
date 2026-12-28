@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ecd461cf6360ca499f6d4e6187a881f, type: 3}
+  m_Name: E03_BranchTrunk
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ExperimentalStimulusItem
+  shapeId: E03_BranchTrunk
+  displayName: "E03 \u2014 Tronco Ramificado"
+  family: 4
+  isAppearanceVariantOnly: 0
+  variantSourceId: 
+  geometryDescription: "Cilindro central com dois bra\xE7os perpendiculares em alturas
+    distintas e extens\xE3o obl\xEDqua."
+  componentCount: 8
+  gridCells: []
+  referenceMesh: {fileID: 4300000, guid: b7a5a831263426b4fbad705294d8c032, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: a61632453952b2f4684629cb494b6c84, type: 2}
+  prefab: {fileID: 1706165626902666908, guid: 65f009a6a107d6a4f87e392f3d28c063, type: 3}
+  framingRadius: 1.9988486
+  validationStatus: 2
+  properSymmetryCount: 1
+  minInertiaGapRatio: 0.20955168
+  minMirrorHausdorffNormalized: 0.3090654
+  minCrossShapeHausdorffNormalized: 0.3108742
+  nearestShapeId: C03_SteppedBastion
+  minSilhouetteFillRatio: 0.5655701
+  maxSilhouetteFillRatio: 0.75882506
+  occlusionRiskNote: "Boa legibilidade espacial nas 6 poses de refer\xEAncia (densidade
+    projetada m\xE1x. 4,6)."
+  silhouetteAmbiguityNote: "Silhueta est\xE1vel e proporcional nas poses avaliadas
+    (fill 0,57\u20130,76)."
+  experimentalCaveat: "Prot\xF3tipo experimental E1-E2; n\xE3o validado psicometricamente
+    nem integrado ao cat\xE1logo jog\xE1vel."

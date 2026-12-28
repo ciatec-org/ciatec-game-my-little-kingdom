@@ -1,0 +1,227 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96b502c62fd5add4f98d051170f716e9, type: 3}
+  m_Name: VillagerCatalog
+  m_EditorClassIdentifier: Game::MeuPequenoReino.VillagerCatalog
+  basePaletteMaterial: {fileID: 2100000, guid: 01590b4314501ff4883d9bc6b60e6b30, type: 2}
+  bodyFrames:
+  - {fileID: -3043650736491560655, guid: ed449cd4d134cce4bba1de70548dbaf5, type: 3}
+  - {fileID: -1573448473076016869, guid: ed449cd4d134cce4bba1de70548dbaf5, type: 3}
+  - {fileID: 115580498154131047, guid: ed449cd4d134cce4bba1de70548dbaf5, type: 3}
+  - {fileID: 1142186481258805464, guid: ed449cd4d134cce4bba1de70548dbaf5, type: 3}
+  faceVariants:
+  - id: protoA_balanced
+    sprite: {fileID: -3550841342033444577, guid: 8b66db391bdf80046bd5d36d8d3e277f, type: 3}
+  - id: protoA_compact
+    sprite: {fileID: 1111278347449632272, guid: 8b66db391bdf80046bd5d36d8d3e277f, type: 3}
+  - id: protoA_gentle
+    sprite: {fileID: -3007260456584044638, guid: 8b66db391bdf80046bd5d36d8d3e277f, type: 3}
+  hairStyles:
+  - id: short_wavy
+    sprite: {fileID: 8788800531511572987, guid: 8a3648e0e84d504499ef808981314c0f, type: 3}
+    isBald: 0
+  - id: long_straight
+    sprite: {fileID: -5722426651582654444, guid: 8a3648e0e84d504499ef808981314c0f, type: 3}
+    isBald: 0
+  - id: short_swept
+    sprite: {fileID: -6822097389772373708, guid: 8a3648e0e84d504499ef808981314c0f, type: 3}
+    isBald: 0
+  - id: curly_afro
+    sprite: {fileID: -405450611330297678, guid: 8a3648e0e84d504499ef808981314c0f, type: 3}
+    isBald: 0
+  - id: short_fade
+    sprite: {fileID: 3960063024014202486, guid: 8a3648e0e84d504499ef808981314c0f, type: 3}
+    isBald: 0
+  - id: curly_bob
+    sprite: {fileID: 8234004759979680341, guid: 8a3648e0e84d504499ef808981314c0f, type: 3}
+    isBald: 0
+  - id: long_braids
+    sprite: {fileID: 1199076108242893440, guid: 8a3648e0e84d504499ef808981314c0f, type: 3}
+    isBald: 0
+  - id: short_parted
+    sprite: {fileID: -7122730148485264675, guid: 8a3648e0e84d504499ef808981314c0f, type: 3}
+    isBald: 0
+  - id: bald
+    sprite: {fileID: 0}
+    isBald: 1
+  garmentStyles:
+  - id: belted_tunic
+    frames:
+    - {fileID: 1116110027415396797, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: 7239713758151264362, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: 6932522767736645605, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: 7280022220767887092, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    useCreamAccent: 1
+  - id: medieval_dress
+    frames:
+    - {fileID: -1381383634523464158, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: 6927802498080780555, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: 9111420356037298223, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: -7804884660479285156, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    useCreamAccent: 0
+  - id: work_apron
+    frames:
+    - {fileID: 3270587861241581924, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: 4062664423908682442, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: -7905373900527053357, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: 4968123264400692551, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    useCreamAccent: 1
+  - id: tunic_trousers
+    frames:
+    - {fileID: 7872291362258207081, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: 3445262741568145313, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: -2706302744591927305, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: 2868724317227719196, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    useCreamAccent: 0
+  - id: vest_dress
+    frames:
+    - {fileID: -3534431691841807832, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: -5594391331780222878, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: -3806852653164298577, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    - {fileID: 8886570677099735950, guid: 2f8d6483c8317c546914a4f30e5888f6, type: 3}
+    useCreamAccent: 1
+  skinPalettes:
+  - id: skin_fair_warm
+    outline: {r: 0.22745098, g: 0.13333334, b: 0.101960786, a: 1}
+    shadow: {r: 0.8392157, g: 0.6509804, b: 0.5411765, a: 1}
+    mid: {r: 0.9490196, g: 0.7921569, b: 0.69803923, a: 1}
+    highlight: {r: 0.9882353, g: 0.8862745, b: 0.8156863, a: 1}
+  - id: skin_light_peach
+    outline: {r: 0.21176471, g: 0.1254902, b: 0.09411765, a: 1}
+    shadow: {r: 0.69803923, g: 0.5019608, b: 0.3764706, a: 1}
+    mid: {r: 0.8392157, g: 0.63529414, b: 0.49411765, a: 1}
+    highlight: {r: 0.9254902, g: 0.7529412, b: 0.61960787, a: 1}
+  - id: skin_tan_olive
+    outline: {r: 0.18039216, g: 0.101960786, b: 0.078431375, a: 1}
+    shadow: {r: 0.53333336, g: 0.34509805, b: 0.23529412, a: 1}
+    mid: {r: 0.6745098, g: 0.4627451, b: 0.32941177, a: 1}
+    highlight: {r: 0.7764706, g: 0.57254905, b: 0.43137255, a: 1}
+  - id: skin_warm_brown
+    outline: {r: 0.14901961, g: 0.078431375, b: 0.0627451, a: 1}
+    shadow: {r: 0.3764706, g: 0.22745098, b: 0.14901961, a: 1}
+    mid: {r: 0.5019608, g: 0.32156864, b: 0.21960784, a: 1}
+    highlight: {r: 0.6039216, g: 0.41568628, b: 0.29803923, a: 1}
+  - id: skin_deep_brown
+    outline: {r: 0.10980392, g: 0.0627451, b: 0.05490196, a: 1}
+    shadow: {r: 0.2509804, g: 0.14901961, b: 0.101960786, a: 1}
+    mid: {r: 0.36078432, g: 0.21960784, b: 0.14901961, a: 1}
+    highlight: {r: 0.4627451, g: 0.30588236, b: 0.21960784, a: 1}
+  - id: skin_ebony_warm
+    outline: {r: 0.09411765, g: 0.05490196, b: 0.047058824, a: 1}
+    shadow: {r: 0.17254902, g: 0.101960786, b: 0.07058824, a: 1}
+    mid: {r: 0.26666668, g: 0.16470589, b: 0.11764706, a: 1}
+    highlight: {r: 0.36078432, g: 0.23529412, b: 0.17254902, a: 1}
+  eyePalettes:
+  - id: eye_dark_brown
+    outline: {r: 0.09411765, g: 0.0627451, b: 0.05490196, a: 1}
+    shadow: {r: 0.22745098, g: 0.14901961, b: 0.101960786, a: 1}
+    mid: {r: 0.3764706, g: 0.2509804, b: 0.16470589, a: 1}
+    highlight: {r: 0.49411765, g: 0.3529412, b: 0.24313726, a: 1}
+  - id: eye_blue
+    outline: {r: 0.078431375, g: 0.09411765, b: 0.13333334, a: 1}
+    shadow: {r: 0.17254902, g: 0.26666668, b: 0.38431373, a: 1}
+    mid: {r: 0.30588236, g: 0.47843137, b: 0.65882355, a: 1}
+    highlight: {r: 0.4392157, g: 0.6117647, b: 0.76862746, a: 1}
+  - id: eye_green
+    outline: {r: 0.08627451, g: 0.11764706, b: 0.078431375, a: 1}
+    shadow: {r: 0.1882353, g: 0.32941177, b: 0.20392157, a: 1}
+    mid: {r: 0.30588236, g: 0.5176471, b: 0.30588236, a: 1}
+    highlight: {r: 0.45490196, g: 0.6431373, b: 0.4392157, a: 1}
+  - id: eye_hazel
+    outline: {r: 0.13333334, g: 0.101960786, b: 0.0627451, a: 1}
+    shadow: {r: 0.36078432, g: 0.28235295, b: 0.14901961, a: 1}
+    mid: {r: 0.5411765, g: 0.4392157, b: 0.22745098, a: 1}
+    highlight: {r: 0.65882355, g: 0.54901963, b: 0.32941177, a: 1}
+  - id: eye_charcoal
+    outline: {r: 0.07058824, g: 0.0627451, b: 0.07058824, a: 1}
+    shadow: {r: 0.13333334, g: 0.11764706, b: 0.13333334, a: 1}
+    mid: {r: 0.21176471, g: 0.19607843, b: 0.21960784, a: 1}
+    highlight: {r: 0.30588236, g: 0.2901961, b: 0.3137255, a: 1}
+  hairPalettes:
+  - id: hair_black
+    outline: {r: 0.078431375, g: 0.0627451, b: 0.0627451, a: 1}
+    shadow: {r: 0.14117648, g: 0.11764706, b: 0.10980392, a: 1}
+    mid: {r: 0.21176471, g: 0.18039216, b: 0.17254902, a: 1}
+    highlight: {r: 0.30588236, g: 0.26666668, b: 0.2509804, a: 1}
+  - id: hair_dark_brown
+    outline: {r: 0.11764706, g: 0.078431375, b: 0.05490196, a: 1}
+    shadow: {r: 0.24313726, g: 0.15686275, b: 0.101960786, a: 1}
+    mid: {r: 0.3529412, g: 0.23529412, b: 0.14901961, a: 1}
+    highlight: {r: 0.47058824, g: 0.32941177, b: 0.21960784, a: 1}
+  - id: hair_chestnut
+    outline: {r: 0.14901961, g: 0.08627451, b: 0.05490196, a: 1}
+    shadow: {r: 0.34509805, g: 0.21176471, b: 0.1254902, a: 1}
+    mid: {r: 0.4862745, g: 0.30588236, b: 0.1882353, a: 1}
+    highlight: {r: 0.61960787, g: 0.42352942, b: 0.28235295, a: 1}
+  - id: hair_golden_blonde
+    outline: {r: 0.22745098, g: 0.14901961, b: 0.07058824, a: 1}
+    shadow: {r: 0.7137255, g: 0.5411765, b: 0.26666668, a: 1}
+    mid: {r: 0.8784314, g: 0.7294118, b: 0.40784314, a: 1}
+    highlight: {r: 0.95686275, g: 0.85490197, b: 0.57254905, a: 1}
+  - id: hair_sandy_blonde
+    outline: {r: 0.20392157, g: 0.15686275, b: 0.09411765, a: 1}
+    shadow: {r: 0.6039216, g: 0.49411765, b: 0.32156864, a: 1}
+    mid: {r: 0.7529412, g: 0.63529414, b: 0.44705883, a: 1}
+    highlight: {r: 0.87058824, g: 0.76862746, b: 0.5882353, a: 1}
+  - id: hair_auburn
+    outline: {r: 0.1882353, g: 0.08627451, b: 0.05490196, a: 1}
+    shadow: {r: 0.4862745, g: 0.20392157, b: 0.10980392, a: 1}
+    mid: {r: 0.65882355, g: 0.30588236, b: 0.16470589, a: 1}
+    highlight: {r: 0.7921569, g: 0.4392157, b: 0.26666668, a: 1}
+  - id: hair_silver_gray
+    outline: {r: 0.18039216, g: 0.17254902, b: 0.18039216, a: 1}
+    shadow: {r: 0.4392157, g: 0.43137255, b: 0.44705883, a: 1}
+    mid: {r: 0.6117647, g: 0.6039216, b: 0.627451, a: 1}
+    highlight: {r: 0.76862746, g: 0.7607843, b: 0.78431374, a: 1}
+  garmentPalettes:
+  - id: garment_slate_blue
+    outline: {r: 0.13333334, g: 0.16470589, b: 0.21176471, a: 1}
+    shadow: {r: 0.28235295, g: 0.3764706, b: 0.4862745, a: 1}
+    mid: {r: 0.40784314, g: 0.5254902, b: 0.6431373, a: 1}
+    highlight: {r: 0.54901963, g: 0.65882355, b: 0.7607843, a: 1}
+  - id: garment_forest_green
+    outline: {r: 0.1254902, g: 0.18039216, b: 0.1254902, a: 1}
+    shadow: {r: 0.26666668, g: 0.40784314, b: 0.26666668, a: 1}
+    mid: {r: 0.4, g: 0.5568628, b: 0.3764706, a: 1}
+    highlight: {r: 0.5411765, g: 0.68235296, b: 0.5019608, a: 1}
+  - id: garment_warm_ochre
+    outline: {r: 0.21176471, g: 0.15686275, b: 0.08627451, a: 1}
+    shadow: {r: 0.5647059, g: 0.42352942, b: 0.20392157, a: 1}
+    mid: {r: 0.7372549, g: 0.5803922, b: 0.30588236, a: 1}
+    highlight: {r: 0.85490197, g: 0.7137255, b: 0.4392157, a: 1}
+  - id: garment_terracotta_rust
+    outline: {r: 0.21176471, g: 0.10980392, b: 0.09411765, a: 1}
+    shadow: {r: 0.5019608, g: 0.2509804, b: 0.20392157, a: 1}
+    mid: {r: 0.6509804, g: 0.3529412, b: 0.2901961, a: 1}
+    highlight: {r: 0.76862746, g: 0.47843137, b: 0.41568628, a: 1}
+  - id: garment_muted_plum
+    outline: {r: 0.1882353, g: 0.11764706, b: 0.16470589, a: 1}
+    shadow: {r: 0.4, g: 0.24313726, b: 0.32941177, a: 1}
+    mid: {r: 0.5411765, g: 0.34509805, b: 0.44705883, a: 1}
+    highlight: {r: 0.6745098, g: 0.47058824, b: 0.57254905, a: 1}
+  - id: garment_warm_stone
+    outline: {r: 0.17254902, g: 0.14901961, b: 0.1254902, a: 1}
+    shadow: {r: 0.40784314, g: 0.36078432, b: 0.30588236, a: 1}
+    mid: {r: 0.54901963, g: 0.49411765, b: 0.43137255, a: 1}
+    highlight: {r: 0.68235296, g: 0.627451, b: 0.5647059, a: 1}
+  leatherAccent:
+    id: accent_leather
+    outline: {r: 0.13333334, g: 0.09411765, b: 0.07058824, a: 1}
+    shadow: {r: 0.29803923, g: 0.21176471, b: 0.14901961, a: 1}
+    mid: {r: 0.41568628, g: 0.30588236, b: 0.21960784, a: 1}
+    highlight: {r: 0.53333336, g: 0.41568628, b: 0.30588236, a: 1}
+  creamAccent:
+    id: accent_cream
+    outline: {r: 0.21176471, g: 0.18039216, b: 0.14901961, a: 1}
+    shadow: {r: 0.6901961, g: 0.63529414, b: 0.5647059, a: 1}
+    mid: {r: 0.87058824, g: 0.8235294, b: 0.7529412, a: 1}
+    highlight: {r: 0.95686275, g: 0.93333334, b: 0.8784314, a: 1}

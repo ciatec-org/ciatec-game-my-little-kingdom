@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ecd461cf6360ca499f6d4e6187a881f, type: 3}
+  m_Name: E04_HelixNodes
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ExperimentalStimulusItem
+  shapeId: E04_HelixNodes
+  displayName: "E04 \u2014 H\xE9lice de N\xF3s"
+  family: 4
+  isAppearanceVariantOnly: 0
+  variantSourceId: 
+  geometryDescription: "Cadeia helicoidal 3D de cinco esferas uniformes e quatro
+    conectores cil\xEDndricos inclinados."
+  componentCount: 9
+  gridCells: []
+  referenceMesh: {fileID: 4300000, guid: 1d5d935b9471e114ab4bf37771f43152, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: ef28b33fb854b2a429ec1e5c02e4ddc9, type: 2}
+  prefab: {fileID: 2190286632438005150, guid: 95aa96910fd41994db2e9de55df4e04d, type: 3}
+  framingRadius: 2.0148222
+  validationStatus: 2
+  properSymmetryCount: 1
+  minInertiaGapRatio: 0.4418509
+  minMirrorHausdorffNormalized: 0.40591365
+  minCrossShapeHausdorffNormalized: 0.34959325
+  nearestShapeId: D05_TrapezoidStep
+  minSilhouetteFillRatio: 0.63347846
+  maxSilhouetteFillRatio: 0.7266863
+  occlusionRiskNote: "Boa legibilidade espacial nas 6 poses de refer\xEAncia (densidade
+    projetada m\xE1x. 4,7)."
+  silhouetteAmbiguityNote: "Silhueta est\xE1vel e proporcional nas poses avaliadas
+    (fill 0,63\u20130,73)."
+  experimentalCaveat: "Prot\xF3tipo experimental E1-E2; n\xE3o validado psicometricamente
+    nem integrado ao cat\xE1logo jog\xE1vel."

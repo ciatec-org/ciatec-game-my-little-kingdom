@@ -20,12 +20,17 @@ public static class VillageInteractionChecks
     static Keyboard keyboard;
     static Vector2 start, drag;
     static Vector3 cameraStart;
-    static VillagePrototype.Patrol[] walkers, animals;
+    static VillagePrototype.Patrol[] walkers;
+    static Transform[] animalRoots;
+    static SpriteRenderer[] animalPictures;
     static Vector3[] walkerPositions;
     static float zoomStart;
     static Vector3[] animalPositions;
     static Sprite[] animalFrames;
     static double nextTick, stageStarted;
+    static bool savedInputSettings;
+    static InputSettings.BackgroundBehavior previousBackground;
+    static InputSettings.EditorInputBehaviorInPlayMode previousEditorInput;
     static VillageInteractionChecks()
     {
         Install();
@@ -130,6 +135,15 @@ public static class VillageInteractionChecks
                 app.ShowVillage();
                 Check(world.GetComponentsInChildren<Canvas>(true).All(c => c.worldCamera == world.cameraDrag.mapCamera),
                     "World-space UI uses the authored scene camera");
+                if (!savedInputSettings)
+                {
+                    previousBackground = InputSystem.settings.backgroundBehavior;
+                    previousEditorInput = InputSystem.settings.editorInputBehaviorInPlayMode;
+                    savedInputSettings = true;
+                }
+                InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+                InputSystem.settings.editorInputBehaviorInPlayMode =
+                    InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
                 mouse = InputSystem.AddDevice<Mouse>("KingdomTestMouse");
                 mouse.MakeCurrent();
                 keyboard = InputSystem.AddDevice<Keyboard>("KingdomTestKeyboard");
@@ -139,10 +153,21 @@ public static class VillageInteractionChecks
                 drag = start + new Vector2(120, 0);
                 var activePatrols = world.Composition.Patrols.Where(p => p.actor != null && p.actor.gameObject.activeInHierarchy).ToArray();
                 walkers = activePatrols.Where(p => !p.animal).ToArray();
-                animals = activePatrols.Where(p => p.animal).ToArray();
+                var ecosystem = world.Composition.AnimalEcosystem;
+                if (ecosystem != null && ecosystem.ReplaceLegacyAnimalPatrols)
+                {
+                    animalRoots = ecosystem.Agents.Where(a => a.IsActive).Select(a => a.Root).ToArray();
+                    animalPictures = animalRoots.Select(root => root.GetComponentInChildren<SpriteRenderer>()).ToArray();
+                }
+                else
+                {
+                    var animals = activePatrols.Where(p => p.animal).ToArray();
+                    animalRoots = animals.Select(a => a.actor).ToArray();
+                    animalPictures = animals.Select(a => a.picture).ToArray();
+                }
                 walkerPositions = walkers.Select(v => v.actor.position).ToArray();
-                animalPositions = animals.Select(a => a.actor.position).ToArray();
-                animalFrames = animals.Select(a => a.picture.sprite).ToArray();
+                animalPositions = animalRoots.Select(root => root.position).ToArray();
+                animalFrames = animalPictures.Select(picture => picture.sprite).ToArray();
                 State(start, true);
                 Stage(2);
             }
@@ -194,9 +219,9 @@ public static class VillageInteractionChecks
                 Check(world.cameraDrag.mapCamera.orthographicSize < zoomStart, "Synthetic wheel zooms the playable village");
                 Check(walkers.Where((v, i) => Vector3.Distance(v.actor.position, walkerPositions[i]) > .01f).Any(),
                     "Authored residents move in the player loop");
-                Check(animals.Where((a, i) => Vector3.Distance(a.actor.position, animalPositions[i]) > .01f).Any(),
+                Check(animalRoots.Where((root, i) => root != null && Vector3.Distance(root.position, animalPositions[i]) > .01f).Any(),
                     "Authored animals patrol their habitats");
-                Check(animals.Where((a, i) => a.picture.sprite != animalFrames[i]).Any(), "Animal animation frames advance");
+                Check(animalPictures.Where((picture, i) => picture != null && picture.sprite != animalFrames[i]).Any(), "Animal animation frames advance");
                 Check(EventSystem.current == null || !EventSystem.current.sendNavigationEvents,
                     "Village camera suspends UI navigation events while active");
                 world.cameraDrag.SetView(world.Layout.PresentationCenter, 6f);
@@ -242,11 +267,12 @@ public static class VillageInteractionChecks
                     "Mouse click selects a construction and opens confirmation dialog");
                 Check(world.cameraDrag.InputBlocked && (EventSystem.current == null || EventSystem.current.sendNavigationEvents),
                     "Confirmation dialog blocks village camera input and enables dialog keyboard navigation");
-                Check(VillagePopulationPresenter.ConvertScoreToPopulation(0) == 0 &&
-                    VillagePopulationPresenter.ConvertScoreToPopulation(99) == 0 &&
-                    VillagePopulationPresenter.ConvertScoreToPopulation(100) == 1 &&
-                    VillagePopulationPresenter.ConvertScoreToPopulation(299) == 2,
-                    "Provisional population conversion rounds down at 100 points per inhabitant");
+                Check(VillagePopulationPresenter.ComputePopulation(0) == 0 &&
+                    VillagePopulationPresenter.ComputePopulation(1) == 1 &&
+                    VillagePopulationPresenter.ComputePopulation(6) == 6 &&
+                    app.ui.village.population != null &&
+                    app.ui.village.population.DisplayedPopulation == app.Session.Population,
+                    "Population grows strictly by completed constructions (1 per building) and stays synced with HUD");
                 Check(app.ui.village.dayNightClock != null &&
                     Mathf.Abs(app.ui.village.dayNightClock.SynchronizedCyclePosition - world.Lighting.CyclePosition) < 0.02f,
                     "Visual day/night clock stays synchronized with GalleryLightingCycle");
@@ -296,8 +322,18 @@ public static class VillageInteractionChecks
             keyboard = null;
         }
 
+        RestoreInputSettings();
         Stage(100);
         EditorApplication.isPlaying = false;
+    }
+
+    static void RestoreInputSettings()
+    {
+        if (!savedInputSettings)
+            return;
+        InputSystem.settings.backgroundBehavior = previousBackground;
+        InputSystem.settings.editorInputBehaviorInPlayMode = previousEditorInput;
+        savedInputSettings = false;
     }
 
     static void Stopped(PlayModeStateChange mode)
@@ -317,6 +353,7 @@ public static class VillageInteractionChecks
                 InputSystem.RemoveDevice(keyboard);
             keyboard = null;
         }
+        RestoreInputSettings();
         PlayerSettings.runInBackground = SessionState.GetBool("MPRInteractionBackground", false);
         if (stage != 100)
             File.AppendAllText("Migration/interaction-validation.txt", "CANCELLED — Play Mode stopped before completion\n");

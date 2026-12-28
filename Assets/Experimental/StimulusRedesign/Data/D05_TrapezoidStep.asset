@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ecd461cf6360ca499f6d4e6187a881f, type: 3}
+  m_Name: D05_TrapezoidStep
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ExperimentalStimulusItem
+  shapeId: D05_TrapezoidStep
+  displayName: "D05 \u2014 Degrau Trapezoidal"
+  family: 3
+  isAppearanceVariantOnly: 0
+  variantSourceId: 
+  geometryDescription: "Base trapezoidal robusta, coluna retangular vertical e barra
+    hexagonal transversal em balan\xE7o."
+  componentCount: 3
+  gridCells: []
+  referenceMesh: {fileID: 4300000, guid: 10efea30d8dc2d44faa1cb64bf5848fd, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: c4feeea2cb892b04b84651f6a3aee3e6, type: 2}
+  prefab: {fileID: 3704360579120444444, guid: 6c2faae08f0ded7409c27bc2dbbd5481, type: 3}
+  framingRadius: 1.8936934
+  validationStatus: 2
+  properSymmetryCount: 1
+  minInertiaGapRatio: 0.17051117
+  minMirrorHausdorffNormalized: 0.2915649
+  minCrossShapeHausdorffNormalized: 0.25212365
+  nearestShapeId: C01_CarvedRampCorner
+  minSilhouetteFillRatio: 0.5690604
+  maxSilhouetteFillRatio: 0.7482287
+  occlusionRiskNote: "Boa legibilidade espacial nas 6 poses de refer\xEAncia (densidade
+    projetada m\xE1x. 4,3)."
+  silhouetteAmbiguityNote: "Silhueta est\xE1vel e proporcional nas poses avaliadas
+    (fill 0,57\u20130,75)."
+  experimentalCaveat: "Prot\xF3tipo experimental E1-E2; n\xE3o validado psicometricamente
+    nem integrado ao cat\xE1logo jog\xE1vel."

@@ -17,6 +17,13 @@ namespace MeuPequenoReino
         public TrialView trial;
         public VillageHUD village;
         public ObservatoryView observatory;
+        public SettingsView settings;
+        public ActionConfirmationDialog confirmation;
+        public SecondaryUIIconCatalog secondaryIcons;
+
+        public bool IsSecondaryModalOpen =>
+            (settings != null && settings.IsOpen) ||
+            (confirmation != null && confirmation.IsOpen);
 
         void Awake()
         {
@@ -41,6 +48,15 @@ namespace MeuPequenoReino
             bool map = screen == GameScreen.Village || screen == GameScreen.FinalVillage || screen == GameScreen.BuildingComplete;
             bool showObservatory = screen == GameScreen.Observatory;
 
+            if (confirmation != null && confirmation.IsOpen)
+                confirmation.Hide(notifyCancel: false);
+            if (settings != null && settings.IsOpen)
+                settings.Close(notifyCallback: false);
+            if (menu != null)
+                menu.InputBlocked = false;
+            if (!map && village != null && village.completionBanner != null && village.completionBanner.IsVisible)
+                village.completionBanner.Hide();
+
             // Deactivate outgoing screens before activating the incoming screen so OnDisable()
             // cleanup (such as releasing the golden cursor) never overwrites the incoming screen's OnEnable().
             if (!showMenu && menu != null) menu.gameObject.SetActive(false);
@@ -62,7 +78,8 @@ namespace MeuPequenoReino
             backdrop.raycastTarget = !showWorld;
             if (EventSystem.current != null)
             {
-                var first = (showMenu ? menu.startButton : screen == GameScreen.Tutorial ? (tutorialStep == 0 ? tutorialFirst.nextButton : tutorialSecond.nextButton) : showObservatory ? observatory.backButton : null);
+                var first = showMenu ? menu.startButton :
+                    showObservatory ? observatory.backButton : null;
                 EventSystem.current.SetSelectedGameObject(first != null ? first.gameObject : null);
             }
         }

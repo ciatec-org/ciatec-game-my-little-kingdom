@@ -26,6 +26,8 @@ namespace MeuPequenoReino.Gallery
         [SerializeField, HideInInspector] private Vector3 completedPosition;
         [SerializeField] private bool hasEntrance;
         [SerializeField] private Vector2Int entrance;
+        [Tooltip("Optional local visual foot contact points from the bottom of an elevated entrance to the doorway.")]
+        [SerializeField] private Vector3[] elevatedEntrancePath = Array.Empty<Vector3>();
         [SerializeField] private Vector2Int[] deck = Array.Empty<Vector2Int>();
         [SerializeField] private GameObject initial;
         [SerializeField] private GameObject completed;
@@ -35,6 +37,19 @@ namespace MeuPequenoReino.Gallery
         public Category Kind => category;
         public VillageEditScope Scope => scope;
         public bool HasEntrance => hasEntrance;
+        public int ElevatedEntrancePointCount => elevatedEntrancePath?.Length ?? 0;
+        public Vector3 ElevatedEntrancePoint(int index) => transform.TransformPoint(elevatedEntrancePath[index]);
+
+        public int EntranceForegroundOrder
+        {
+            get
+            {
+                int order = VillagePrototype.GroundOrder(transform.position.y);
+                foreach (var item in depth)
+                    if (item.group != null) order = Mathf.Max(order, item.group.sortingOrder);
+                return order + 1;
+            }
+        }
         public Vector3 SnapOffset => snapOffset;
         public bool Solid => category is Category.Building or Category.MandatoryLot;
         public GameObject InitialArt => initial;

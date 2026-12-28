@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ecd461cf6360ca499f6d4e6187a881f, type: 3}
+  m_Name: C02_SculptedKeystone
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ExperimentalStimulusItem
+  shapeId: C02_SculptedKeystone
+  displayName: "C02 \u2014 Chave Escultural"
+  family: 2
+  isAppearanceVariantOnly: 0
+  variantSourceId: 
+  geometryDescription: "Espinha vertical arredondada com bra\xE7o superior em balan\xE7o
+    alongado e contraforte frontal baixo."
+  componentCount: 3
+  gridCells: []
+  referenceMesh: {fileID: 4300000, guid: 51c43fd23e61bd746bd836e99709e713, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 049a54cc8fc47654a93bf6ecb1d7886f, type: 2}
+  prefab: {fileID: 7609789041189919597, guid: 4e54d720d2661184fb652822e08c7508, type: 3}
+  framingRadius: 1.8085998
+  validationStatus: 2
+  properSymmetryCount: 1
+  minInertiaGapRatio: 0.10589182
+  minMirrorHausdorffNormalized: 0.26590723
+  minCrossShapeHausdorffNormalized: 0.25294408
+  nearestShapeId: B01_BranchPeg5
+  minSilhouetteFillRatio: 0.57237315
+  maxSilhouetteFillRatio: 0.7729077
+  occlusionRiskNote: "Boa legibilidade espacial nas 6 poses de refer\xEAncia (densidade
+    projetada m\xE1x. 4,1)."
+  silhouetteAmbiguityNote: "Silhueta est\xE1vel e proporcional nas poses avaliadas
+    (fill 0,57\u20130,77)."
+  experimentalCaveat: "Prot\xF3tipo experimental E1-E2; n\xE3o validado psicometricamente
+    nem integrado ao cat\xE1logo jog\xE1vel."

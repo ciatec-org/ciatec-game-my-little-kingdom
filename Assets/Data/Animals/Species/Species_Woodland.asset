@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56ea0d72dc3a6c446b5c1069a5b63b2a, type: 3}
+  m_Name: Species_Woodland
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Gallery.VillageAnimalSpeciesProfile
+  speciesId: woodland
+  displayName: Cervo da Mata
+  kind: 5
+  isAuthorialArt: 1
+  artProvenanceNote: 'Original authorial isometric pixel-art woodland deer sprite
+    sheet (4 frames: Idle, Walk0, Walk1, Graze; 48x48 PNG, 100 PPU, Point filter,
+    bottom-center pivot).'
+  allowInsideVillagePerimeter: 0
+  allowOutsideVillagePerimeter: 1
+  allowDryLand: 1
+  allowWater: 0
+  preferWater: 0
+  preferWoodland: 1
+  canFly: 0
+  exteriorPerimeterBuffer: 1
+  avoidRoads: 1
+  idleFrames:
+  - {fileID: 7239396846095672437, guid: fb52a974cf42f764fb9b0e366c5a22ca, type: 3}
+  walkFrames:
+  - {fileID: 4734588620397581945, guid: 65528671bd416674683d8058741fdc4c, type: 3}
+  - {fileID: 7239396846095672437, guid: fb52a974cf42f764fb9b0e366c5a22ca, type: 3}
+  - {fileID: -2413135836646864530, guid: 21d75c6bb43a1cc4dbd35c9cdec9b8e4, type: 3}
+  - {fileID: 7239396846095672437, guid: fb52a974cf42f764fb9b0e366c5a22ca, type: 3}
+  grazeOrPeckFrames:
+  - {fileID: -2471158810012993083, guid: 7d07edf9f0a854a40a2f66707a5ee657, type: 3}
+  - {fileID: 7239396846095672437, guid: fb52a974cf42f764fb9b0e366c5a22ca, type: 3}
+  restFrames:
+  - {fileID: 7239396846095672437, guid: fb52a974cf42f764fb9b0e366c5a22ca, type: 3}
+  swimFrames: []
+  flyFrames: []
+  northIdleFrames:
+  - {fileID: 7239396846095672437, guid: 0650fac95a064b28aff28a33ae1688d5, type: 3}
+  northWalkFrames:
+  - {fileID: 4734588620397581945, guid: 22fe144208874a00af8309a7cdde6004, type: 3}
+  - {fileID: 7239396846095672437, guid: 0650fac95a064b28aff28a33ae1688d5, type: 3}
+  - {fileID: -2413135836646864530, guid: 4bfda75f744e4dc3a3ab06637485e8bf, type: 3}
+  - {fileID: 7239396846095672437, guid: 0650fac95a064b28aff28a33ae1688d5, type: 3}
+  northGrazeOrPeckFrames:
+  - {fileID: -2471158810012993083, guid: f39b1c695f7849fab529cd3baabdd3bc, type: 3}
+  - {fileID: 7239396846095672437, guid: 0650fac95a064b28aff28a33ae1688d5, type: 3}
+  northRestFrames:
+  - {fileID: 7239396846095672437, guid: 0650fac95a064b28aff28a33ae1688d5, type: 3}
+  northSwimFrames: []
+  northFlyFrames: []
+  northLandingFrames: []
+  idleFps: 2.5
+  walkFps: 5.5
+  actionFps: 2.4
+  restFps: 1.5
+  swimFps: 5
+  flyFps: 10
+  strideCyclesPerUnit: 2.4
+  spritesFaceRightByDefault: 1
+  visualScale: 0.72
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  spriteOffset: {x: 0, y: 0}
+  walkSpeedRange: {x: 0.28, y: 0.42}
+  flySpeedRange: {x: 1.25, y: 1.75}
+  idleDurationRange: {x: 2, y: 4.8}
+  actionDurationRange: {x: 2.4, y: 5.2}
+  restDurationRange: {x: 4.5, y: 9}
+  wanderStepsRange: {x: 2, y: 5}
+  grazeOrPeckWeight: 0.38
+  restWeight: 0.18
+  flyWeight: 0.28
+  flightApexHeight: 0.95
+  preferredHabitatRadius: 5.5
+  cohesionRadius: 3
+  cohesionStrength: 0.25
+  separationRadius: 0.7
+  nightRestBias: 0.42
+  nightSpeedScale: 0.68

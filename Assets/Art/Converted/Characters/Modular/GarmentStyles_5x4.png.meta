@@ -1,0 +1,717 @@
+fileFormatVersion: 2
+guid: 2f8d6483c8317c546914a4f30e5888f6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -7724163609272539694
+    second: GarmentStyles_5x4_0
+  - first:
+      213: -6847783156487092931
+    second: GarmentStyles_5x4_1
+  - first:
+      213: 1812441770772542082
+    second: GarmentStyles_5x4_2
+  - first:
+      213: -6357785550449701811
+    second: GarmentStyles_5x4_3
+  - first:
+      213: 4456920192598132715
+    second: GarmentStyles_5x4_4
+  - first:
+      213: -1770807741210807775
+    second: GarmentStyles_5x4_5
+  - first:
+      213: -7038638858324208114
+    second: GarmentStyles_5x4_6
+  - first:
+      213: -8865159091041407711
+    second: GarmentStyles_5x4_7
+  - first:
+      213: 3294255990596959229
+    second: GarmentStyles_5x4_8
+  - first:
+      213: -6141980379975230098
+    second: GarmentStyles_5x4_9
+  - first:
+      213: -1531693648747875124
+    second: GarmentStyles_5x4_10
+  - first:
+      213: 4189152965353315560
+    second: GarmentStyles_5x4_11
+  - first:
+      213: -8259148164300345229
+    second: GarmentStyles_5x4_12
+  - first:
+      213: 3781292117886329776
+    second: GarmentStyles_5x4_13
+  - first:
+      213: -8009546188436776399
+    second: GarmentStyles_5x4_14
+  - first:
+      213: 877870380204148536
+    second: GarmentStyles_5x4_15
+  - first:
+      213: -995294113454336670
+    second: GarmentStyles_5x4_16
+  - first:
+      213: -8117822291102625734
+    second: GarmentStyles_5x4_17
+  - first:
+      213: -4392735367376489578
+    second: GarmentStyles_5x4_18
+  - first:
+      213: 8664022973589443627
+    second: GarmentStyles_5x4_19
+  - first:
+      213: 1116110027415396797
+    second: Garment_0_0
+  - first:
+      213: 7239713758151264362
+    second: Garment_0_1
+  - first:
+      213: 6932522767736645605
+    second: Garment_0_2
+  - first:
+      213: 7280022220767887092
+    second: Garment_0_3
+  - first:
+      213: -1381383634523464158
+    second: Garment_1_0
+  - first:
+      213: 6927802498080780555
+    second: Garment_1_1
+  - first:
+      213: 9111420356037298223
+    second: Garment_1_2
+  - first:
+      213: -7804884660479285156
+    second: Garment_1_3
+  - first:
+      213: 3270587861241581924
+    second: Garment_2_0
+  - first:
+      213: 4062664423908682442
+    second: Garment_2_1
+  - first:
+      213: -7905373900527053357
+    second: Garment_2_2
+  - first:
+      213: 4968123264400692551
+    second: Garment_2_3
+  - first:
+      213: 7872291362258207081
+    second: Garment_3_0
+  - first:
+      213: 3445262741568145313
+    second: Garment_3_1
+  - first:
+      213: -2706302744591927305
+    second: Garment_3_2
+  - first:
+      213: 2868724317227719196
+    second: Garment_3_3
+  - first:
+      213: -3534431691841807832
+    second: Garment_4_0
+  - first:
+      213: -5594391331780222878
+    second: Garment_4_1
+  - first:
+      213: -3806852653164298577
+    second: Garment_4_2
+  - first:
+      213: 8886570677099735950
+    second: Garment_4_3
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 0
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 32
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Garment_0_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 256
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db1a85218283d7f00800000000000000
+      internalID: 1116110027415396797
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_0_1
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 256
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a684d1e2e41a87460800000000000000
+      internalID: 7239713758151264362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_0_2
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 256
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e720482ab4453060800000000000000
+      internalID: 6932522767736645605
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_0_3
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 256
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fef1d973a5d70560800000000000000
+      internalID: 7280022220767887092
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_1_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 192
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22ed0bd37e654dce0800000000000000
+      internalID: -1381383634523464158
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_1_1
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 192
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b013b2cbaaf742060800000000000000
+      internalID: 6927802498080780555
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_1_2
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 192
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f28cdd81a84427e70800000000000000
+      internalID: 9111420356037298223
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_1_3
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 192
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c58ac3bd0ca7fa390800000000000000
+      internalID: -7804884660479285156
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_2_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 128
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 461520cd456736d20800000000000000
+      internalID: 3270587861241581924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_2_1
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 128
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: acaa1b4c4cb716830800000000000000
+      internalID: 4062664423908682442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_2_2
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 128
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3d5d07a62587a4290800000000000000
+      internalID: -7905373900527053357
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_2_3
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 128
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74515f669c152f440800000000000000
+      internalID: 4968123264400692551
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_3_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 64
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 961c6c7e84fff3d60800000000000000
+      internalID: 7872291362258207081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_3_1
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 64
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1a7ce0da53800df20800000000000000
+      internalID: 3445262741568145313
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_3_2
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 64
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7f7feed0ef7417ad0800000000000000
+      internalID: -2706302744591927305
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_3_3
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 64
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c1a12ee3191cfc720800000000000000
+      internalID: 2868724317227719196
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_4_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 82ad2ec3a1d23fec0800000000000000
+      internalID: -3534431691841807832
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_4_1
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 0
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26027be59babc52b0800000000000000
+      internalID: -5594391331780222878
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_4_2
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fae73e77ea75b2bc0800000000000000
+      internalID: -3806852653164298577
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Garment_4_3
+      rect:
+        serializedVersion: 2
+        x: 144
+        y: 0
+        width: 48
+        height: 64
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8baeef92f0735b70800000000000000
+      internalID: 8886570677099735950
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      GarmentStyles_5x4_0: -7724163609272539694
+      GarmentStyles_5x4_1: -6847783156487092931
+      GarmentStyles_5x4_10: -1531693648747875124
+      GarmentStyles_5x4_11: 4189152965353315560
+      GarmentStyles_5x4_12: -8259148164300345229
+      GarmentStyles_5x4_13: 3781292117886329776
+      GarmentStyles_5x4_14: -8009546188436776399
+      GarmentStyles_5x4_15: 877870380204148536
+      GarmentStyles_5x4_16: -995294113454336670
+      GarmentStyles_5x4_17: -8117822291102625734
+      GarmentStyles_5x4_18: -4392735367376489578
+      GarmentStyles_5x4_19: 8664022973589443627
+      GarmentStyles_5x4_2: 1812441770772542082
+      GarmentStyles_5x4_3: -6357785550449701811
+      GarmentStyles_5x4_4: 4456920192598132715
+      GarmentStyles_5x4_5: -1770807741210807775
+      GarmentStyles_5x4_6: -7038638858324208114
+      GarmentStyles_5x4_7: -8865159091041407711
+      GarmentStyles_5x4_8: 3294255990596959229
+      GarmentStyles_5x4_9: -6141980379975230098
+      Garment_0_0: 1116110027415396797
+      Garment_0_1: 7239713758151264362
+      Garment_0_2: 6932522767736645605
+      Garment_0_3: 7280022220767887092
+      Garment_1_0: -1381383634523464158
+      Garment_1_1: 6927802498080780555
+      Garment_1_2: 9111420356037298223
+      Garment_1_3: -7804884660479285156
+      Garment_2_0: 3270587861241581924
+      Garment_2_1: 4062664423908682442
+      Garment_2_2: -7905373900527053357
+      Garment_2_3: 4968123264400692551
+      Garment_3_0: 7872291362258207081
+      Garment_3_1: 3445262741568145313
+      Garment_3_2: -2706302744591927305
+      Garment_3_3: 2868724317227719196
+      Garment_4_0: -3534431691841807832
+      Garment_4_1: -5594391331780222878
+      Garment_4_2: -3806852653164298577
+      Garment_4_3: 8886570677099735950
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -206,7 +206,7 @@ namespace MeuPequenoReino.Gallery
             if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
                 playing = !playing;
 
-            if (playing)
+            if (playing && (!previewControls ? !GamePreferences.ReducedMotion : true))
                 elapsed += Time.unscaledDeltaTime;
 
             double now = Time.unscaledTimeAsDouble;

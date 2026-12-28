@@ -1,6 +1,6 @@
 # Telemetria local dos trials
 
-Cada sessão de jogo produz um arquivo JSON UTF-8 com a versão do esquema **1.0**, os estímulos apresentados em ordem e as respostas aceitas pelo jogo. Os IDs são GUIDs aleatórios de uso local. O arquivo contém dados da tarefa, como a condição, a resposta e o tempo, sem identificação do jogador ou do dispositivo.
+Cada sessão de jogo produz um arquivo JSON UTF-8 com a versão do esquema **2.0** (para novas sessões integradas ao banco `e4-bank-1.0.0`; arquivos históricos gravados em **1.0** permanecem inalterados), os estímulos apresentados em ordem e as respostas aceitas pelo jogo. Os IDs são GUIDs aleatórios de uso local. O arquivo contém dados da tarefa, como a condição, a resposta e o tempo, sem identificação do jogador ou do dispositivo.
 
 ## Arquitetura
 
@@ -20,7 +20,7 @@ Cada gravação escreve um temporário exclusivo na mesma pasta, fecha e publica
 
 | Objeto | Campo | Tipo e significado |
 | --- | --- | --- |
-| Sessão | `schema_version` | Texto. Versão do contrato local, inicialmente `1.0`. |
+| Sessão | `schema_version` | Texto. Versão do contrato local: **`2.0`** para novas sessões com `e4-bank-1.0.0` (era `1.0` no catálogo legado de 50 `TrialModel`). |
 | Sessão | `session_id` | Texto. GUID aleatório da sessão, também usado no nome do arquivo. |
 | Sessão | `game_version` | Texto. `Application.version`, configurado em Player Settings e atualmente `1.0`. |
 | Sessão | `started_at_utc` | Texto. Instante de criação em UTC no formato ISO 8601, com sufixo `Z`. |
@@ -31,7 +31,7 @@ Cada gravação escreve um temporário exclusivo na mesma pasta, fecha e publica
 | Trial | `candidate_index` | Inteiro. Posição do estímulo na sequência fixa da construção, a partir de 0, conforme `GameSession.CandidateIndex` na revelação. |
 | Trial | `started_at_utc` | Texto. Instante em UTC em que a telemetria abre a ocorrência, na revelação, antes de ativar os modelos. |
 | Trial | `ended_at_utc` | Texto. Instante em UTC em que a telemetria fecha a ocorrência por acerto ou interrupção detectada. String vazia (`""`) enquanto `in_progress`. |
-| Trial | `model_id` | Inteiro. ID do estímulo em `TrialModel.modelId`. |
+| Trial | `model_id` | Inteiro. **Mudança semântica em `2.0`:** em `1.0` referenciava o ID fixo (`0..49`) dos 50 `TrialModel` legados; em **`2.0`** referencia o índice (`LegacyModelIndex`, base `0..265`) da identidade geométrica dentro de `ShepardMetzlerStimulusBank.identities` (`e4-bank-1.0.0`, ou `TrialModel.modelId` em fallback legado de testes isolados). **Regra obrigatória:** qualquer alteração na ordem das peças do banco ou no mapeamento `model_id → stimulus_id` exige novo `schema_version`. |
 | Trial | `condition` | Texto. `rotated` para a malha de referência rotacionada ou `mirrored_rotated` para a malha espelhada rotacionada. |
 | Trial | `rotation_angle_degrees` | Número. Rotação nominal em graus, lida da definição do estímulo. |
 | Trial | `rotation_axis` | Texto. `X`, `Y` ou `Z` para o eixo positivo configurado. Um eixo fora do esquema produz aviso no Console e campo vazio. |
@@ -51,11 +51,22 @@ Cada gravação escreve um temporário exclusivo na mesma pasta, fecha e publica
 
 Os horários de sessão e de ocorrência vêm do relógio do sistema, em ISO 8601 com sufixo `Z`. Erros e pausas voluntárias conservam `trial_id`, `trial_index`, `candidate_index` e `started_at_utc`. A reapresentação após interrupção mantém a posição na construção e cria outro `trial_id`, outro `trial_index` e uma nova leitura de `started_at_utc`. O fechamento é gravado junto com o estado terminal e as respostas já aceitas.
 
-Os três campos novos são aditivos ao esquema **1.0**. Arquivos anteriores continuam válidos, sem regravação. Leitores devem aceitar a ausência desses campos em arquivos antigos e ignorar chaves desconhecidas. A ausência de `candidate_index` significa valor desconhecido, pois `0` identifica a primeira peça. Ausência de `ended_at_utc` em um arquivo antigo também significa valor desconhecido. Em arquivos novos, o texto vazio indica uma ocorrência ainda aberta no último estado publicado.
+Os três campos anteriores (`candidate_index`, `ended_at_utc` e `paused_duration_ms`) foram adicionados ainda na evolução do esquema **1.0**. Arquivos anteriores continuam válidos, sem regravação. Leitores devem aceitar a ausência desses campos em arquivos antigos e ignorar chaves desconhecidas. A ausência de `candidate_index` significa valor desconhecido, pois `0` identifica a primeira peça. Ausência de `ended_at_utc` em um arquivo antigo também significa valor desconhecido. Em arquivos novos, o texto vazio indica uma ocorrência ainda aberta no último estado publicado.
 
 A pontuação e a streak acompanham apenas respostas aceitas. A pausa e a retomada preservam a streak, assim como uma interrupção sem nova resposta. Uma nova sessão começa com streak e total de pontos zerados. O asset `ScoringConfig` ligado ao `GameApplication` fornece a base e os multiplicadores provisórios, lidos ao iniciar cada sessão. As faixas 1–2, 3–4, 5–7 e 8+ têm fatores padrão de 1,00, 1,25, 1,50 e 2,00.
 
-Os cinco campos de pontuação são aditivos ao JSON 1.0. Em arquivos anteriores, a ausência indica dado indisponível. Leitores devem distinguir a ausência de um zero registrado em uma resposta. O cálculo da pontuação independe do RT.
+Os cinco campos de pontuação foram adicionados ainda na versão `1.0`. Em arquivos anteriores, a ausência indica dado indisponível. Leitores devem distinguir a ausência de um zero registrado em uma resposta. O cálculo da pontuação independe do RT.
+
+## Evolução do esquema (`1.0` → `2.0` final) e rastreabilidade no banco de estímulos
+
+- **Contrato final aprovado (`schema_version = "2.0"`, revisão do orientador no PR #604, 21–23/12/2026):** com a substituição do catálogo legado pelo banco `e4-bank-1.0.0`, o campo `model_id` mudou de significado semântico (deixou de apontar para os 50 `TrialModel` antigos `0..49` e passou a indexar `ShepardMetzlerStimulusBank.identities` em base `0..265`). O contrato final `2.0` preserva todos os campos centrais, as tentativas brutas em `attempts[]`, RT, pausas, status e pontuação, **sem** os seis campos aditivos experimentais de E5.
+- **Regra obrigatória de versionamento (determinação do orientador):** **qualquer alteração na ordem das peças no banco (`ShepardMetzlerStimulusBank.identities`) ou no mapeamento entre `model_id` e a identidade do estímulo exige obrigatoriamente um novo `schema_version`**.
+- **Remoção dos seis campos aditivos de E5 e rastreabilidade inequívoca:** por solicitação do orientador, os seis campos `stimulus_catalog_version`, `stimulus_id`, `presentation_config_id`, `reference_orientation_preset`, `effective_disparity_degrees` e `provisional_complexity_level` foram **removidos** do JSON de sessão gerado. Todas as informações subjacentes permanecem íntegras no catálogo interno (`Assets/Data/StimulusBank/Data/ShepardMetzlerStimulusBank.asset`, versão `e4-bank-1.0.0`), descritores geométricos e configurações de apresentação. A auditoria integral confirmou bijeção **1 para 1 sem ambiguidade** entre a quádrupla `(model_id, condition, rotation_axis, rotation_angle_degrees)` e a configuração exata de apresentação (incluindo `configId` e `refPresetIndex` `R0..R3`) tanto nos **50/50 ensaios fixos de produção** quanto em todas as **5.264/5.264 configurações utilizáveis** do banco (`0` colisões de preset).
+- **Distinção entre arquivos históricos `1.0`, arquivos experimentais pré-lançamento `2.0` e o contrato `2.0` final:**
+  - **Histórico `1.0`:** sessões gravadas anteriormente com o catálogo legado de 50 `TrialModel` (`model_id` `0..49`).
+  - **Pré-lançamento experimental `2.0` (desenvolvimento do PR #604):** arquivos intermediários gerados antes do ajuste final de 23/12/2026 podem conter as seis chaves extras de E5; esses arquivos **nunca** são reescritos nem migrados, e leitores devem simplesmente ignorar chaves extras.
+  - **Contrato final `2.0` (produção atual):** novas sessões gravam `schema_version = "2.0"` exclusivamente com os campos aprovados na tabela acima (sem as seis chaves removidas) e um novo `session_id` GUID.
+- **Integração com API e seleção adaptativa:** permanecem **adiadas para 2027** conforme diretriz do orientador.
 
 ## Temporização e limites
 
@@ -75,7 +86,7 @@ Uma perda de foco, um quadro acima de 100 ms, uma alteração nas dimensões da 
 
 `TrialTimeout.asset`, vinculado ao `TrialController` na cena Kingdom, define 45 s para a futura pergunta neutra e 75 s para a interrupção. A contagem começa na origem do RT da resposta corrente. Uma pausa voluntária conserva apenas o tempo ativo acumulado. Preparação, feedback e pausa ficam fora dessa contagem. Após um erro começa outra contagem, com o mesmo `trial_id`. Os 75 s ainda precisam de validação no piloto.
 
-O controlador desabilita a entrada, cancela o trabalho de renderização pendente e grava a ocorrência como `interrupted`, com todas as respostas brutas já registradas. A sessão continua e, quando foco, quadro e tamanho da janela estiverem estáveis, a mesma peça reaparece com outro `trial_id` e outra origem de RT no fim de quadro. A reapresentação aguarda a liberação de clique ou confirmação que ainda esteja pressionada. Nenhuma resposta ou RT é criado pela interrupção. Preparação, feedback e pausa voluntária podem aguardar uma janela estável sem fechar a ocorrência. O JSON 1.0 registra o fechamento da ocorrência sem distinguir os motivos de interrupção.
+O controlador desabilita a entrada, cancela o trabalho de renderização pendente e grava a ocorrência como `interrupted`, com todas as respostas brutas já registradas. A sessão continua e, quando foco, quadro e tamanho da janela estiverem estáveis, a mesma peça reaparece com outro `trial_id` e outra origem de RT no fim de quadro. A reapresentação aguarda a liberação de clique ou confirmação que ainda esteja pressionada. Nenhuma resposta ou RT é criado pela interrupção. Preparação, feedback e pausa voluntária podem aguardar uma janela estável sem fechar a ocorrência. O JSON local (`1.0` e `2.0`) registra o fechamento da ocorrência sem distinguir os motivos de interrupção.
 
 O Core segue o ABD T-02.2.4 e reapresenta a mesma peça aos 75 s. O SGDD §5.1 (LG-Gab-21) descreve a pergunta neutra aos 45 s e o abandono aos 75 s, com opções de seguir para outra peça ou parar. A pergunta e a política de expansão pertencem à US-05.2. O marco do RT é de software. O início físico no monitor e o efeito dessas regras na validade experimental continuam pendentes.
 

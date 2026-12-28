@@ -1,0 +1,86 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56ea0d72dc3a6c446b5c1069a5b63b2a, type: 3}
+  m_Name: Species_Sheep
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Gallery.VillageAnimalSpeciesProfile
+  speciesId: sheep
+  displayName: Ovelha
+  kind: 2
+  isAuthorialArt: 1
+  artProvenanceNote: 'Original authorial isometric pixel-art sheep sprite sheet (4
+    frames: Idle, Walk0, Walk1, Graze; 40x40 PNG, 100 PPU, Point filter, bottom-center
+    pivot).'
+  allowInsideVillagePerimeter: 0
+  allowOutsideVillagePerimeter: 1
+  allowDryLand: 1
+  allowWater: 0
+  preferWater: 0
+  preferWoodland: 0
+  canFly: 0
+  exteriorPerimeterBuffer: 1
+  avoidRoads: 1
+  idleFrames:
+  - {fileID: -6879290243380990860, guid: cf05a69a5af47494aa8df119a0d808af, type: 3}
+  walkFrames:
+  - {fileID: -2674112602770816012, guid: 9c0953effbda9fd44a51c5d08c5fc73e, type: 3}
+  - {fileID: -6879290243380990860, guid: cf05a69a5af47494aa8df119a0d808af, type: 3}
+  - {fileID: -7181759485738743391, guid: 16aedde3b65a9c448b7c5f17464c1a3c, type: 3}
+  - {fileID: -6879290243380990860, guid: cf05a69a5af47494aa8df119a0d808af, type: 3}
+  grazeOrPeckFrames:
+  - {fileID: 5758428379389773056, guid: 86aed5e295b14274bb89832cba30b2c2, type: 3}
+  - {fileID: -6879290243380990860, guid: cf05a69a5af47494aa8df119a0d808af, type: 3}
+  restFrames:
+  - {fileID: -6879290243380990860, guid: cf05a69a5af47494aa8df119a0d808af, type: 3}
+  swimFrames: []
+  flyFrames: []
+  northIdleFrames:
+  - {fileID: -6879290243380990860, guid: 95cc17901c3d406dac9617f90b4c293a, type: 3}
+  northWalkFrames:
+  - {fileID: -2674112602770816012, guid: e980341f3efe42508cfae9ed7e0fbc5d, type: 3}
+  - {fileID: -6879290243380990860, guid: 95cc17901c3d406dac9617f90b4c293a, type: 3}
+  - {fileID: -7181759485738743391, guid: 0788a8619f034271ab14ff08be3a0bbe, type: 3}
+  - {fileID: -6879290243380990860, guid: 95cc17901c3d406dac9617f90b4c293a, type: 3}
+  northGrazeOrPeckFrames:
+  - {fileID: 5758428379389773056, guid: 80faa8274635438d8541945a331616ca, type: 3}
+  - {fileID: -6879290243380990860, guid: 95cc17901c3d406dac9617f90b4c293a, type: 3}
+  northRestFrames:
+  - {fileID: -6879290243380990860, guid: 95cc17901c3d406dac9617f90b4c293a, type: 3}
+  northSwimFrames: []
+  northFlyFrames: []
+  northLandingFrames: []
+  idleFps: 2.5
+  walkFps: 5.5
+  actionFps: 2.6
+  restFps: 1.5
+  swimFps: 5
+  flyFps: 10
+  strideCyclesPerUnit: 2.6
+  spritesFaceRightByDefault: 1
+  visualScale: 0.68
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  spriteOffset: {x: 0, y: 0}
+  walkSpeedRange: {x: 0.22, y: 0.34}
+  flySpeedRange: {x: 1.25, y: 1.75}
+  idleDurationRange: {x: 1.8, y: 4.4}
+  actionDurationRange: {x: 2.8, y: 6.2}
+  restDurationRange: {x: 5, y: 10.5}
+  wanderStepsRange: {x: 2, y: 5}
+  grazeOrPeckWeight: 0.48
+  restWeight: 0.18
+  flyWeight: 0.28
+  flightApexHeight: 0.95
+  preferredHabitatRadius: 5.5
+  cohesionRadius: 3.4
+  cohesionStrength: 0.55
+  separationRadius: 0.62
+  nightRestBias: 0.84
+  nightSpeedScale: 0.45

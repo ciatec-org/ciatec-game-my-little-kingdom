@@ -20,3 +20,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 0a4fd1be25d86064aa9b88fe9eda290d, type: 2}
   firstBuilding: {fileID: 11400000, guid: fa9dabb641be45345918518db1262e1f, type: 2}
   villageScene: Village
+  stimulusBank: {fileID: 11400000, guid: 45a777b13d16f2049a7b03317fa1a8c3, type: 2}
+  stimulusSelectionSeed: 20260501

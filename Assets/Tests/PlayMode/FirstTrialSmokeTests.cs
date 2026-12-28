@@ -73,18 +73,54 @@ namespace MeuPequenoReino.Tests
         public IEnumerator TutorialReachesFirstTrial()
         {
             var tutorial = root.AddComponent<TutorialController>();
+            tutorial.ReadFocused = () => focused;
+            tutorial.ApplyFastDurationsForTest(0.02f);
             session.Screen = GameScreen.Tutorial;
             tutorial.Initialize(ui, model, StartTrial);
 
             tutorial.Play();
             Assert.That(ui.tutorialFirst.gameObject.activeInHierarchy, Is.True);
-            yield return null;
+            Assert.That(tutorial.AdvanceUnlocked, Is.False);
+            Assert.That(ui.tutorialFirst.nextButton.gameObject.activeSelf, Is.False);
+
+            // Minimum exposure: unlock only after 1 complete MATCH + 1 complete NON_MATCH.
+            yield return Until(() => tutorial.AdvanceUnlocked, "Passive tutorial never unlocked advance control.");
+            Assert.That(ui.tutorialFirst.nextButton.gameObject.activeSelf, Is.True);
+            Assert.That(ui.tutorialFirst.nextButton.IsInteractable(), Is.True);
+            Assert.That(ReadRecord("first").trials, Is.Empty, "Passive tutorial must not record experimental trials.");
+
             ui.tutorialFirst.nextButton.onClick.Invoke();
             Assert.That(ui.tutorialSecond.gameObject.activeInHierarchy, Is.True);
-            yield return null;
-            ui.tutorialSecond.nextButton.onClick.Invoke();
 
-            Assert.That(session.Screen, Is.EqualTo(GameScreen.Trial));
+            // Guided 1 (compatible -> servesButton)
+            yield return Until(() => tutorial.CurrentStage == TutorialController.Stage.GuidedCompatible &&
+                tutorial.CurrentGuidedStep == TutorialController.GuidedSubStep.AwaitGuidedResponse,
+                "Guided compatible exercise never awaited response.");
+            Assert.That(ui.tutorialSecond.servesButton.IsInteractable(), Is.True);
+            Assert.That(ui.tutorialSecond.rejectsButton.IsInteractable(), Is.False);
+            Assert.That(Quaternion.Angle(tutorial.LastRestoredCandidatePose, tutorial.LastGuidedInitialPose), Is.LessThan(0.01f));
+            ui.tutorialSecond.servesButton.onClick.Invoke();
+
+            // Guided 2 (incompatible -> rejectsButton)
+            yield return Until(() => tutorial.CurrentStage == TutorialController.Stage.GuidedIncompatible &&
+                tutorial.CurrentGuidedStep == TutorialController.GuidedSubStep.AwaitGuidedResponse,
+                "Guided incompatible exercise never awaited response.");
+            Assert.That(ui.tutorialSecond.rejectsButton.IsInteractable(), Is.True);
+            Assert.That(ui.tutorialSecond.servesButton.IsInteractable(), Is.False);
+            Assert.That(Quaternion.Angle(tutorial.LastRestoredCandidatePose, tutorial.LastGuidedInitialPose), Is.LessThan(0.01f));
+            ui.tutorialSecond.rejectsButton.onClick.Invoke();
+
+            // Exercise 3 (independent practice -> both buttons enabled, wrong retry allowed without penalty, then correct)
+            yield return Until(() => tutorial.CurrentStage == TutorialController.Stage.IndependentPractice &&
+                ui.tutorialSecond.servesButton.IsInteractable() && ui.tutorialSecond.rejectsButton.IsInteractable(),
+                "Independent practice never became interactive.");
+            Assert.That(ui.tutorialSecond.spotlight == null || !ui.tutorialSecond.spotlight.IsSpotlightVisible, Is.True);
+            if (tutorial.IndependentPracticeExpectedServes)
+                ui.tutorialSecond.servesButton.onClick.Invoke();
+            else
+                ui.tutorialSecond.rejectsButton.onClick.Invoke();
+
+            yield return Until(() => session.Screen == GameScreen.Trial, "Tutorial never transitioned into first trial.");
             AssertPending(TrialState.TRIAL_SETUP);
             yield return Until(() => !trials.Busy, "The first trial never became interactive.");
 
@@ -95,12 +131,17 @@ namespace MeuPequenoReino.Tests
             Assert.That(ui.trial.candidate.meshFilter.sharedMesh, Is.SameAs(mesh));
             Assert.That(ui.trial.servesButton.IsInteractable(), Is.True);
             Assert.That(ui.trial.rejectsButton.IsInteractable(), Is.True);
+            Assert.That(session.TotalPoints, Is.Zero, "Tutorial must not award experimental points.");
+            Assert.That(session.Streak, Is.Zero, "Tutorial must not modify streak.");
+            Assert.That(trials.LastFreezeBeforeRevealTime, Is.LessThanOrEqualTo(trials.LastStimulusRevealTime));
+            Assert.That(trials.LastStimulusRevealTime, Is.LessThanOrEqualTo(trials.ResponseTimingOrigin.Value));
             LogAssert.NoUnexpectedReceived();
         }
 
         [UnityTest]
         public IEnumerator RenderedTrialKeepsRawAttemptsAndMeasuresOnlyActiveTime()
         {
+            trials.restrictVillageBeforeFirstCompletion = false;
             view.candidate.modelCamera.enabled = false;
             StartTrial();
             AssertPending(TrialState.TRIAL_SETUP);
@@ -322,6 +363,7 @@ namespace MeuPequenoReino.Tests
         [UnityTest]
         public IEnumerator ActiveTimeoutUsesDefaultLimitAndExcludesVoluntaryPause()
         {
+            trials.restrictVillageBeforeFirstCompletion = false;
             StartTrial();
             yield return Until(() => !trials.Busy, "Initial occurrence did not activate.");
             var original = ReadRecord("first").trials.Single();
@@ -377,7 +419,7 @@ namespace MeuPequenoReino.Tests
         TelemetryTrialRecord AssertReplayed(TelemetryTrialRecord previous, int count)
         {
             var record = ReadRecord("first");
-            Assert.That(record.schema_version, Is.EqualTo("1.0"));
+            Assert.That(record.schema_version, Is.EqualTo("2.0"));
             Assert.That(record.trials.Count, Is.EqualTo(count));
             var replay = record.trials.Last();
             Assert.That(replay.trial_id, Is.Not.EqualTo(previous.trial_id));
@@ -509,6 +551,8 @@ namespace MeuPequenoReino.Tests
             var view = AddUI<TutorialView>(root.transform);
             view.nextButton = AddUI<Button>(view.transform);
             view.backButton = AddUI<Button>(view.transform);
+            view.servesButton = CreateButton(view.transform, 80f);
+            view.rejectsButton = CreateButton(view.transform, -80f);
             view.portrait = CreatePortrait(view.transform);
             view.reference = CreateModelPresentation(view.transform);
             view.candidate = CreateModelPresentation(view.transform);

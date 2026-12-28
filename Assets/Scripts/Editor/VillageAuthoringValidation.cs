@@ -89,6 +89,29 @@ internal static class VillageAuthoringValidation
                 if (routes.Rebuild(origin, patrol.animal) == null)
                     Warning($"{stage} · {patrol.actor.name}: sem rota transitável. Revise o ponto de partida.", patrol.actor);
             }
+            var ecosystem = layout.GetComponent<VillageAnimalEcosystem>();
+            if (ecosystem != null && ecosystem.HabitatZones != null)
+            {
+                var grid = new VillageAnimalHabitatGrid(layout, complete);
+                foreach (var zone in ecosystem.HabitatZones)
+                {
+                    if (zone == null || !zone.enabled) continue;
+                    if (zone.species == null)
+                    {
+                        Error($"{stage} · Zona animal '{zone.zoneName}': perfil de espécie ausente.", ecosystem);
+                        continue;
+                    }
+                    if (zone.insideVillageOnly && !zone.species.CanInhabitVillageInterior)
+                        Error($"{stage} · Zona '{zone.zoneName}' ({zone.species.displayName}): espécie restrita ao exterior configurada como interna.", ecosystem);
+
+                    bool reqIn = zone.insideVillageOnly && zone.species.CanInhabitVillageInterior;
+                    bool reqOut = zone.outsideVillageOnly || !zone.species.CanInhabitVillageInterior;
+                    var valid = grid.CollectValidCells(zone.species, zone.anchorCell, zone.radiusCells, reqIn, reqOut);
+                    int desired = complete ? zone.completedCount : zone.initialCount;
+                    if (desired > 0 && valid.Count == 0)
+                        Warning($"{stage} · Zona animal '{zone.zoneName}' ({zone.species.displayName}): nenhuma célula válida encontrada.", ecosystem);
+                }
+            }
         }
 
         if (notify) Debug.Log($"Editor da Vila · validação: {errors} erros e {warnings} avisos.", layout);

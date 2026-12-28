@@ -1,0 +1,66 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99f11f55e39f3334680133eed1519aa1, type: 3}
+  m_Name: ExperimentalStimulusCatalog
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ExperimentalStimulusCatalog
+  items:
+  - {fileID: 11400000, guid: 294fb60ba8bb879499ab2146b11bcddc, type: 2}
+  - {fileID: 11400000, guid: 45ef435bde2841f45ba693f8e5a1f110, type: 2}
+  - {fileID: 11400000, guid: a76ee4d35ed6ace4bb201ac1bc807764, type: 2}
+  - {fileID: 11400000, guid: bb78f315410e53e48bfa8a8ad49d0276, type: 2}
+  - {fileID: 11400000, guid: bac31c4b812b49246b1b5eaa11f69538, type: 2}
+  - {fileID: 11400000, guid: 7649b2ec75a1da748b668694076197bf, type: 2}
+  - {fileID: 11400000, guid: a7a741c5d43c4fd48a8db6f7c28409c0, type: 2}
+  - {fileID: 11400000, guid: c849f530306fd694bae415bddb86cb7b, type: 2}
+  - {fileID: 11400000, guid: 4a902dc6c8c71484d916fee4aa867b34, type: 2}
+  - {fileID: 11400000, guid: b5b50490dc24a2c4ab2f7ce501e21a4f, type: 2}
+  - {fileID: 11400000, guid: 59d65351395c89c498e5528984e7adf6, type: 2}
+  - {fileID: 11400000, guid: 5dfbac323cd3c1146acb0c9295582c61, type: 2}
+  - {fileID: 11400000, guid: 9255a883d5f40934facf5273b283ca2c, type: 2}
+  - {fileID: 11400000, guid: ee0b614f6a09a494b8a3992e543e42f3, type: 2}
+  - {fileID: 11400000, guid: 7916accd843526d46b01b4b25e5e0043, type: 2}
+  - {fileID: 11400000, guid: c58992c26db320847bcf5e4ab062cf67, type: 2}
+  - {fileID: 11400000, guid: d25fd731237232742b5cef51ee2ad405, type: 2}
+  - {fileID: 11400000, guid: a09fc491c1d63024cb33ce008c5d9b0b, type: 2}
+  - {fileID: 11400000, guid: c8c1ef14ec3bf0440bc29ea9041f42fc, type: 2}
+  - {fileID: 11400000, guid: ab3d77e773d84a447898d625c2b52bc2, type: 2}
+  - {fileID: 11400000, guid: 661f9d40c5f6f204396788c42050ea5d, type: 2}
+  - {fileID: 11400000, guid: 2930613d4a5e9674ab0a7f548c7f200e, type: 2}
+  - {fileID: 11400000, guid: e0f62aae76b523f4aa70c206c8bfd925, type: 2}
+  - {fileID: 11400000, guid: 61311a30a4f4a864cb0fd1a4b8e78bb0, type: 2}
+  - {fileID: 11400000, guid: b2b280b5c8e4fb0429b0354ff058165c, type: 2}
+  - {fileID: 11400000, guid: 5a62183a24f6eab41a483abff3020f09, type: 2}
+  - {fileID: 11400000, guid: bb7e65521bbd5114cba70c1132e3c764, type: 2}
+  - {fileID: 11400000, guid: fb812721c19bead45968f895135dfde7, type: 2}
+  - {fileID: 11400000, guid: 8b2f5f81be99f6246a0d838d4357f0c0, type: 2}
+  - {fileID: 11400000, guid: 79b005d387a739b4f82b870d8917f71a, type: 2}
+  materialFinishes:
+  - finishId: matte_slate_clay
+    displayName: "Argila Ard\xF3sia Fosca"
+    description: "Acabamento fosco neutro frio (evolu\xE7\xE3o direta de alta legibilidade
+      sobre pergaminho claro, sem veios ou marcas)."
+    material: {fileID: 2100000, guid: 8deb72355fec19049bbad6f35faf84fc, type: 2}
+  - finishId: matte_warm_sandstone
+    displayName: "Pedra Calc\xE1ria Fosca"
+    description: Acabamento fosco neutro quente em tom de pedra lavrada medieval,
+      coerente com a oficina do castelo.
+    material: {fileID: 2100000, guid: a043c1f0624a1144e95df99569512225, type: 2}
+  - finishId: smooth_maple_toy
+    displayName: Madeira Clara (Brinquedo)
+    description: "Apar\xEAncia sutil de bloco de madeira lixada clara (acetinado
+      isotr\xF3pico, estritamente sem veios direcionais)."
+    material: {fileID: 2100000, guid: 30b1422cd0c924c4797b53ab624fc19f, type: 2}
+  - finishId: warm_walnut_toy
+    displayName: Madeira Nogueira Fosca
+    description: "Apar\xEAncia sutil de madeira escura polida com maior contraste
+      sobre o pergaminho, sem veios direcionais ou marca\xE7\xF5es."
+    material: {fileID: 2100000, guid: 39fec721c0892e64bb21aa8b57daeae8, type: 2}

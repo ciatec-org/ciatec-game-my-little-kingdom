@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86533820172b08c4b9a6729ba2237e4b, type: 3}
+  m_Name: SM08_ForkStep6
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ShepardMetzlerE3Item
+  shapeId: SM08_ForkStep6
+  displayName: "SM08 \u2014 Forquilha Espacial (6 cubos)"
+  structuralCategory: Ramificado 6 cubos
+  geometryDescription: "Policubo ramificado de 6 cubos com tronco de 3, braco Y em
+    dobra Z e proje\xE7\xE3o assim\xE9trica na base."
+  cells:
+  - {x: 0, y: 0, z: 0}
+  - {x: 1, y: 0, z: 0}
+  - {x: 2, y: 0, z: 0}
+  - {x: 1, y: 1, z: 0}
+  - {x: 1, y: 1, z: 1}
+  - {x: 0, y: 0, z: 1}
+  cubeCount: 6
+  directionChanges: 3
+  maxBranchDegree: 3
+  maxSegmentLength: 3
+  boundingBoxSize: {x: 3, y: 2, z: 2}
+  isExactChiral: 1
+  properSymmetryOrder: 1
+  canonicalSignature: 0,0,0;0,0,1;0,0,2;0,1,0;1,0,1;1,1,1
+  mirrorCanonicalSignature: 0,0,0;0,0,1;0,0,2;0,1,1;1,0,0;1,1,1
+  referenceMesh: {fileID: 4300000, guid: 9fdbdc742f3fc0c4fbcf8d9566454bef, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 6e947077ea8bdae4a8c78e730787abf1, type: 2}
+  prefab: {fileID: 45553624235609034, guid: 803e64250ac362a4e991cfc56427a75a, type: 3}
+  framingRadius: 2.094745
+  meshCorrespondencePassed: 1
+  maxMeshVertexDeviation: 0
+  acceptablePosesBaseline: 10
+  acceptablePosesRecommended: 9
+  totalEvaluatedPoses: 30
+  meanMinCubeVisibilityRecommended: 0.41405886
+  highlightedPoses:
+  - label: "Aceitavel (NON_MATCH Z 135\xB0)"
+    isMirrored: 1
+    axis: {x: 0, y: 0, z: 1}
+    angleDeg: 135
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.95697075
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.8201391
+    effectiveDisparityDeg: 135
+    flags: 0
+    summary: OK (criterios provisorios atendidos)
+  - label: "Ambigua/Oclusa (MATCH X 90\xB0)"
+    isMirrored: 0
+    axis: {x: 1, y: 0, z: 0}
+    angleDeg: 90
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 1
+    minCubeVisibleRatio: 0
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.79640716
+    effectiveDisparityDeg: 90
+    flags: 1
+    summary: Cubo oculto (1)

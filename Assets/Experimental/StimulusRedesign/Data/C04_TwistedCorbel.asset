@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ecd461cf6360ca499f6d4e6187a881f, type: 3}
+  m_Name: C04_TwistedCorbel
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ExperimentalStimulusItem
+  shapeId: C04_TwistedCorbel
+  displayName: "C04 \u2014 Consola Torcida"
+  family: 2
+  isAppearanceVariantOnly: 0
+  variantSourceId: 
+  geometryDescription: "Tr\xEAs lobos esculturais arredondados de comprimentos distintos
+    em transi\xE7\xE3o espacial em Z."
+  componentCount: 3
+  gridCells: []
+  referenceMesh: {fileID: 4300000, guid: 05b5bf4addbcdb9448e421c9f33b109f, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: ce66a0cdfa8071341a30a096c34ea8c0, type: 2}
+  prefab: {fileID: 6594208164010205860, guid: 58454f14e6ebc9940a40155b86545ca5, type: 3}
+  framingRadius: 1.8018434
+  validationStatus: 2
+  properSymmetryCount: 1
+  minInertiaGapRatio: 0.029988725
+  minMirrorHausdorffNormalized: 0.28917122
+  minCrossShapeHausdorffNormalized: 0.26444778
+  nearestShapeId: C02_SculptedKeystone
+  minSilhouetteFillRatio: 0.5602807
+  maxSilhouetteFillRatio: 0.7507487
+  occlusionRiskNote: "Boa legibilidade espacial nas 6 poses de refer\xEAncia (densidade
+    projetada m\xE1x. 4,0)."
+  silhouetteAmbiguityNote: "Silhueta est\xE1vel e proporcional nas poses avaliadas
+    (fill 0,56\u20130,75)."
+  experimentalCaveat: "Prot\xF3tipo experimental E1-E2; n\xE3o validado psicometricamente
+    nem integrado ao cat\xE1logo jog\xE1vel."

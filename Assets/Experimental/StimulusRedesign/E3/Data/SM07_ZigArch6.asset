@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86533820172b08c4b9a6729ba2237e4b, type: 3}
+  m_Name: SM07_ZigArch6
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ShepardMetzlerE3Item
+  shapeId: SM07_ZigArch6
+  displayName: "SM07 \u2014 Arco Escalonado (6 cubos)"
+  structuralCategory: Cadeia 6 cubos
+  geometryDescription: Cadeia espacial aberta de 6 cubos (2-3-2-1) em degrau S dobrado
+    em Z sem simetria espelhada.
+  cells:
+  - {x: 0, y: 0, z: 0}
+  - {x: 1, y: 0, z: 0}
+  - {x: 1, y: 1, z: 0}
+  - {x: 1, y: 2, z: 0}
+  - {x: 2, y: 2, z: 0}
+  - {x: 2, y: 2, z: 1}
+  cubeCount: 6
+  directionChanges: 3
+  maxBranchDegree: 2
+  maxSegmentLength: 3
+  boundingBoxSize: {x: 3, y: 3, z: 2}
+  isExactChiral: 1
+  properSymmetryOrder: 1
+  canonicalSignature: 0,0,0;0,0,1;0,1,0;1,0,1;2,0,1;2,0,2
+  mirrorCanonicalSignature: 0,0,0;0,0,1;0,1,0;1,1,0;2,1,0;2,2,0
+  referenceMesh: {fileID: 4300000, guid: dca8ceef66861c94187be5697d1bd69d, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: cb27b58ba9a9fb14dbf360cca463aa05, type: 2}
+  prefab: {fileID: 2772708353149006852, guid: 51a7c794dfde8ed4b92450554feece7f, type: 3}
+  framingRadius: 2.37
+  meshCorrespondencePassed: 1
+  maxMeshVertexDeviation: 0
+  acceptablePosesBaseline: 20
+  acceptablePosesRecommended: 21
+  totalEvaluatedPoses: 30
+  meanMinCubeVisibilityRecommended: 0.62554294
+  highlightedPoses:
+  - label: "Aceitavel (NON_MATCH X 45\xB0)"
+    isMirrored: 1
+    axis: {x: 1, y: 0, z: 0}
+    angleDeg: 45
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 1
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.43098703
+    effectiveDisparityDeg: 45.000008
+    flags: 0
+    summary: OK (criterios provisorios atendidos)
+  - label: "Ambigua/Oclusa (NON_MATCH Z 225\xB0)"
+    isMirrored: 1
+    axis: {x: 0, y: 0, z: 1}
+    angleDeg: 225
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 1
+    minCubeVisibleRatio: 0
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.5079308
+    effectiveDisparityDeg: 134.99998
+    flags: 1
+    summary: Cubo oculto (1)

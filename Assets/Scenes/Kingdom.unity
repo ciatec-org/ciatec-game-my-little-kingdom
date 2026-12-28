@@ -310,7 +310,7 @@ MonoBehaviour:
   m_ScrollWheelAction: {fileID: 1309785917}
   m_TrackedDevicePositionAction: {fileID: 280207825}
   m_TrackedDeviceOrientationAction: {fileID: 271519821}
-  m_DeselectOnBackgroundClick: 1
+  m_DeselectOnBackgroundClick: 0
   m_PointerBehavior: 0
   m_CursorLockBehavior: 0
   m_ScrollDeltaPerTick: 6

@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86533820172b08c4b9a6729ba2237e4b, type: 3}
+  m_Name: SM06_DoubleTurn6
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ShepardMetzlerE3Item
+  shapeId: SM06_DoubleTurn6
+  displayName: "SM06 \u2014 Dupla Curva (6 cubos)"
+  structuralCategory: Cadeia 6 cubos
+  geometryDescription: Cadeia de 6 cubos com tres cotovelos em planos distintos e
+    baixa sobreposicao frontal.
+  cells:
+  - {x: 0, y: 0, z: 0}
+  - {x: 0, y: 1, z: 0}
+  - {x: 1, y: 1, z: 0}
+  - {x: 2, y: 1, z: 0}
+  - {x: 2, y: 1, z: 1}
+  - {x: 2, y: 2, z: 1}
+  cubeCount: 6
+  directionChanges: 3
+  maxBranchDegree: 2
+  maxSegmentLength: 3
+  boundingBoxSize: {x: 3, y: 3, z: 2}
+  isExactChiral: 1
+  properSymmetryOrder: 1
+  canonicalSignature: 0,0,0;0,0,1;0,1,1;0,2,1;1,2,1;1,2,2
+  mirrorCanonicalSignature: 0,0,0;0,0,1;1,0,1;1,1,1;1,2,1;1,2,2
+  referenceMesh: {fileID: 4300000, guid: 17eebc063e9c36e42988dcce4181051f, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 17de90a8c5b8e134489ce12632c60add, type: 2}
+  prefab: {fileID: 8098446776589208219, guid: 1bf2db4aabb388345ba3415fa51e72e9, type: 3}
+  framingRadius: 2.37
+  meshCorrespondencePassed: 1
+  maxMeshVertexDeviation: 0
+  acceptablePosesBaseline: 17
+  acceptablePosesRecommended: 17
+  totalEvaluatedPoses: 30
+  meanMinCubeVisibilityRecommended: 0.5826256
+  highlightedPoses:
+  - label: "Aceitavel (MATCH Y 225\xB0)"
+    isMirrored: 0
+    axis: {x: 0, y: 1, z: 0}
+    angleDeg: 225
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.9784689
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.43951204
+    effectiveDisparityDeg: 134.99998
+    flags: 0
+    summary: OK (criterios provisorios atendidos)
+  - label: "Ambigua/Oclusa (NON_MATCH Y 90\xB0)"
+    isMirrored: 1
+    axis: {x: 0, y: 1, z: 0}
+    angleDeg: 90
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.044692736
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.4545793
+    effectiveDisparityDeg: 90
+    flags: 2
+    summary: Oclusao severa (min=4%)

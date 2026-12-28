@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86533820172b08c4b9a6729ba2237e4b, type: 3}
+  m_Name: SM09_OpenSpiral7
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ShepardMetzlerE3Item
+  shapeId: SM09_OpenSpiral7
+  displayName: "SM09 \u2014 Espiral Aberta (7 cubos)"
+  structuralCategory: Cadeia 7 cubos
+  geometryDescription: Cadeia aberta de 7 cubos em gancho tridimensional que mantem
+    bracos afastados entre si.
+  cells:
+  - {x: 0, y: 0, z: 0}
+  - {x: 1, y: 0, z: 0}
+  - {x: 2, y: 0, z: 0}
+  - {x: 2, y: 1, z: 0}
+  - {x: 2, y: 2, z: 0}
+  - {x: 2, y: 2, z: 1}
+  - {x: 1, y: 2, z: 1}
+  cubeCount: 7
+  directionChanges: 3
+  maxBranchDegree: 2
+  maxSegmentLength: 3
+  boundingBoxSize: {x: 3, y: 3, z: 2}
+  isExactChiral: 1
+  properSymmetryOrder: 1
+  canonicalSignature: 0,0,0;0,0,1;0,0,2;0,1,0;0,2,0;1,2,0;1,2,1
+  mirrorCanonicalSignature: 0,0,0;0,0,1;0,0,2;0,1,0;0,2,0;1,0,2;1,1,2
+  referenceMesh: {fileID: 4300000, guid: 3edcae6d37a3aa64a8b66a37fc24bd14, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: 583332cc0a267194cb650739fb6e28b1, type: 2}
+  prefab: {fileID: 3628156840216661409, guid: 8ea44d5050337f04eb198b30fd5f088c, type: 3}
+  framingRadius: 2.37
+  meshCorrespondencePassed: 1
+  maxMeshVertexDeviation: 0
+  acceptablePosesBaseline: 15
+  acceptablePosesRecommended: 16
+  totalEvaluatedPoses: 30
+  meanMinCubeVisibilityRecommended: 0.5495337
+  highlightedPoses:
+  - label: "Aceitavel (NON_MATCH X 90\xB0)"
+    isMirrored: 1
+    axis: {x: 1, y: 0, z: 0}
+    angleDeg: 90
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 1
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.5719512
+    effectiveDisparityDeg: 90
+    flags: 0
+    summary: OK (criterios provisorios atendidos)
+  - label: "Ambigua/Oclusa (MATCH Y 90\xB0)"
+    isMirrored: 0
+    axis: {x: 0, y: 1, z: 0}
+    angleDeg: 90
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.023178808
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.5999336
+    effectiveDisparityDeg: 90
+    flags: 2
+    summary: Oclusao severa (min=2%)
+  - label: "Corrigida pela Camera E3 (MATCH X 45\xB0)"
+    isMirrored: 0
+    axis: {x: 1, y: 0, z: 0}
+    angleDeg: 45
+    initialEuler: {x: 0, y: 0, z: 0}
+    hiddenCubes: 0
+    minCubeVisibleRatio: 0.3503937
+    visibleFaceAxisCount: 3
+    mirrorSilhouetteIoU: 0.5715944
+    effectiveDisparityDeg: 45.000008
+    flags: 0
+    summary: OK (criterios provisorios atendidos)

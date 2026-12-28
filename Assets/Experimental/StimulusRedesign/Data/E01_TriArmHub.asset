@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ecd461cf6360ca499f6d4e6187a881f, type: 3}
+  m_Name: E01_TriArmHub
+  m_EditorClassIdentifier: Game::MeuPequenoReino.Experimental.StimulusRedesign.ExperimentalStimulusItem
+  shapeId: E01_TriArmHub
+  displayName: "E01 \u2014 N\xFAcleo de Tr\xEAs Bra\xE7os"
+  family: 4
+  isAppearanceVariantOnly: 0
+  variantSourceId: 
+  geometryDescription: Esferas uniformes conectadas por cilindros ortogonais de comprimentos
+    distintos e ramo lateral perpendicular.
+  componentCount: 9
+  gridCells: []
+  referenceMesh: {fileID: 4300000, guid: 07b1a44fc54477c46a7f24da6ab4c5ce, type: 2}
+  mirroredMesh: {fileID: 4300000, guid: df6fc54c29045fe479d27537f50e7ef7, type: 2}
+  prefab: {fileID: 4425788175969366305, guid: 6eabb9fcd907b464581cec4853bd1b06, type: 3}
+  framingRadius: 1.7034439
+  validationStatus: 2
+  properSymmetryCount: 1
+  minInertiaGapRatio: 0.1662522
+  minMirrorHausdorffNormalized: 0.2475632
+  minCrossShapeHausdorffNormalized: 0.33843827
+  nearestShapeId: D05_TrapezoidStep
+  minSilhouetteFillRatio: 0.69809633
+  maxSilhouetteFillRatio: 0.8013407
+  occlusionRiskNote: "Boa legibilidade espacial nas 6 poses de refer\xEAncia (densidade
+    projetada m\xE1x. 4,0)."
+  silhouetteAmbiguityNote: "Silhueta est\xE1vel e proporcional nas poses avaliadas
+    (fill 0,70\u20130,80)."
+  experimentalCaveat: "Prot\xF3tipo experimental E1-E2; n\xE3o validado psicometricamente
+    nem integrado ao cat\xE1logo jog\xE1vel."
